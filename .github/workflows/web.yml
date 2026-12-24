@@ -1,0 +1,48 @@
+# Builds the browser version of EffectCraft (the whole workspace compiled for wasm32 with
+# `cargo xtask web`) and publishes the finished site to this repository: the built files land at
+# the top level (index.html, the wasm and its scripts), which the app's publisher serves as
+# plain files. Run on every push; the build's own commit carries [skip ci].
+
+name: web
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  web:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      RUSTUP_TOOLCHAIN: "1.95"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the wasm32 target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Cache the build
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: true
+          cache-on-failure: true
+      - name: Install the wasm-bindgen CLI (the version pinned in apps/effectcraft-web)
+        run: |
+          curl -fL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/wasm-bindgen-0.2.129-x86_64-unknown-linux-musl.tar.gz -o /tmp/wasm-bindgen.tar.gz
+          mkdir /tmp/wasm-bindgen
+          tar -xzf /tmp/wasm-bindgen.tar.gz -C /tmp/wasm-bindgen
+          sudo install /tmp/wasm-bindgen/wasm-bindgen-*/wasm-bindgen /usr/local/bin/wasm-bindgen
+          wasm-bindgen --version
+      - name: Build the web app
+        run: cargo xtask web
+      - name: Publish the built site to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -R target/web/dist/. .
+          git add -A index.html favicon.svg manifest.webmanifest sw.js worker.js audio-worklet.js icon-256.png icon-512.png effectcraft_web.js effectcraft_web_bg.wasm
+          if git diff --cached --quiet; then
+            echo "The built site is unchanged; nothing to commit."
+          else
+            git commit -m "Build the web app [skip ci]"
+            git push
+          fi
