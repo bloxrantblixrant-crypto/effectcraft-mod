@@ -111,12 +111,12 @@ pub(crate) fn show(app: &mut EffectcraftApp, ctx: &egui::Context) {
         keyboard_window(app, ctx);
     }
     if app.mod_overlay.pad_open {
-        pad_window(app, ctx, screen);
+        pad_window(app, ctx);
     }
     if app.mod_overlay.dpi_open {
         dpi_window(app, ctx);
     }
-    pad_cursor_marker(app, ctx, screen);
+    pad_cursor_marker(app, ctx);
 }
 
 /// The Mod button's place and the UI scale, once, from the settings (a missing one is a default).
@@ -129,12 +129,12 @@ fn load(app: &mut EffectcraftApp, screen: egui::Rect) {
     s.ready = true;
 }
 
-fn get_setting(app: &EffectcraftApp, key: &str) -> Option<String> {
+fn get_setting(app: &mut EffectcraftApp, key: &str) -> Option<String> {
     let v = app.session.execute("script.settings.get", json!({"section": SECTION, "key": key})).ok()?;
     v["have"].as_bool()?.then(|| v["value"].as_str().unwrap_or_default().to_string())
 }
 
-fn save_setting(app: &EffectcraftApp, key: &str, value: &str) {
+fn save_setting(app: &mut EffectcraftApp, key: &str, value: &str) {
     let _ = app.session.execute("script.settings.save", json!({"section": SECTION, "key": key, "value": value}));
 }
 
@@ -434,7 +434,7 @@ fn send_key(app: &mut EffectcraftApp, ctx: &egui::Context, key: Key) {
 
 /// The floating mouse pad: the pad moves the virtual pointer, a tap on it clicks, and the L, R,
 /// Drag and UI buttons click, drag and right-click with it.
-fn pad_window(app: &mut EffectcraftApp, ctx: &egui::Context, screen: egui::Rect) {
+fn pad_window(app: &mut EffectcraftApp, ctx: &egui::Context) {
     let t = app.tokens;
     let mut open = true;
     Window::new("Mod Mouse").id(Id::unique("mod-pad")).order(Order::Foreground).collapsible(false).open(&mut open).frame(Frame::window(&ctx.global_style()).fill(t.panel_bg)).show(ctx, |ui| {
@@ -531,14 +531,12 @@ fn release_held(app: &mut EffectcraftApp, ctx: &egui::Context) {
 }
 
 /// The virtual pointer, drawn over everything (the layer takes no input).
-fn pad_cursor_marker(app: &mut EffectcraftApp, ctx: &egui::Context, screen: egui::Rect) {
+fn pad_cursor_marker(app: &EffectcraftApp, ctx: &egui::Context) {
     let Some(pos) = app.mod_overlay.pad_cursor else { return };
-    Area::new(Id::unique("mod-cursor")).order(Order::Foreground).fixed_rect(screen).interactable(false).show(ctx, |ui| {
-        let p = ui.painter();
-        p.circle_stroke(pos, 9.0, Stroke::new(2.0, Color32::WHITE));
-        p.circle_stroke(pos, 9.0, Stroke::new(1.0, Color32::BLACK));
-        p.circle_filled(pos, 2.0, Color32::WHITE);
-    });
+    let p = ctx.layer_painter(egui::LayerId::new(Order::Foreground, Id::unique("mod-cursor")));
+    p.circle_stroke(pos, 9.0, Stroke::new(2.0, Color32::WHITE));
+    p.circle_stroke(pos, 9.0, Stroke::new(1.0, Color32::BLACK));
+    p.circle_filled(pos, 2.0, Color32::WHITE);
 }
 
 // ---- UI scale (dpi) ----
