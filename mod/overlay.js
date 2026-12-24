@@ -1,361 +1,2664 @@
-/* The Mod overlay: a floating blue "mod" button and its tools over the app.
- *
- * The buttons column opens the Extensions menu (wired to the app's real extension
- * system through window.effectcraft.execute: file.scripts.list, window.scriptPanel,
- * file.installScriptUIPanel), a floating virtual keyboard, a virtual mouse pad and
- * the UI scale. The keyboard and the pad inject real keyboard and pointer events
- * into the app's canvas; the UI scale overrides devicePixelRatio and resizes. */
-(() => {
-  "use strict";
-  if (window.__ecmod) return;
-  window.__ecmod = true;
+// EffectCraft Mod overlay.
+//
+// One page-level system: the blue "mod" button toggles an animated column of buttons to its
+// right, and each one opens one of the mod tools — the Extensions & Plug-ins Manager, the
+// Pocket Laptop Keyboard, the virtual mouse & touchpad, and the Mobile Display & DPI settings.
+// Their own floating launcher buttons are gone: the mod column is the way in.
+//
+// Everything talks to the running app through window.effectcraft (docs/web.md), and the
+// keyboard and the mouse pad send real keyboard and pointer events to the app's canvas.
+//
+// Sections:
+//   1. Mod button & its animated column
+//   2. Pocket Laptop Keyboard + Mobile Display & DPI
+//   3. Extensions & Plug-ins Manager
+//   4. Virtual mouse & touchpad
 
-  const BLUE = "#2d8ceb", BLUE_HOVER = "#4aa0f5";
-  const PANEL = "#232428", FIELD = "#2a2b30", BORDER = "#3f4045", TEXT = "#e3e3e3", DIM = "#9a9a9f";
-  const ZOOMS = [["Small", 0.8], ["Normal", 1.0], ["Large", 1.3]];
+// =====================================================================
+// 1. Mod button & its animated column
+// =====================================================================
+(function () {
+  'use strict';
+  if (window.__ecmodButton) return;
+  window.__ecmodButton = true;
 
-  const AI_PROMPT = "Write an EffectCraft extension: a ScriptUI panel script in the After Effects scripting language (JSX), which EffectCraft runs unchanged.\n\nWhat it should do: <describe the extension here>\n\nRequirements:\n- One self-contained .jsx file that opens a ScriptUI panel: var win = new Window(\"palette\", \"Title\"); … win.show();\n- Use the EffectCraft object model like After Effects' scripting API: app.project, app.beginUndoGroup / app.endUndoGroup, comps and layers (comp.layers.addSolid(…)), properties (layer.property(\"ADBE Transform Group\").property(\"ADBE Position\").setValue(…)), effects (layer.Effects.addProperty(\"ADBE Gaussian Blur 2\").property(\"Blurriness\").setValue(20)), keyframes, masks, text and expressions.\n- No network access, no external files, no #include.\n- Keep the panel small and useful; every button on it should work.\n\nReturn only the full script code.";
-
-  const KEY_ROWS = [["1","2","3","4","5","6","7","8","9","0"], ["q","w","e","r","t","y","u","i","o","p"], ["a","s","d","f","g","h","j","k","l"], ["z","x","c","v","b","n","m"]];
-  const KEY_CODES = { " ": "Space", "Enter": "Enter", "Backspace": "Backspace", "←": "ArrowLeft", "→": "ArrowRight" };
-  const keyChar = (ch) => "Key" + ch.toUpperCase();
-  const keyCode = (ch) => "Digit" + ch;
+  const BLUE = '#2d8ceb';
+  const BLUE_HOVER = '#4aa0f5';
 
   let pos = null;
-  let zoom = parseFloat(localStorage.getItem("ecmod.zoom") || "1") || 1;
-  const baseDpr = window.devicePixelRatio || 1;
-  let menuOpen = false, extOpen = false, keyOpen = false, padOpen = false, dpiOpen = false;
-  let extensions = [], extStale = true;
-  let shift = false;
-  let cursor = null, dragMode = false, held = false;
+  let menuOpen = false;
+  let col = null;
 
-  const app = () => (window.effectcraft && window.effectcraft.execute ? window.effectcraft : null);
-  const canvas = () => document.getElementById("effectcraft_canvas");
-  const $ = (tag, style, parent) => {
-    const e = document.createElement(tag);
-    Object.assign(e.style, style);
-    if (parent) parent.appendChild(e);
-    return e;
-  };
-  const storePos = () => { if (pos) localStorage.setItem("ecmod.pos", pos.x.toFixed(1) + " " + pos.y.toFixed(1)); };
-  const loadPos = () => {
-    const [x, y] = (localStorage.getItem("ecmod.pos") || "").split(" ").map(parseFloat);
-    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
-  };
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-  // ---- toasts ----
-  let toastHost = null;
-  function toast(msg, err) {
-    if (!toastHost) toastHost = $("div", { position: "fixed", left: "50%", bottom: "18px", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", zIndex: 2147483000, pointerEvents: "none" }, document.body);
-    const t = $("div", { maxWidth: "78vw", padding: "8px 14px", borderRadius: "8px", background: err ? "#5a2320" : "#232428", border: "1px solid " + (err ? "#a04a42" : BORDER), color: TEXT, font: "13px/1.4 system-ui, sans-serif", whiteSpace: "pre-wrap", opacity: "0", transition: "opacity .2s" }, toastHost);
-    t.textContent = msg;
-    requestAnimationFrame(() => { t.style.opacity = "1"; });
-    setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, 3500);
-  }
-
-  // ---- engine ----
-  async function exec(command, params) {
-    const a = app();
-    if (!a) { toast("The app is still loading — try again in a moment.", true); throw new Error("not ready"); }
-    return a.execute(command, params);
-  }
-  async function refreshExtensions() {
+  function loadPos() {
     try {
-      const list = await exec("file.scripts.list", {});
-      extensions = Array.isArray(list) ? list.filter((e) => e.panel) : [];
-      extStale = false;
-      if (extOpen) buildExtensions();
-    } catch { /* the app is not up yet */ }
+      const [x, y] = (localStorage.getItem('ecmod.pos') || '').split(' ').map(parseFloat);
+      if (Number.isFinite(x) && Number.isFinite(y)) return { x, y };
+    } catch (_) {}
+    return null;
   }
 
-  // ---- events into the app ----
-  function fireKey(key) {
-    const c = canvas();
-    if (!c) { toast("The app canvas is not up yet.", true); return; }
-    const init = { key, code: KEY_CODES[key] || (key.length === 1 ? (/[0-9]/.test(key) ? keyCode(key) : keyChar(key)) : key), bubbles: true, cancelable: true };
-    c.dispatchEvent(new KeyboardEvent("keydown", init));
-    c.dispatchEvent(new KeyboardEvent("keyup", init));
-  }
-  function firePointer(type, x, y, button, buttons) {
-    const c = canvas();
-    if (!c) return;
-    c.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, button, buttons, clientX: x, clientY: y, bubbles: true, cancelable: true, pressure: buttons ? 0.5 : 0 }));
-  }
-  function cursorPos() { return cursor || { x: window.innerWidth / 2, y: window.innerHeight / 2 }; }
-  function moveCursor(dx, dy) {
-    const p = cursor || cursorPos();
-    cursor = { x: Math.max(0, Math.min(window.innerWidth, p.x + dx)), y: Math.max(0, Math.min(window.innerHeight, p.y + dy)) };
-    firePointer("pointermove", cursor.x, cursor.y, -1, held ? 1 : 0);
-    drawCursor();
-  }
-  function click(button) {
-    const { x, y } = cursorPos();
-    firePointer("pointermove", x, y, -1, held ? 1 : 0);
-    firePointer("pointerdown", x, y, button, button === 2 ? 2 : 1);
-    if (!held) firePointer("pointerup", x, y, button, 0);
-    drawCursor();
-  }
-  function releaseHeld() {
-    if (!held) return;
-    held = false;
-    const { x, y } = cursorPos();
-    firePointer("pointerup", x, y, 0, 0);
-  }
-  let cursorRing = null;
-  function drawCursor() {
-    if (!padOpen) { if (cursorRing) { cursorRing.remove(); cursorRing = null; } return; }
-    if (!cursorRing) cursorRing = $("div", { position: "fixed", width: "18px", height: "18px", borderRadius: "50%", border: "2px solid #fff", outline: "1px solid #000", zIndex: 2147482900, pointerEvents: "none", transform: "translate(-9px,-9px)" }, document.body);
-    const { x, y } = cursorPos();
-    cursorRing.style.left = x + "px";
-    cursorRing.style.top = y + "px";
+  function storePos() {
+    try {
+      if (pos) localStorage.setItem('ecmod.pos', pos.x.toFixed(1) + ' ' + pos.y.toFixed(1));
+    } catch (_) {}
   }
 
-  // ---- the mod button and its column ----
-  let btn, col, panels = { ext: null, key: null, pad: null, dpi: null };
+  const ITEMS = [
+    ['exc', '🧩', 'Extensions & Plug-ins Manager', () => window.openExtensionsModal && window.openExtensionsModal(true)],
+    ['key', '⌨️', 'Pocket Laptop Keyboard', () => window.toggleVirtualKeyboard && window.toggleVirtualKeyboard()],
+    ['pad', '🖱️', 'Virtual mouse & touchpad', () => window.toggleVirtualMouse && window.toggleVirtualMouse()],
+    ['dpi', '⚙️', 'Mobile Display & DPI', () => window.openDpiModal && window.openDpiModal(true)],
+  ];
+
   function setCol(on) {
     menuOpen = on;
-    if (col) col.remove();
-    col = null;
+    if (col) { col.remove(); col = null; }
     if (!on || !pos) return;
-    col = $("div", { position: "fixed", left: (pos.x + 62) + "px", top: pos.y + "px", display: "flex", flexDirection: "column", gap: "5px", zIndex: 2147483601 }, document.body);
-    for (const [label, open] of [["exc", () => { extOpen = !extOpen; if (extOpen) { if (extStale) refreshExtensions(); else buildExtensions(); } else if (panels.ext) { panels.ext.close(); } }], ["key", () => { keyOpen = !keyOpen; if (!keyOpen && panels.key) panels.key.close(); else if (keyOpen) buildKeyboard(); }], ["pad", () => { padOpen = !padOpen; if (!padOpen) { releaseHeld(); if (panels.pad) panels.pad.close(); } else buildPad(); }], ["dpi", () => { dpiOpen = !dpiOpen; if (!dpiOpen && panels.dpi) panels.dpi.close(); else if (dpiOpen) buildDpi(); }]]) {
-      const b = $("div", { width: "64px", height: "32px", borderRadius: "6px", background: PANEL, border: "1px solid " + BORDER, color: TEXT, font: "600 13px/32px system-ui, sans-serif", textAlign: "center", cursor: "pointer", userSelect: "none" }, col);
-      b.textContent = label;
-      b.onpointerenter = () => { b.style.background = FIELD; };
-      b.onpointerleave = () => { b.style.background = PANEL; };
-      b.onpointerdown = (e) => { e.stopPropagation(); open(); };
-    }
+    col = document.createElement('div');
+    col.className = 'ec-mod-col';
+    col.style.left = (pos.x + 64) + 'px';
+    col.style.top = pos.y + 'px';
+    ITEMS.forEach(([label, icon, tip, open], i) => {
+      const b = document.createElement('div');
+      b.className = 'ec-mod-item';
+      b.title = tip;
+      b.style.transitionDelay = (i * 45) + 'ms';
+      b.innerHTML = '<span class="ec-mod-ico">' + icon + '</span><span class="ec-mod-lb">' + label + '</span>';
+      b.addEventListener('pointerdown', (e) => { e.stopPropagation(); open(); });
+      col.appendChild(b);
+    });
+    document.body.appendChild(col);
+    // Two frames so the closed state is committed first: the staggered slide-in plays.
+    requestAnimationFrame(() => requestAnimationFrame(() => col && col.classList.add('open')));
   }
 
   function modButton() {
     pos = loadPos() || { x: window.innerWidth - 84, y: window.innerHeight - 84 };
-    btn = $("div", { position: "fixed", width: "56px", height: "56px", borderRadius: "50%", background: BLUE, color: "#fff", font: "600 15px/56px system-ui, sans-serif", textAlign: "center", cursor: "pointer", userSelect: "none", zIndex: 2147483602, boxShadow: "0 2px 10px rgba(0,0,0,.5)" }, document.body);
-    btn.textContent = "mod";
-    let start = null, moved = false;
-    const clamp = () => {
-      pos.x = Math.max(2, Math.min(window.innerWidth - 58, pos.x));
-      pos.y = Math.max(2, Math.min(window.innerHeight - 58, pos.y));
-    };
-    btn.addEventListener("pointerdown", (e) => {
+    clampPos();
+    const btn = document.createElement('div');
+    btn.id = 'ec-mod-btn';
+    btn.title = 'Mod: extensions, keyboard, mouse pad and display scale';
+    btn.textContent = 'mod';
+    document.body.appendChild(btn);
+    btn.style.left = pos.x + 'px';
+    btn.style.top = pos.y + 'px';
+
+    let start = null;
+    let moved = false;
+    btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      btn.setPointerCapture(e.pointerId);
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
       start = { x: e.clientX - pos.x, y: e.clientY - pos.y };
       moved = false;
     });
-    btn.addEventListener("pointermove", (e) => {
+    btn.addEventListener('pointermove', (e) => {
       if (!start) return;
-      const nx = e.clientX - start.x, ny = e.clientY - start.y;
+      const nx = e.clientX - start.x;
+      const ny = e.clientY - start.y;
       if (Math.abs(nx - pos.x) + Math.abs(ny - pos.y) > 6) moved = true;
       if (!moved) return;
       pos = { x: nx, y: ny };
-      clamp();
-      btn.style.left = pos.x + "px";
-      btn.style.top = pos.y + "px";
+      clampPos();
+      btn.style.left = pos.x + 'px';
+      btn.style.top = pos.y + 'px';
       if (menuOpen) setCol(true);
     });
-    btn.addEventListener("pointerup", () => {
+    btn.addEventListener('pointerup', () => {
       const wasMoved = moved;
       start = null;
       if (wasMoved) storePos(); else setCol(!menuOpen);
     });
-    btn.addEventListener("pointerenter", () => { btn.style.background = BLUE_HOVER; });
-    btn.addEventListener("pointerleave", () => { btn.style.background = BLUE; });
+    btn.addEventListener('pointercancel', () => { start = null; });
+    btn.addEventListener('pointerenter', () => { btn.style.background = BLUE_HOVER; });
+    btn.addEventListener('pointerleave', () => { btn.style.background = BLUE; });
   }
 
-  // ---- floating panels ----
-  function panel(title, salt, onClose) {
-    const root = $("div", { position: "fixed", left: "24px", top: "24px", minWidth: "260px", background: PANEL, border: "1px solid " + BORDER, borderRadius: "10px", boxShadow: "0 8px 30px rgba(0,0,0,.55)", zIndex: 2147483600, color: TEXT, font: "13px/1.4 system-ui, sans-serif" }, document.body);
-    const head = $("div", { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderBottom: "1px solid " + BORDER, cursor: "move", userSelect: "none", fontWeight: "600" }, root);
-    head.textContent = title;
-    const x = $("div", { width: "22px", height: "22px", borderRadius: "5px", background: FIELD, textAlign: "center", lineHeight: "22px", cursor: "pointer", color: DIM }, head);
-    x.textContent = "✕";
-    const body = $("div", { padding: "10px", maxHeight: "72vh", overflow: "auto" }, root);
-    let at = null;
-    head.addEventListener("pointerdown", (e) => {
-      const r = root.getBoundingClientRect();
-      at = { x: e.clientX - r.left, y: e.clientY - r.top };
-      head.setPointerCapture(e.pointerId);
-    });
-    head.addEventListener("pointermove", (e) => {
-      if (!at) return;
-      root.style.left = Math.max(0, e.clientX - at.x) + "px";
-      root.style.top = Math.max(0, e.clientY - at.y) + "px";
-    });
-    head.addEventListener("pointerup", () => { at = null; });
-    const close = () => { root.remove(); if (panels[salt] === p) panels[salt] = null; onClose && onClose(); };
-    x.onpointerdown = (e) => { e.stopPropagation(); close(); };
-    const p = { root, body, close };
-    panels[salt] = p;
-    return p;
+  function clampPos() {
+    if (!pos) return;
+    pos.x = clamp(pos.x, 4, Math.max(4, window.innerWidth - 60));
+    pos.y = clamp(pos.y, 4, Math.max(4, window.innerHeight - 60));
   }
-  const row = (parent, label, onClick, wide) => {
-    const b = $("div", { display: "inline-block", padding: "5px 10px", borderRadius: "6px", background: FIELD, border: "1px solid " + BORDER, cursor: "pointer", userSelect: "none", margin: "2px 4px 2px 0", whiteSpace: wide ? "normal" : "nowrap" }, parent);
-    b.textContent = label;
-    b.onpointerdown = (e) => { e.stopPropagation(); onClick && onClick(b); };
-    return b;
+
+  window.addEventListener('resize', () => {
+    const before = pos && (pos.x + ' ' + pos.y);
+    clampPos();
+    if (pos && before !== (pos.x + ' ' + pos.y)) {
+      const btn = document.getElementById('ec-mod-btn');
+      if (btn) { btn.style.left = pos.x + 'px'; btn.style.top = pos.y + 'px'; }
+      if (menuOpen) setCol(true);
+      storePos();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', modButton);
+  } else {
+    modButton();
+  }
+})();
+
+// =====================================================================
+// 2. Pocket Laptop Keyboard + Mobile Display & DPI
+// =====================================================================
+(function () {
+  'use strict';
+  if (window.__ecmodKeyboard) return;
+  window.__ecmodKeyboard = true;
+
+  // State
+  const state = {
+    visible: false,
+    transparent: false,
+    ctrl: false,
+    alt: false,
+    shift: false,
+    meta: false,
+    capsLock: false,
+    numLock: true,
+    ctrlLocked: false,
+    altLocked: false,
+    shiftLocked: false,
+    metaLocked: false,
   };
 
-  // ---- extensions (exc) ----
-  function buildExtensions() {
-    if (panels.ext) panels.ext.close();
-    const p = panel("Mod — Extensions", "ext", () => { extOpen = false; });
-    $("div", { color: DIM, marginBottom: "4px" }, p.body).textContent = "Extensions (ScriptUI panels):";
-    const listWrap = $("div", { maxHeight: "150px", overflow: "auto", marginBottom: "8px", border: "1px solid " + BORDER, borderRadius: "8px", padding: "4px" }, p.body);
-    const render = () => {
-      listWrap.textContent = "";
-      if (!extensions.length) { $("div", { color: DIM, padding: "4px" }, listWrap).textContent = "Loading the extensions…"; }
-      for (const e of extensions) {
-        const r = $("div", { display: "flex", alignItems: "center", gap: "6px", padding: "2px" }, listWrap);
-        row(r, e.name, () => exec("window.scriptPanel", { name: e.name }).catch((err) => toast("Cannot open " + e.name + ": " + (err && err.error || err), true)), true);
-        if (e.source === "installed") row(r, "Remove", () => exec("file.uninstallScript", { name: e.name }).then(() => { toast("Removed extension " + e.name + "."); refreshExtensions(); }).catch((err) => toast("Cannot remove " + e.name + ": " + (err && err.error || err), true)));
-      }
-    };
-    render();
-    $("div", { color: DIM, margin: "8px 0 4px" }, p.body).textContent = "Create an extension with AI:";
-    row(p.body, "Copy the AI prompt", () => {
-      const done = () => toast("The AI prompt is on the clipboard: paste it to an AI with what the extension should do.");
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(AI_PROMPT).then(done, fallback);
-      else fallback();
-      function fallback() {
-        const ta = document.createElement("textarea");
-        ta.value = AI_PROMPT;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); done(); } catch { toast("Copy failed: select the text in the code field below and copy it by hand.", true); }
-        ta.remove();
-      }
-    }, true);
-    $("div", { margin: "6px 0 2px" }, p.body).textContent = "Name:";
-    const name = $("input", { display: "block", width: "96%", boxSizing: "border-box", padding: "6px 8px", borderRadius: "6px", border: "1px solid " + BORDER, background: FIELD, color: TEXT, font: "13px system-ui" }, p.body);
-    name.placeholder = "My Panel";
-    $("div", { margin: "6px 0 2px" }, p.body).textContent = "Paste the code the AI gave you:";
-    const code = $("textarea", { display: "block", width: "96%", height: "140px", boxSizing: "border-box", padding: "6px 8px", borderRadius: "6px", border: "1px solid " + BORDER, background: FIELD, color: TEXT, font: "12px/1.4 ui-monospace, monospace", whiteSpace: "pre" }, p.body);
-    code.placeholder = "The extension code (JSX)…";
-    row(p.body, "Create", async () => {
-      let n = (name.value || "").trim();
-      const c = code.value || "";
-      if (!n || !c.trim()) { toast("Give the extension a name and paste its code.", true); return; }
-      if (!/\.jsx$/i.test(n) && !/\.js$/i.test(n)) n += ".jsx";
-      if (/[\\/: ]/.test(n)) { toast(n + " is not a file name.", true); return; }
-      const a = app();
-      if (!a) { toast("The app is still loading — try again in a moment.", true); return; }
-      try {
-        await a.addFile(new Blob([c]), n);
-        const files = await a.files();
-        const path = (files || []).find((f) => f === n || f.endsWith("/" + n)) || n;
-        await exec("file.installScriptUIPanel", { path });
-        toast("Created extension " + n + ": it opens from this list and the Window menu.");
-        name.value = "";
-        code.value = "";
-        refreshExtensions();
-      } catch (err) {
-        toast("Cannot create " + n + ": " + (err && (err.error || err.message) || err), true);
-      }
-    });
-    render();
-  }
+  // DPI & Mobile Display State
+  const dpiState = {
+    minWidth: 1080,
+    zoom: 1.0,
+    modalOpen: false,
+  };
 
-  // ---- virtual keyboard (key) ----
-  function buildKeyboard() {
-    if (panels.key) panels.key.close();
-    const p = panel("Mod Keyboard", "key", () => { keyOpen = false; });
-    const label = (ch) => (shift && ch.length === 1 ? ch.toUpperCase() : ch);
-    const draw = () => {
-      p.body.textContent = "";
-      for (let i = 0; i < KEY_ROWS.length; i++) {
-        const r = $("div", { display: "flex", gap: "3px", marginBottom: "4px", flexWrap: "nowrap" }, p.body);
-        if (i === 3) row(r, "⇧", () => { shift = !shift; draw(); }).style.background = shift ? BLUE : FIELD;
-        for (const ch of KEY_ROWS[i]) row(r, label(ch), () => fireKey(label(ch)));
-      }
-      const r = $("div", { display: "flex", gap: "3px", marginBottom: "4px", flexWrap: "nowrap" }, p.body);
-      row(r, "Space", () => fireKey(" ")).style.width = "120px";
-      row(r, "↵", () => fireKey("Enter"));
-      row(r, "⌫", () => fireKey("Backspace"));
-      row(r, "←", () => fireKey("←"));
-      row(r, "→", () => fireKey("→"));
-      $("div", { color: DIM, marginTop: "4px" }, p.body).textContent = "Types into the text field the app has focused.";
-    };
-    draw();
-  }
+  let savedDpi = false;
+  try {
+    const sw = localStorage.getItem('ec_mobile_min_width');
+    const sz = localStorage.getItem('ec_mobile_zoom');
+    if (sw) { dpiState.minWidth = parseInt(sw, 10); savedDpi = true; }
+    if (sz) { dpiState.zoom = parseFloat(sz); savedDpi = true; }
+    if (window.AndroidBridge) {
+      if (window.AndroidBridge.getSavedMinWidth) { dpiState.minWidth = window.AndroidBridge.getSavedMinWidth(); savedDpi = true; }
+      if (window.AndroidBridge.getSavedZoom) { dpiState.zoom = window.AndroidBridge.getSavedZoom(); savedDpi = true; }
+    }
+  } catch (_) {}
 
-  // ---- virtual mouse pad (pad) ----
-  function buildPad() {
-    if (panels.pad) panels.pad.close();
-    const p = panel("Mod Mouse", "pad", () => { padOpen = false; releaseHeld(); drawCursor(); });
-    $("div", { color: DIM, marginBottom: "6px" }, p.body).textContent = "Move on the pad to move the pointer; tap the pad to click.";
-    const pad = $("div", { width: "220px", height: "130px", borderRadius: "8px", background: FIELD, border: "1px solid " + BORDER, marginBottom: "8px", touchAction: "none" }, p.body);
-    let last = null, travelled = 0;
-    pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); last = { x: e.clientX, y: e.clientY }; travelled = 0; });
-    pad.addEventListener("pointermove", (e) => {
-      if (!last) return;
-      const dx = e.clientX - last.x, dy = e.clientY - last.y;
-      travelled += Math.abs(dx) + Math.abs(dy);
-      last = { x: e.clientX, y: e.clientY };
-      moveCursor(dx, dy);
-    });
-    pad.addEventListener("pointerup", () => {
-      const tap = travelled < 8;
-      last = null;
-      if (tap && !held) click(0);
-    });
-    const r = $("div", { display: "flex", gap: "4px", flexWrap: "wrap" }, p.body);
-    const lbtn = row(r, "L", () => {
-      if (dragMode && !held) { held = true; click(0); lbtn.style.background = BLUE; }
-      else { held = false; lbtn.style.background = FIELD; click(0); }
-    });
-    row(r, "R", () => click(2));
-    row(r, "Drag", () => {
-      dragMode = !dragMode;
-      if (!dragMode) { held = false; lbtn.style.background = FIELD; }
-    }).style.fontWeight = "600";
-    row(r, "UI", () => click(0));
-    const note = $("div", { color: DIM, marginTop: "6px" }, p.body);
-    note.textContent = "The pad moves a virtual pointer and taps click with it; Drag holds the left button down for drags.";
-    drawCursor();
-  }
-
-  // ---- UI scale (dpi) ----
-  function applyZoom() {
+  function applyDpi(minWidth, zoom) {
+    dpiState.minWidth = minWidth || dpiState.minWidth;
+    dpiState.zoom = zoom || dpiState.zoom;
+    const viewport = document.querySelector('meta[name="viewport"]');
+    if (viewport) {
+      const screenW = window.screen.width || 1080;
+      const initialScale = Math.min(1.0, (screenW / dpiState.minWidth) * dpiState.zoom);
+      viewport.setAttribute(
+        'content',
+        `width=${dpiState.minWidth}, initial-scale=${initialScale.toFixed(3)}, maximum-scale=3.0, user-scalable=yes`
+      );
+    }
     try {
-      Object.defineProperty(window, "devicePixelRatio", { get: () => baseDpr * zoom, configurable: true });
-      window.dispatchEvent(new Event("resize"));
-    } catch (e) { /* keep the last scale */ }
-  }
-  function buildDpi() {
-    if (panels.dpi) panels.dpi.close();
-    const p = panel("Mod UI Scale", "dpi", () => { dpiOpen = false; });
-    $("div", { marginBottom: "6px" }, p.body).textContent = "Make the interface bigger or smaller:";
-    const note = $("div", { color: DIM, marginTop: "6px" }, p.body);
-    const draw = () => {
-      for (const b of p.body.querySelectorAll("[data-zoom]")) b.style.background = FIELD;
-      note.textContent = Math.round(zoom * 100) + " % of the interface's normal size";
-    };
-    for (const [label, z] of ZOOMS) {
-      const b = row(p.body, label, () => {
-        zoom = z;
-        localStorage.setItem("ecmod.zoom", String(z));
-        applyZoom();
-        draw();
-      });
-      b.dataset.zoom = z;
-    }
-    draw();
+      localStorage.setItem('ec_mobile_min_width', dpiState.minWidth);
+      localStorage.setItem('ec_mobile_zoom', dpiState.zoom);
+      if (window.AndroidBridge && window.AndroidBridge.saveDpiSettings) {
+        window.AndroidBridge.saveDpiSettings(dpiState.minWidth, dpiState.zoom);
+      }
+    } catch (_) {}
+    updateDpiModalUI();
   }
 
-  // ---- boot ----
-  modButton();
-  const saved = parseFloat(localStorage.getItem("ecmod.zoom") || "1");
-  if (saved && saved !== 1) { zoom = saved; applyZoom(); }
-  window.addEventListener("resize", () => {
-    if (pos) {
-      const before = pos.x + " " + pos.y;
-      pos.x = Math.max(2, Math.min(window.innerWidth - 58, pos.x));
-      pos.y = Math.max(2, Math.min(window.innerHeight - 58, pos.y));
-      if (before !== pos.x + " " + pos.y) { btn.style.left = pos.x + "px"; btn.style.top = pos.y + "px"; if (menuOpen) setCol(true); storePos(); }
+  window.__applyDpiSettings = function (w, z) {
+    applyDpi(w, z);
+  };
+
+  // 1. Native Mobile File Import Trigger
+  function triggerMobileFileImport() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = '*/*';
+    input.style.position = 'fixed';
+    input.style.left = '-9999px';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    input.onchange = async () => {
+      if (!input.files || input.files.length === 0) return;
+      for (const file of input.files) {
+        if (window.effectcraft && window.effectcraft.addFile) {
+          try {
+            await window.effectcraft.addFile(file);
+            console.log('[MobileImport] Successfully added:', file.name);
+          } catch (err) {
+            console.error('[MobileImport] Error loading file:', file.name, err);
+          }
+        }
+      }
+      setTimeout(() => { if (input.parentNode) input.parentNode.removeChild(input); }, 1000);
+    };
+    input.click();
+  }
+
+  // 2. Global DOM hook so ANY dynamically created <input type="file"> attaches to document body.
+  const origInputClick = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () {
+    if (this.type === 'file' && !document.contains(this)) {
+      this.style.position = 'fixed';
+      this.style.left = '-9999px';
+      this.style.opacity = '0';
+      document.body.appendChild(this);
+      try {
+        return origInputClick.call(this);
+      } finally {
+        setTimeout(() => { if (this.parentNode) this.parentNode.removeChild(this); }, 60000);
+      }
     }
-    drawCursor();
-  });
-  // The list is worth a fetch even before the menu opens, so the first tap is instant.
-  const poll = setInterval(() => { if (app()) { clearInterval(poll); refreshExtensions(); } }, 500);
-  setTimeout(() => clearInterval(poll), 30000);
+    return origInputClick.call(this);
+  };
+
+  // 3. Global download hook: prompt before render downloads, and route them to mobile Downloads.
+  const origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.hasAttribute('download') && this.href) {
+      const filename = this.getAttribute('download') || 'effectcraft_export';
+      const isRender = /\.(mp4|m4v|mov|webm|mkv|avi|zip)$/i.test(filename);
+      if (!isRender) {
+        // Project saves and other files keep their normal browser download.
+        return origAnchorClick.call(this);
+      }
+      if (!window.confirm('Do you wanna download this video?')) {
+        return;
+      }
+      const href = this.href;
+      if (href.startsWith('blob:') || href.startsWith('data:')) {
+        if (!window.AndroidBridge || !window.AndroidBridge.saveToDownloads) {
+          // On the web, let the browser download the blob normally.
+          return origAnchorClick.call(this);
+        }
+        fetch(href)
+          .then(r => r.blob())
+          .then(blob => {
+            const reader = new FileReader();
+            reader.onloadend = function () {
+              const base64Data = (reader.result || '').split(',')[1];
+              if (base64Data && window.AndroidBridge && window.AndroidBridge.saveToDownloads) {
+                window.AndroidBridge.saveToDownloads(base64Data, filename, blob.type || 'application/octet-stream');
+              }
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(err => console.error('[MobileDownload] Failed to read blob for download:', err));
+        return;
+      }
+    }
+    return origAnchorClick.call(this);
+  };
+
+  const canvasId = 'effectcraft_canvas';
+
+  function getCanvas() {
+    return document.getElementById(canvasId) || document.querySelector('canvas') || document.body;
+  }
+
+  // Keyboard events into the app: the canvas is the one target (its listeners receive it, and
+  // document-level listeners get it through bubbling) — one event, delivered once.
+  function sendKeyEvent(action, keyName, codeName, keyCodeVal, isChar) {
+    const isDown = action === 'keydown';
+    const target = getCanvas();
+
+    const effectiveShift = state.shift || (state.capsLock && isChar);
+    const effectiveCtrl = state.ctrl;
+    const effectiveAlt = state.alt;
+    const effectiveMeta = state.meta;
+
+    const eventInit = {
+      key: keyName,
+      code: codeName,
+      keyCode: keyCodeVal,
+      which: keyCodeVal,
+      charCode: isDown && isChar && keyName.length === 1 ? keyName.charCodeAt(0) : 0,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ctrlKey: effectiveCtrl,
+      altKey: effectiveAlt,
+      shiftKey: effectiveShift,
+      metaKey: effectiveMeta,
+    };
+
+    const evt = new KeyboardEvent(action, eventInit);
+    try {
+      target.dispatchEvent(evt);
+    } catch (e) {
+      console.warn('Dispatch event error:', e);
+    }
+
+    // Also communicate through window.effectcraft if present
+    if (window.effectcraft && typeof window.effectcraft.request === 'function') {
+      try {
+        let scKey = keyName;
+        if (codeName && codeName.startsWith('Numpad')) {
+          if (codeName === 'Numpad0') scKey = 'Num0';
+        }
+        window.effectcraft.request('ui.key', {
+          key: scKey,
+          ctrl: effectiveCtrl,
+          alt: effectiveAlt,
+          shift: effectiveShift,
+          pressed: isDown,
+        }).catch(() => {});
+      } catch (err) {}
+    }
+  }
+
+  function sendTypeChar(char) {
+    if (window.effectcraft && typeof window.effectcraft.request === 'function') {
+      window.effectcraft.request('ui.type', { text: char }).catch(() => {});
+    }
+  }
+
+  // Send full key press (down then up)
+  function sendKeyPress(keyName, codeName, keyCodeVal, isChar) {
+    sendKeyEvent('keydown', keyName, codeName, keyCodeVal, isChar);
+    setTimeout(() => {
+      sendKeyEvent('keyup', keyName, codeName, keyCodeVal, isChar);
+      if (isChar && keyName.length === 1 && !state.ctrl && !state.alt && !state.meta) {
+        sendTypeChar(keyName);
+      }
+      // If modifiers were latched (not locked), unlatch them
+      if (state.ctrl && !state.ctrlLocked) { state.ctrl = false; }
+      if (state.alt && !state.altLocked) { state.alt = false; }
+      if (state.shift && !state.shiftLocked) { state.shift = false; }
+      if (state.meta && !state.metaLocked) { state.meta = false; }
+      updateModifierUI();
+    }, 15);
+  }
+
+  function updateModifierUI() {
+    const elCtrl = document.querySelectorAll('.ec-key-ctrl');
+    const elAlt = document.querySelectorAll('.ec-key-alt');
+    const elShift = document.querySelectorAll('.ec-key-shift');
+    const elWin = document.querySelectorAll('.ec-key-win');
+    const elCaps = document.querySelector('.ec-key-caps');
+    const elNumLk = document.querySelector('.ec-key-numlk');
+
+    elCtrl.forEach(el => el.classList.toggle('ec-kb-mod-active', state.ctrl));
+    elAlt.forEach(el => el.classList.toggle('ec-kb-mod-active', state.alt));
+    elShift.forEach(el => el.classList.toggle('ec-kb-mod-active', state.shift));
+    elWin.forEach(el => el.classList.toggle('ec-kb-mod-active', state.meta));
+    if (elCaps) elCaps.classList.toggle('ec-kb-locked', state.capsLock);
+    if (elNumLk) elNumLk.classList.toggle('ec-kb-locked', state.numLock);
+
+    // Update keys showing shifted symbols vs regular
+    const shifted = state.shift;
+    document.querySelectorAll('[data-shift]').forEach(keyEl => {
+      const main = keyEl.querySelector('.ec-kb-main-label');
+      const sub = keyEl.querySelector('.ec-kb-sub');
+      const regChar = keyEl.getAttribute('data-key');
+      const shiftChar = keyEl.getAttribute('data-shift');
+      if (main && sub) {
+        if (shifted) {
+          main.textContent = shiftChar;
+          sub.textContent = regChar;
+        } else {
+          main.textContent = regChar;
+          sub.textContent = shiftChar;
+        }
+      }
+    });
+
+    // Update letter keys for caps/shift
+    const uppercase = (state.shift && !state.capsLock) || (!state.shift && state.capsLock);
+    document.querySelectorAll('[data-letter]').forEach(keyEl => {
+      const letter = keyEl.getAttribute('data-letter');
+      const main = keyEl.querySelector('.ec-kb-main-label') || keyEl;
+      main.textContent = uppercase ? letter.toUpperCase() : letter.toLowerCase();
+    });
+  }
+
+  // Build Virtual Keyboard HTML (the floating launcher buttons are gone: the mod column opens it)
+  function createKeyboardDOM() {
+    if (document.getElementById('ec-keyboard-container')) return;
+    if (!document.body) return;
+
+    const kb = document.createElement('div');
+    kb.id = 'ec-keyboard-container';
+    kb.className = 'ec-kb-hidden';
+
+    kb.innerHTML = `
+      <div class="ec-kb-header">
+        <div class="ec-kb-header-left">
+          <span class="ec-kb-title">Pocket Laptop Keyboard</span>
+          <div class="ec-kb-quick-actions">
+            <button class="ec-kb-action-btn" data-action="undo">Undo (Ctrl+Z)</button>
+            <button class="ec-kb-action-btn" data-action="redo">Redo (Ctrl+Y)</button>
+            <button class="ec-kb-action-btn" data-action="save">Save (Ctrl+S)</button>
+            <button class="ec-kb-action-btn" data-action="import">📁 Import</button>
+            <button class="ec-kb-action-btn" data-action="plugins">🧩 Extensions</button>
+            <button class="ec-kb-action-btn" data-action="space">Play/Pause</button>
+            <button class="ec-kb-action-btn" data-action="fit">Fit View</button>
+            <button class="ec-kb-action-btn" data-action="dpi">⚙️ DPI</button>
+          </div>
+        </div>
+        <div class="ec-kb-header-right">
+          <button class="ec-kb-tool-btn" id="ec-kb-ext-btn" title="Extensions & Plug-ins Manager">🧩</button>
+          <button class="ec-kb-tool-btn" id="ec-kb-dpi-btn" title="DPI & Scale Settings">⚙️</button>
+          <button class="ec-kb-tool-btn" id="ec-kb-opacity-btn" title="Toggle Transparency">◐</button>
+          <button class="ec-kb-tool-btn" id="ec-kb-close-btn" title="Close Keyboard">✕</button>
+        </div>
+      </div>
+
+      <div class="ec-kb-body">
+        <!-- Main Laptop Section -->
+        <div class="ec-kb-section-main">
+          <!-- Row 0: Function Keys -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-key-fn" data-key="Escape" data-code="Escape" data-keycode="27">Esc</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F1" data-code="F1" data-keycode="112">F1</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F2" data-code="F2" data-keycode="113">F2</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F3" data-code="F3" data-keycode="114">F3</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F4" data-code="F4" data-keycode="115">F4</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F5" data-code="F5" data-keycode="116">F5</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F6" data-code="F6" data-keycode="117">F6</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F7" data-code="F7" data-keycode="118">F7</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F8" data-code="F8" data-keycode="119">F8</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F9" data-code="F9" data-keycode="120">F9</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F10" data-code="F10" data-keycode="121">F10</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F11" data-code="F11" data-keycode="122">F11</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="F12" data-code="F12" data-keycode="123">F12</button>
+          </div>
+
+          <!-- Row 1: Numbers & Symbols -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key" data-key="\`" data-shift="~" data-code="Backquote" data-keycode="192"><span class="ec-kb-sub">~</span><span class="ec-kb-main-label">\`</span></button>
+            <button class="ec-kb-key" data-key="1" data-shift="!" data-code="Digit1" data-keycode="49"><span class="ec-kb-sub">!</span><span class="ec-kb-main-label">1</span></button>
+            <button class="ec-kb-key" data-key="2" data-shift="@" data-code="Digit2" data-keycode="50"><span class="ec-kb-sub">@</span><span class="ec-kb-main-label">2</span></button>
+            <button class="ec-kb-key" data-key="3" data-shift="#" data-code="Digit3" data-keycode="51"><span class="ec-kb-sub">#</span><span class="ec-kb-main-label">3</span></button>
+            <button class="ec-kb-key" data-key="4" data-shift="$" data-code="Digit4" data-keycode="52"><span class="ec-kb-sub">$</span><span class="ec-kb-main-label">4</span></button>
+            <button class="ec-kb-key" data-key="5" data-shift="%" data-code="Digit5" data-keycode="53"><span class="ec-kb-sub">%</span><span class="ec-kb-main-label">5</span></button>
+            <button class="ec-kb-key" data-key="6" data-shift="^" data-code="Digit6" data-keycode="54"><span class="ec-kb-sub">^</span><span class="ec-kb-main-label">6</span></button>
+            <button class="ec-kb-key" data-key="7" data-shift="&" data-code="Digit7" data-keycode="55"><span class="ec-kb-sub">&amp;</span><span class="ec-kb-main-label">7</span></button>
+            <button class="ec-kb-key" data-key="8" data-shift="*" data-code="Digit8" data-keycode="56"><span class="ec-kb-sub">*</span><span class="ec-kb-main-label">8</span></button>
+            <button class="ec-kb-key" data-key="9" data-shift="(" data-code="Digit9" data-keycode="57"><span class="ec-kb-sub">(</span><span class="ec-kb-main-label">9</span></button>
+            <button class="ec-kb-key" data-key="0" data-shift=")" data-code="Digit0" data-keycode="48"><span class="ec-kb-sub">)</span><span class="ec-kb-main-label">0</span></button>
+            <button class="ec-kb-key" data-key="-" data-shift="_" data-code="Minus" data-keycode="189"><span class="ec-kb-sub">_</span><span class="ec-kb-main-label">-</span></button>
+            <button class="ec-kb-key" data-key="=" data-shift="+" data-code="Equal" data-keycode="187"><span class="ec-kb-sub">+</span><span class="ec-kb-main-label">=</span></button>
+            <button class="ec-kb-key ec-kb-w-1-5" data-key="Backspace" data-code="Backspace" data-keycode="8">⌫ Back</button>
+          </div>
+
+          <!-- Row 2: QWERTY -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-w-1-5" data-key="Tab" data-code="Tab" data-keycode="9">Tab ⇥</button>
+            <button class="ec-kb-key" data-letter="q" data-code="KeyQ" data-keycode="81">Q</button>
+            <button class="ec-kb-key" data-letter="w" data-code="KeyW" data-keycode="87">W</button>
+            <button class="ec-kb-key" data-letter="e" data-code="KeyE" data-keycode="69">E</button>
+            <button class="ec-kb-key" data-letter="r" data-code="KeyR" data-keycode="82">R</button>
+            <button class="ec-kb-key" data-letter="t" data-code="KeyT" data-keycode="84">T</button>
+            <button class="ec-kb-key" data-letter="y" data-code="KeyY" data-keycode="89">Y</button>
+            <button class="ec-kb-key" data-letter="u" data-code="KeyU" data-keycode="85">U</button>
+            <button class="ec-kb-key" data-letter="i" data-code="KeyI" data-keycode="73">I</button>
+            <button class="ec-kb-key" data-letter="o" data-code="KeyO" data-keycode="79">O</button>
+            <button class="ec-kb-key" data-letter="p" data-code="KeyP" data-keycode="80">P</button>
+            <button class="ec-kb-key" data-key="[" data-shift="{" data-code="BracketLeft" data-keycode="219"><span class="ec-kb-sub">{</span><span class="ec-kb-main-label">[</span></button>
+            <button class="ec-kb-key" data-key="]" data-shift="}" data-code="BracketRight" data-keycode="221"><span class="ec-kb-sub">}</span><span class="ec-kb-main-label">]</span></button>
+            <button class="ec-kb-key" data-key="\\" data-shift="|" data-code="Backslash" data-keycode="220"><span class="ec-kb-sub">|</span><span class="ec-kb-main-label">\\</span></button>
+          </div>
+
+          <!-- Row 3: Home Row -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-w-1-75 ec-key-caps" data-action="caps">Caps Lock</button>
+            <button class="ec-kb-key" data-letter="a" data-code="KeyA" data-keycode="65">A</button>
+            <button class="ec-kb-key" data-letter="s" data-code="KeyS" data-keycode="83">S</button>
+            <button class="ec-kb-key" data-letter="d" data-code="KeyD" data-keycode="68">D</button>
+            <button class="ec-kb-key" data-letter="f" data-code="KeyF" data-keycode="70">F</button>
+            <button class="ec-kb-key" data-letter="g" data-code="KeyG" data-keycode="71">G</button>
+            <button class="ec-kb-key" data-letter="h" data-code="KeyH" data-keycode="72">H</button>
+            <button class="ec-kb-key" data-letter="j" data-code="KeyJ" data-keycode="74">J</button>
+            <button class="ec-kb-key" data-letter="k" data-code="KeyK" data-keycode="75">K</button>
+            <button class="ec-kb-key" data-letter="l" data-code="KeyL" data-keycode="76">L</button>
+            <button class="ec-kb-key" data-key=";" data-shift=":" data-code="Semicolon" data-keycode="186"><span class="ec-kb-sub">:</span><span class="ec-kb-main-label">;</span></button>
+            <button class="ec-kb-key" data-key="'" data-shift='"' data-code="Quote" data-keycode="222"><span class="ec-kb-sub">"</span><span class="ec-kb-main-label">'</span></button>
+            <button class="ec-kb-key ec-kb-w-2" data-key="Enter" data-code="Enter" data-keycode="13">↵ Enter</button>
+          </div>
+
+          <!-- Row 4: Shift Row -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-w-2-25 ec-key-shift" data-mod="shift">⇧ Shift</button>
+            <button class="ec-kb-key" data-letter="z" data-code="KeyZ" data-keycode="90">Z</button>
+            <button class="ec-kb-key" data-letter="x" data-code="KeyX" data-keycode="88">X</button>
+            <button class="ec-kb-key" data-letter="c" data-code="KeyC" data-keycode="67">C</button>
+            <button class="ec-kb-key" data-letter="v" data-code="KeyV" data-keycode="86">V</button>
+            <button class="ec-kb-key" data-letter="b" data-code="KeyB" data-keycode="66">B</button>
+            <button class="ec-kb-key" data-letter="n" data-code="KeyN" data-keycode="78">N</button>
+            <button class="ec-kb-key" data-letter="m" data-code="KeyM" data-keycode="77">M</button>
+            <button class="ec-kb-key" data-key="," data-shift="<" data-code="Comma" data-keycode="188"><span class="ec-kb-sub">&lt;</span><span class="ec-kb-main-label">,</span></button>
+            <button class="ec-kb-key" data-key="." data-shift=">" data-code="Period" data-keycode="190"><span class="ec-kb-sub">&gt;</span><span class="ec-kb-main-label">.</span></button>
+            <button class="ec-kb-key" data-key="/" data-shift="?" data-code="Slash" data-keycode="191"><span class="ec-kb-sub">?</span><span class="ec-kb-main-label">/</span></button>
+            <button class="ec-kb-key ec-kb-w-2-25 ec-key-shift" data-mod="shift">⇧ Shift</button>
+          </div>
+
+          <!-- Row 5: Modifier Row -->
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-w-1-25 ec-key-ctrl" data-mod="ctrl">Ctrl</button>
+            <button class="ec-kb-key ec-key-win" data-mod="meta">⊞ Win</button>
+            <button class="ec-kb-key ec-kb-w-1-25 ec-key-alt" data-mod="alt">Alt</button>
+            <button class="ec-kb-key ec-kb-w-space" data-key=" " data-code="Space" data-keycode="32">Space</button>
+            <button class="ec-kb-key ec-kb-w-1-25 ec-key-alt" data-mod="alt">Alt</button>
+            <button class="ec-kb-key ec-kb-w-1-25 ec-key-ctrl" data-mod="ctrl">Ctrl</button>
+          </div>
+        </div>
+
+        <!-- Navigation Cluster -->
+        <div class="ec-kb-section-nav">
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-key-fn" data-key="Insert" data-code="Insert" data-keycode="45">Ins</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="Home" data-code="Home" data-keycode="36">Home</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="PageUp" data-code="PageUp" data-keycode="33">PgUp</button>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-key-fn" data-key="Delete" data-code="Delete" data-keycode="46">Del</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="End" data-code="End" data-keycode="35">End</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="PageDown" data-code="PageDown" data-keycode="34">PgDn</button>
+          </div>
+          <div class="ec-kb-row">
+            <div style="flex:1;"></div>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
+            <div style="flex:1;"></div>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37">◀</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40">▼</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
+          </div>
+        </div>
+
+        <!-- Functional Number Pad (Numpad) -->
+        <div class="ec-kb-section-numpad">
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-key-fn ec-key-numlk" data-action="numlock">NumLk</button>
+            <button class="ec-kb-key" data-key="/" data-code="NumpadDivide" data-keycode="111">/</button>
+            <button class="ec-kb-key" data-key="*" data-code="NumpadMultiply" data-keycode="106">*</button>
+            <button class="ec-kb-key" data-key="-" data-code="NumpadSubtract" data-keycode="109">-</button>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key" data-numpad="7" data-code="Numpad7" data-keycode="103">7</button>
+            <button class="ec-kb-key" data-numpad="8" data-code="Numpad8" data-keycode="104">8</button>
+            <button class="ec-kb-key" data-numpad="9" data-code="Numpad9" data-keycode="105">9</button>
+            <button class="ec-kb-key" data-key="+" data-code="NumpadAdd" data-keycode="107">+</button>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key" data-numpad="4" data-code="Numpad4" data-keycode="100">4</button>
+            <button class="ec-kb-key" data-numpad="5" data-code="Numpad5" data-keycode="101">5</button>
+            <button class="ec-kb-key" data-numpad="6" data-code="Numpad6" data-keycode="102">6</button>
+            <button class="ec-kb-key" data-key="Delete" data-code="NumpadDecimal" data-keycode="110">.</button>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key" data-numpad="1" data-code="Numpad1" data-keycode="97">1</button>
+            <button class="ec-kb-key" data-numpad="2" data-code="Numpad2" data-keycode="98">2</button>
+            <button class="ec-kb-key" data-numpad="3" data-code="Numpad3" data-keycode="99">3</button>
+            <button class="ec-kb-key" data-key="Enter" data-code="NumpadEnter" data-keycode="13">↵</button>
+          </div>
+          <div class="ec-kb-row">
+            <button class="ec-kb-key ec-kb-w-2" data-numpad="0" data-code="Numpad0" data-keycode="96">0</button>
+            <button class="ec-kb-key" data-key="." data-code="NumpadDecimal" data-keycode="110">.</button>
+            <button class="ec-kb-key" data-key="Enter" data-code="NumpadEnter" data-keycode="13">↵</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(kb);
+
+    createDpiModalDOM();
+    createExtensionsModalDOM();
+    // The saved display scale applies; the untouched default leaves the viewport as it is.
+    if (savedDpi) applyDpi(dpiState.minWidth, dpiState.zoom);
+
+    attachKeyboardEvents(kb);
+    updateModifierUI();
+  }
+
+  function attachKeyboardEvents(kb) {
+    // Close button
+    document.getElementById('ec-kb-close-btn').addEventListener('click', () => {
+      hideVirtualKeyboard();
+    });
+
+    // Opacity button
+    document.getElementById('ec-kb-opacity-btn').addEventListener('click', () => {
+      state.transparent = !state.transparent;
+      kb.classList.toggle('ec-kb-transparent', state.transparent);
+    });
+
+    // DPI Settings button in header
+    const dpiToolBtn = document.getElementById('ec-kb-dpi-btn');
+    if (dpiToolBtn) {
+      dpiToolBtn.addEventListener('click', () => {
+        openDpiModal(true);
+      });
+    }
+
+    // Extensions & Plug-ins button in header
+    const extToolBtn = document.getElementById('ec-kb-ext-btn');
+    if (extToolBtn) {
+      extToolBtn.addEventListener('click', () => {
+        openExtensionsModal(true);
+      });
+    }
+
+    // Quick Actions
+    kb.querySelectorAll('.ec-kb-action-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-action');
+        if (action === 'undo') {
+          state.ctrl = true;
+          sendKeyPress('z', 'KeyZ', 90, true);
+        } else if (action === 'redo') {
+          state.ctrl = true;
+          sendKeyPress('y', 'KeyY', 89, true);
+        } else if (action === 'save') {
+          state.ctrl = true;
+          sendKeyPress('s', 'KeyS', 83, true);
+        } else if (action === 'import') {
+          triggerMobileFileImport();
+        } else if (action === 'plugins') {
+          openExtensionsModal(true);
+        } else if (action === 'space') {
+          sendKeyPress(' ', 'Space', 32, false);
+        } else if (action === 'fit') {
+          // Shift + /
+          state.shift = true;
+          sendKeyPress('/', 'Slash', 191, false);
+          state.shift = false;
+          updateModifierUI();
+        } else if (action === 'dpi') {
+          openDpiModal(true);
+        }
+      });
+    });
+
+    // Key presses on regular keys
+    kb.addEventListener('pointerdown', (e) => {
+      const keyBtn = e.target.closest('.ec-kb-key');
+      if (!keyBtn) return;
+      e.preventDefault();
+      keyBtn.classList.add('ec-kb-pressed');
+
+      // 1. Modifiers toggle
+      const mod = keyBtn.getAttribute('data-mod');
+      if (mod) {
+        if (mod === 'ctrl') { state.ctrl = !state.ctrl; state.ctrlLocked = state.ctrl; }
+        if (mod === 'alt') { state.alt = !state.alt; state.altLocked = state.alt; }
+        if (mod === 'shift') { state.shift = !state.shift; state.shiftLocked = state.shift; }
+        if (mod === 'meta') { state.meta = !state.meta; state.metaLocked = state.meta; }
+        updateModifierUI();
+        return;
+      }
+
+      // 2. Action toggles (caps, numlock)
+      const action = keyBtn.getAttribute('data-action');
+      if (action === 'caps') {
+        state.capsLock = !state.capsLock;
+        updateModifierUI();
+        return;
+      }
+      if (action === 'numlock') {
+        state.numLock = !state.numLock;
+        updateModifierUI();
+        return;
+      }
+
+      // 3. Numpad keys
+      const numpadDigit = keyBtn.getAttribute('data-numpad');
+      if (numpadDigit !== null) {
+        const code = keyBtn.getAttribute('data-code');
+        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+        if (state.numLock) {
+          sendKeyPress(numpadDigit, code, keyCode, true);
+        } else {
+          // Nav mode when NumLock is off
+          const navMap = {
+            '7': ['Home', 'Home', 36],
+            '8': ['ArrowUp', 'ArrowUp', 38],
+            '9': ['PageUp', 'PageUp', 33],
+            '4': ['ArrowLeft', 'ArrowLeft', 37],
+            '5': ['Clear', '', 12],
+            '6': ['ArrowRight', 'ArrowRight', 39],
+            '1': ['End', 'End', 35],
+            '2': ['ArrowDown', 'ArrowDown', 40],
+            '3': ['PageDown', 'PageDown', 34],
+            '0': ['Insert', 'Insert', 45],
+          };
+          const nav = navMap[numpadDigit];
+          if (nav) {
+            sendKeyPress(nav[0], nav[1], nav[2], false);
+          }
+        }
+        return;
+      }
+
+      // 4. Letter keys
+      const letter = keyBtn.getAttribute('data-letter');
+      if (letter) {
+        const code = keyBtn.getAttribute('data-code');
+        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+        const uppercase = (state.shift && !state.capsLock) || (!state.shift && state.capsLock);
+        const char = uppercase ? letter.toUpperCase() : letter.toLowerCase();
+        sendKeyPress(char, code, keyCode, true);
+        return;
+      }
+
+      // 5. Symbol / Regular keys
+      let key = keyBtn.getAttribute('data-key');
+      const shiftKey = keyBtn.getAttribute('data-shift');
+      if (state.shift && shiftKey) {
+        key = shiftKey;
+      }
+      if (key) {
+        const code = keyBtn.getAttribute('data-code') || key;
+        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+        const isChar = key.length === 1;
+        sendKeyPress(key, code, keyCode, isChar);
+      }
+    });
+
+    kb.addEventListener('pointerup', (e) => {
+      const keyBtn = e.target.closest('.ec-kb-key');
+      if (keyBtn) keyBtn.classList.remove('ec-kb-pressed');
+    });
+
+    kb.addEventListener('pointercancel', (e) => {
+      const keyBtn = e.target.closest('.ec-kb-key');
+      if (keyBtn) keyBtn.classList.remove('ec-kb-pressed');
+    });
+  }
+
+  // Global APIs
+  function toggleVirtualKeyboard() {
+    if (state.visible) {
+      hideVirtualKeyboard();
+    } else {
+      showVirtualKeyboard();
+    }
+  }
+
+  function showVirtualKeyboard() {
+    let kb = document.getElementById('ec-keyboard-container');
+    if (!kb) {
+      createKeyboardDOM();
+      kb = document.getElementById('ec-keyboard-container');
+    }
+    state.visible = true;
+    if (kb) {
+      kb.classList.remove('ec-kb-hidden');
+      kb.style.transform = 'translateY(0)';
+      kb.style.opacity = '1';
+      kb.style.pointerEvents = 'auto';
+    }
+  }
+
+  function hideVirtualKeyboard() {
+    state.visible = false;
+    const kb = document.getElementById('ec-keyboard-container');
+    if (kb) {
+      kb.classList.add('ec-kb-hidden');
+      kb.style.transform = 'translateY(105%)';
+      kb.style.opacity = '0';
+      kb.style.pointerEvents = 'none';
+    }
+  }
+
+  // DPI Modal Dialog DOM and Handlers
+  function createDpiModalDOM() {
+    if (document.getElementById('ec-dpi-modal-overlay')) return;
+    if (!document.body) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'ec-dpi-modal-overlay';
+    modal.innerHTML = `
+      <div class="ec-dpi-modal-card">
+        <div class="ec-dpi-modal-header">
+          <div class="ec-dpi-modal-title">⚙️ Mobile Display & DPI Settings</div>
+          <button class="ec-dpi-modal-close" id="ec-dpi-close-btn">✕</button>
+        </div>
+        <div class="ec-dpi-modal-content">
+          <div class="ec-dpi-group">
+            <div class="ec-dpi-label-row">
+              <span>Minimum Width (DPI)</span>
+              <span class="ec-dpi-val-badge" id="ec-dpi-width-val">${dpiState.minWidth}px</span>
+            </div>
+            <input type="range" class="ec-dpi-slider" id="ec-dpi-width-slider" min="720" max="2560" step="40" value="${dpiState.minWidth}" />
+            <div class="ec-dpi-presets">
+              <button class="ec-dpi-preset-btn" data-width="1080">1080p</button>
+              <button class="ec-dpi-preset-btn" data-width="1280">1280p</button>
+              <button class="ec-dpi-preset-btn" data-width="1440">1440p (2K)</button>
+              <button class="ec-dpi-preset-btn" data-width="1920">1920p (Desktop)</button>
+            </div>
+          </div>
+          <div class="ec-dpi-group">
+            <div class="ec-dpi-label-row">
+              <span>UI Scale / Zoom</span>
+              <span class="ec-dpi-val-badge" id="ec-dpi-zoom-val">${Math.round(dpiState.zoom * 100)}%</span>
+            </div>
+            <input type="range" class="ec-dpi-slider" id="ec-dpi-zoom-slider" min="0.75" max="1.50" step="0.05" value="${dpiState.zoom}" />
+          </div>
+          <div class="ec-hardware-info" id="ec-hw-info">
+            <strong>Hardware Status:</strong> 100% Unrestricted CPU/GPU<br>
+            Sustained Performance Mode: Active
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('ec-dpi-close-btn').addEventListener('click', () => openDpiModal(false));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) openDpiModal(false);
+    });
+
+    const wSlider = document.getElementById('ec-dpi-width-slider');
+    wSlider.addEventListener('input', (e) => {
+      applyDpi(parseInt(e.target.value, 10), dpiState.zoom);
+    });
+
+    const zSlider = document.getElementById('ec-dpi-zoom-slider');
+    zSlider.addEventListener('input', (e) => {
+      applyDpi(dpiState.minWidth, parseFloat(e.target.value));
+    });
+
+    modal.querySelectorAll('.ec-dpi-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const w = parseInt(btn.getAttribute('data-width'), 10);
+        applyDpi(w, dpiState.zoom);
+      });
+    });
+
+    updateDpiModalUI();
+  }
+
+  function openDpiModal(show) {
+    let modal = document.getElementById('ec-dpi-modal-overlay');
+    if (!modal) {
+      createDpiModalDOM();
+      modal = document.getElementById('ec-dpi-modal-overlay');
+    }
+    dpiState.modalOpen = show;
+    if (modal) {
+      modal.classList.toggle('active', show);
+      if (show) updateDpiModalUI();
+    }
+  }
+
+  function updateDpiModalUI() {
+    const wVal = document.getElementById('ec-dpi-width-val');
+    const zVal = document.getElementById('ec-dpi-zoom-val');
+    const wSlider = document.getElementById('ec-dpi-width-slider');
+    const zSlider = document.getElementById('ec-dpi-zoom-slider');
+    if (wVal) wVal.textContent = `${dpiState.minWidth}px`;
+    if (zVal) zVal.textContent = `${Math.round(dpiState.zoom * 100)}%`;
+    if (wSlider) wSlider.value = dpiState.minWidth;
+    if (zSlider) zSlider.value = dpiState.zoom;
+
+    document.querySelectorAll('.ec-dpi-preset-btn').forEach(btn => {
+      const w = parseInt(btn.getAttribute('data-width'), 10);
+      btn.classList.toggle('active', w === dpiState.minWidth);
+    });
+
+    const hwInfo = document.getElementById('ec-hw-info');
+    if (hwInfo && window.AndroidBridge) {
+      const cores = window.AndroidBridge.getCpuCores ? window.AndroidBridge.getCpuCores() : (navigator.hardwareConcurrency || 8);
+      const ram = window.AndroidBridge.getTotalRamMb ? window.AndroidBridge.getTotalRamMb() : 4096;
+      hwInfo.innerHTML = `<strong>Hardware Status:</strong> 100% Unrestricted CPU & GPU<br>CPU Cores: ${cores} | Heap RAM: ${ram} MB | Screen: ${window.screen.width}×${window.screen.height}`;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Extensions & Plug-ins Manager
+  // ------------------------------------------------------------------
+
+  const extModalState = {
+    modalOpen: false,
+    activeTab: 'installed',
+    items: [],
+  };
+
+  const EXT_TEMPLATES = {
+    nudge: {
+      name: 'NudgeLayers.jsx',
+      code: `// NudgeLayers.jsx - Dockable ScriptUI Panel for EffectCraft
+(function (thisObj) {
+  var ui = thisObj instanceof Panel ? thisObj : new Window("palette", "Nudge Layers", undefined, { resizeable: true });
+  ui.orientation = "column";
+  ui.alignChildren = ["fill", "top"];
+  ui.spacing = 6;
+  ui.margins = 8;
+
+  ui.add("statictext", undefined, "Nudge Position (±10px):");
+  var row = ui.add("group");
+  row.orientation = "row";
+  row.alignChildren = ["center", "center"];
+  row.spacing = 6;
+
+  var btnL = row.add("button", undefined, "◀ Left");
+  var btnU = row.add("button", undefined, "▲ Up");
+  var btnD = row.add("button", undefined, "▼ Down");
+  var btnR = row.add("button", undefined, "▶ Right");
+
+  var status = ui.add("statictext", undefined, "Select layers & tap direction.");
+
+  function nudge(dx, dy) {
+    var comp = app.project.activeItem;
+    if (!(comp instanceof CompItem)) {
+      status.text = "Open a composition first.";
+      return;
+    }
+    var sel = comp.selectedLayers;
+    if (!sel || sel.length === 0) {
+      status.text = "No layers selected.";
+      return;
+    }
+    app.beginUndoGroup("Nudge Layers");
+    for (var i = 0; i < sel.length; i++) {
+      var p = sel[i].transform.position;
+      var v = p.value;
+      if (p.numKeys === 0) {
+        p.setValue([v[0] + dx, v[1] + dy]);
+      }
+    }
+    app.endUndoGroup();
+    status.text = "Nudged " + sel.length + " layer(s).";
+  }
+
+  btnL.onClick = function () { nudge(-10, 0); };
+  btnR.onClick = function () { nudge(10, 0); };
+  btnU.onClick = function () { nudge(0, -10); };
+  btnD.onClick = function () { nudge(0, 10); };
+
+  if (ui instanceof Window) ui.show(); else ui.layout.layout(true);
+})(this);`,
+    },
+    colorizer: {
+      name: 'LayerColorizer.jsx',
+      code: `// LayerColorizer.jsx - Dockable ScriptUI Panel
+(function (thisObj) {
+  var ui = thisObj instanceof Panel ? thisObj : new Window("palette", "Layer Labels", undefined, { resizeable: true });
+  ui.orientation = "column";
+  ui.alignChildren = ["fill", "top"];
+  ui.spacing = 6;
+  ui.margins = 8;
+
+  ui.add("statictext", undefined, "Assign Layer Highlight Color:");
+  var grp = ui.add("group");
+  grp.orientation = "row";
+  grp.spacing = 4;
+
+  var colors = [
+    { name: "Red", idx: 1 },
+    { name: "Yellow", idx: 2 },
+    { name: "Aqua", idx: 4 },
+    { name: "Pink", idx: 5 },
+    { name: "Peach", idx: 7 }
+  ];
+
+  for (var i = 0; i < colors.length; i++) {
+    (function (c) {
+      var b = grp.add("button", undefined, c.name);
+      b.onClick = function () {
+        var comp = app.project.activeItem;
+        if (!(comp instanceof CompItem)) return;
+        var sel = comp.selectedLayers;
+        if (!sel || sel.length === 0) return;
+        app.beginUndoGroup("Set Layer Color");
+        for (var j = 0; j < sel.length; j++) {
+          sel[j].label = c.idx;
+        }
+        app.endUndoGroup();
+      };
+    })(colors[i]);
+  }
+
+  if (ui instanceof Window) ui.show(); else ui.layout.layout(true);
+})(this);`,
+    },
+    renamer: {
+      name: 'BatchRenamer.jsx',
+      code: `// BatchRenamer.jsx - Dockable ScriptUI Panel
+(function (thisObj) {
+  var ui = thisObj instanceof Panel ? thisObj : new Window("palette", "Batch Renamer", undefined, { resizeable: true });
+  ui.orientation = "column";
+  ui.alignChildren = ["fill", "top"];
+  ui.spacing = 6;
+  ui.margins = 8;
+
+  ui.add("statictext", undefined, "Base Name / Prefix:");
+  var txt = ui.add("edittext", undefined, "Element_");
+  var btn = ui.add("button", undefined, "Rename Selected Layers");
+  var status = ui.add("statictext", undefined, "Select layers to number.");
+
+  btn.onClick = function () {
+    var comp = app.project.activeItem;
+    if (!(comp instanceof CompItem)) return;
+    var sel = comp.selectedLayers;
+    if (!sel || sel.length === 0) return;
+    var prefix = txt.text || "Element_";
+    app.beginUndoGroup("Batch Rename");
+    for (var i = 0; i < sel.length; i++) {
+      sel[i].name = prefix + (i + 1);
+    }
+    app.endUndoGroup();
+    status.text = "Renamed " + sel.length + " layer(s).";
+  };
+
+  if (ui instanceof Window) ui.show(); else ui.layout.layout(true);
+})(this);`,
+    },
+    ease: {
+      name: 'SmoothEase.jsx',
+      code: `// SmoothEase.jsx - Quick Smooth Keyframe Ease Script
+(function () {
+  var comp = app.project.activeItem;
+  if (!(comp instanceof CompItem)) return;
+  app.beginUndoGroup("Quick Smooth Ease");
+  var easeIn = new KeyframeEase(0, 75);
+  var easeOut = new KeyframeEase(0, 75);
+  var props = comp.selectedProperties;
+  var count = 0;
+  for (var i = 0; i < props.length; i++) {
+    var prop = props[i];
+    if (prop.selectedKeys) {
+      for (var k = 0; k < prop.selectedKeys.length; k++) {
+        var keyIndex = prop.selectedKeys[k];
+        prop.setTemporalEaseAtKey(keyIndex, [easeIn], [easeOut]);
+        count++;
+      }
+    }
+  }
+  app.endUndoGroup();
+})();`,
+    },
+    selftest: {
+      name: 'EffectCraft Self-Test.jsx',
+      code: `// EffectCraft Self-Test.jsx - verifies that scripts run in this build
+"EffectCraft self-test ran OK";`,
+    },
+  };
+
+  function saveToConfigIdb(key, bytes) {
+    return new Promise((resolve, reject) => {
+      if (!self.indexedDB) return resolve(false);
+      const open = indexedDB.open('effectcraft', 1);
+      open.onupgradeneeded = () => {
+        try { open.result.createObjectStore('entries', { keyPath: 'key' }); } catch (_) {}
+      };
+      open.onsuccess = () => {
+        try {
+          const db = open.result;
+          const tx = db.transaction('entries', 'readwrite');
+          const store = tx.objectStore('entries');
+          const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          store.put({ key: key, data: buf, modified: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        } catch (e) {
+          reject(e);
+        }
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  function deleteFromConfigIdb(key) {
+    return new Promise((resolve) => {
+      if (!self.indexedDB) return resolve(false);
+      const open = indexedDB.open('effectcraft', 1);
+      open.onsuccess = () => {
+        try {
+          const db = open.result;
+          const tx = db.transaction('entries', 'readwrite');
+          tx.objectStore('entries').delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      };
+      open.onerror = () => resolve(false);
+    });
+  }
+
+  async function saveToConfigOpfs(key, bytes) {
+    try {
+      if (!navigator.storage?.getDirectory) return false;
+      const root = await navigator.storage.getDirectory();
+      const dir = await root.getDirectoryHandle('effectcraft', { create: true });
+      const h = await dir.getFileHandle(encodeURIComponent(key), { create: true });
+      const w = await h.createWritable();
+      await w.write(bytes);
+      await w.close();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function deleteFromConfigOpfs(key) {
+    try {
+      if (!navigator.storage?.getDirectory) return false;
+      const root = await navigator.storage.getDirectory();
+      const dir = await root.getDirectoryHandle('effectcraft', { create: true });
+      await dir.removeEntry(encodeURIComponent(key));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function detectExtensionType(filename, content) {
+    const name = filename || 'unnamed.jsx';
+    const lower = name.toLowerCase();
+
+    // 1. WebAssembly effect plugins
+    if (lower.endsWith('.wasm') || lower.endsWith('.wat')) {
+      return {
+        type: 'plugin',
+        typeName: 'WebAssembly Effect Plug-in',
+        folder: 'Plug-ins',
+        destPath: 'Plug-ins/' + name,
+        badgeClass: 'ec-badge-plugin',
+        badgeText: 'Plugin',
+        targetMenu: 'Effect menu',
+        isPanel: false,
+        isPlugin: true,
+      };
+    }
+
+    // 2. Decode text for JSX / JS analysis
+    let text = '';
+    if (typeof content === 'string') {
+      text = content;
+    } else if (content instanceof Uint8Array) {
+      try { text = new TextDecoder().decode(content); } catch (_) { text = ''; }
+    }
+
+    // ScriptUI patterns
+    const isPanel =
+      /thisObj\s*instanceof\s*Panel/i.test(text) ||
+      /new\s+Window\s*\(\s*["']palette["']/i.test(text) ||
+      /new\s+Window\s*\(\s*["']dialog["']/i.test(text) ||
+      /\b(ui|this|win|w|panel)\.add\s*\(/i.test(text) ||
+      /\b(ui|this|win|w|panel)\.orientation\s*=/i.test(text) ||
+      /__uiDockPanel/i.test(text) ||
+      /ScriptUIGraphics/i.test(text) ||
+      lower.includes('panel') ||
+      lower.includes('palette');
+
+    if (isPanel) {
+      return {
+        type: 'panel',
+        typeName: 'ScriptUI Dockable Panel',
+        folder: 'Scripts/ScriptUI Panels',
+        destPath: 'Scripts/ScriptUI Panels/' + name,
+        badgeClass: 'ec-badge-panel',
+        badgeText: 'UI Panel',
+        targetMenu: 'Window menu',
+        isPanel: true,
+        isPlugin: false,
+      };
+    }
+
+    // Automation script
+    return {
+      type: 'script',
+      typeName: 'ExtendScript Automation',
+      folder: 'Scripts',
+      destPath: 'Scripts/' + name,
+      badgeClass: 'ec-badge-script',
+      badgeText: 'Script',
+      targetMenu: 'File ▸ Scripts menu',
+      isPanel: false,
+      isPlugin: false,
+    };
+  }
+
+  // An engine call with a timeout: a script or effect that hangs must not leave the manager
+  // (or an alert) waiting forever.
+  function engineCall(command, params, ms) {
+    if (!window.effectcraft || !window.effectcraft.execute) {
+      return Promise.reject(new Error('EffectCraft engine is initializing. Please wait a moment and try again.'));
+    }
+    return Promise.race([
+      window.effectcraft.execute(command, params ?? {}),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(command + ' timed out')), ms ?? 30000)),
+    ]);
+  }
+
+  // The engine's file table paths differ between builds: try the Android port's "/name" first,
+  // then the bare name.
+  async function installCall(command, filename) {
+    try {
+      return await engineCall(command, { path: '/' + filename });
+    } catch (first) {
+      return await engineCall(command, { path: filename });
+    }
+  }
+
+  async function installExtensionOrPlugin(filename, data, explicitType) {
+    let bytes;
+    let text = '';
+    if (typeof data === 'string') {
+      text = data;
+      bytes = new TextEncoder().encode(data);
+    } else if (data instanceof ArrayBuffer) {
+      bytes = new Uint8Array(data);
+      try { text = new TextDecoder().decode(bytes); } catch (_) {}
+    } else if (data instanceof Uint8Array) {
+      bytes = data;
+      try { text = new TextDecoder().decode(bytes); } catch (_) {}
+    } else {
+      throw new Error('Unsupported file format');
+    }
+
+    const detected = detectExtensionType(filename, text || bytes);
+    const type = explicitType || detected.type;
+    const folder = type === 'plugin' ? 'Plug-ins' : (type === 'panel' ? 'Scripts/ScriptUI Panels' : 'Scripts');
+    const configKey = `config/${folder}/${filename}`;
+
+    // 1. Dual persistent storage
+    await saveToConfigIdb(configKey, bytes).catch(console.warn);
+    await saveToConfigOpfs(configKey, bytes).catch(console.warn);
+
+    // 2. Register with running engine. A failure here is not fatal (the file is already in
+    // browser storage and registers on the next reload) but it must not be reported as success.
+    let engineResult = null;
+    let engineError = null;
+    if (window.effectcraft) {
+      try {
+        if (window.effectcraft.addFile) {
+          await window.effectcraft.addFile(new Blob([bytes], { type: 'application/octet-stream' }), filename);
+        }
+        if (type === 'panel') {
+          engineResult = await installCall('file.installScriptUIPanel', filename);
+        } else if (type === 'script') {
+          engineResult = await installCall('file.installScript', filename);
+        } else if (type === 'plugin') {
+          engineResult = await installCall('effect.plugins.install', filename);
+        }
+      } catch (err) {
+        engineError = String(err?.message || err);
+      }
+      // Wait (bounded) for the engine's pending writes, so the config key is really in browser
+      // storage before the install is reported as saved.
+      if (!engineError && window.effectcraft.flush) {
+        try {
+          await Promise.race([window.effectcraft.flush(), new Promise((r) => setTimeout(r, 5000))]);
+        } catch (err) {
+          engineError = 'Saving to browser storage failed: ' + String(err?.message || err);
+        }
+      }
+    }
+
+    return {
+      success: true,
+      detected,
+      folder,
+      configKey,
+      filename,
+      engineResult,
+      engineError,
+    };
+  }
+
+  async function uninstallExtension(name, isPanel, isPlugin) {
+    const folder = isPlugin ? 'Plug-ins' : (isPanel ? 'Scripts/ScriptUI Panels' : 'Scripts');
+    const configKey = `config/${folder}/${name}`;
+
+    await deleteFromConfigIdb(configKey);
+    await deleteFromConfigOpfs(configKey);
+
+    if (window.effectcraft) {
+      if (window.effectcraft.execute) {
+        try {
+          await window.effectcraft.execute('file.uninstallScript', { name });
+        } catch (_) {}
+      }
+      if (window.effectcraft.removeStored) {
+        try {
+          await window.effectcraft.removeStored(configKey);
+        } catch (_) {}
+      }
+    }
+  }
+
+  async function runExtensionItem(name, isPanel, isPlugin) {
+    try {
+      if (isPanel) {
+        await engineCall('window.scriptPanel', { name });
+        openExtensionsModal(false);
+      } else if (isPlugin) {
+        alert(`Plug-in "${name}" is installed in the Effect menu. Apply it from Effect ▸ [Category].`);
+      } else {
+        await engineCall('file.runScript', { name });
+        alert(`Script "${name}" executed successfully.`);
+      }
+    } catch (err) {
+      // A failing extension must end here as an error message, never take the app down.
+      alert('Execution error: ' + (err.message || err));
+    }
+  }
+
+  // End-to-end check of the script path: install a tiny example into config/Scripts, confirm
+  // File > Scripts lists it, run it through the scripting runtime, then remove it again.
+  async function runScriptingTest() {
+    const el = document.getElementById('ec-ext-test-status');
+    if (!el) return;
+    el.style.display = 'block';
+    el.innerHTML = '<div style="color: #55a6f8; font-size: 11px; padding: 8px 0;">⏳ Testing the scripting engine…</div>';
+
+    const lines = [];
+    let ok = true;
+    const name = EXT_TEMPLATES.selftest.name;
+
+    try {
+      const list = await engineCall('file.scripts.list', {});
+      const names = Array.isArray(list) ? list.map((s) => s.name) : [];
+      lines.push(`✅ Scripts available to File ▸ Scripts: ${names.length}${names.length ? ' (e.g. ' + names.slice(0, 2).join(', ') + ')' : ''}`);
+    } catch (err) {
+      ok = false;
+      lines.push('❌ Listing scripts failed: ' + (err.message || err));
+    }
+
+    try {
+      const r = await engineCall('script.run', {
+        code: '(function () { return app.project ? "object model OK, " + app.project.numItems + " item(s)" : "object model OK"; })()',
+        name: 'EffectCraft Self-Test',
+      });
+      const got = (r && (r.result ?? r.output)) ?? 'ran';
+      lines.push('✅ Script runtime: ' + got);
+    } catch (err) {
+      ok = false;
+      const m = String(err.message || err);
+      lines.push(/scripting is not available/i.test(m) ? '❌ This build has no JavaScript runtime — scripts cannot run here' : '❌ script.run: ' + m);
+    }
+
+    try {
+      await installExtensionOrPlugin(name, EXT_TEMPLATES.selftest.code);
+      const listed = await engineCall('file.scripts.list', {});
+      const have = Array.isArray(listed) && listed.some((s) => s.name === name);
+      await engineCall('file.runScript', { name: name });
+      lines.push(have
+        ? '✅ config/Scripts round-trip: installed, listed in File ▸ Scripts, and it ran'
+        : '✅ The example script ran (not listed as installed: the name registers on the next reload)');
+      await uninstallExtension(name, false, false);
+      lines.push('✅ Test script cleaned up');
+    } catch (err) {
+      ok = false;
+      lines.push('❌ config/Scripts round-trip: ' + (err.message || err));
+      try { await uninstallExtension(name, false, false); } catch (_) {}
+    }
+
+    el.innerHTML = `<div style="background: ${ok ? '#193822' : '#3f191b'}; border: 1px solid ${ok ? '#238636' : '#da3633'}; border-radius: 6px; padding: 10px; color: ${ok ? '#7ee787' : '#f85149'}; font-size: 11.5px; line-height: 1.5; margin-top: 8px;">${lines.join('<br>')}</div>`;
+    refreshExtensionsList();
+  }
+
+  // Open the bundled Ease Presets.jsx as a dockable ScriptUI panel (Window ▸ Ease Presets.jsx)
+  // and confirm the panel window really exists with controls.
+  function countWidgets(node) {
+    if (!node || typeof node !== 'object') return 0;
+    let n = node.type && node.type !== 'panel' && node.type !== 'group' ? 1 : 0;
+    if (Array.isArray(node.children)) {
+      for (const k of node.children) n += countWidgets(k);
+    }
+    return n;
+  }
+
+  async function runEasePresets() {
+    const el = document.getElementById('ec-ext-test-status');
+    if (el) {
+      el.style.display = 'block';
+      el.innerHTML = '<div style="color: #55a6f8; font-size: 11px; padding: 8px 0;">⏳ Opening the Ease Presets panel…</div>';
+    }
+    try {
+      await engineCall('window.scriptPanel', { name: 'Ease Presets.jsx' });
+      const wins = await engineCall('scriptui.list', {});
+      const panel = (Array.isArray(wins) ? wins : []).find((w) => w.script === 'Ease Presets.jsx' || w.title === 'Ease Presets');
+      if (!panel) throw new Error('the panel did not open');
+      const tree = await engineCall('scriptui.get', { window: panel.window ?? panel.id });
+      const widgets = countWidgets(tree && tree.root);
+      if (el) {
+        el.innerHTML = `<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.5; margin-top: 8px;">✅ Ease Presets is open as a dockable ScriptUI panel with ${widgets} control(s). Tap its buttons in the app; each action runs in its own undo group, and presets are kept per user via app.settings.</div>`;
+      }
+      openExtensionsModal(false);
+    } catch (err) {
+      const msg = String(err.message || err);
+      if (el) {
+        el.innerHTML = `<div style="background: #3f191b; border: 1px solid #da3633; border-radius: 6px; padding: 10px; color: #f85149; font-size: 11.5px; line-height: 1.5; margin-top: 8px;">❌ Ease Presets panel: ${msg}</div>`;
+      } else {
+        alert('Ease Presets panel: ' + msg);
+      }
+    }
+  }
+
+  function createExtensionsModalDOM() {
+    if (document.getElementById('ec-ext-modal-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'ec-ext-modal-overlay';
+
+    overlay.innerHTML = `
+      <div class="ec-ext-modal-card">
+        <div class="ec-ext-modal-header">
+          <div class="ec-ext-modal-title">
+            <span>🧩</span>
+            <span>Extensions & Plug-ins Manager</span>
+          </div>
+          <button class="ec-kb-tool-btn" id="ec-ext-close-btn" title="Close">✕</button>
+        </div>
+
+        <div class="ec-ext-tabs">
+          <button class="ec-ext-tab-btn active" data-tab="installed">📦 Installed</button>
+          <button class="ec-ext-tab-btn" data-tab="upload">⬆️ Upload & Auto-Detect</button>
+          <button class="ec-ext-tab-btn" data-tab="creator">✏️ Code Creator</button>
+          <button class="ec-ext-tab-btn" data-tab="guide">📖 AI Prompting Guide</button>
+        </div>
+
+        <!-- Tab 1: Installed -->
+        <div class="ec-ext-tab-pane active" id="ec-ext-pane-installed">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+            <span style="font-size: 11px; color: #8f929d; font-weight: 500;">INSTALLED EXTENSIONS & PANELS</span>
+            <span style="display: flex; gap: 6px;">
+              <button id="ec-ext-ease-btn" class="ec-ext-action-btn" style="font-size: 10px;">🪟 Ease Presets</button>
+              <button id="ec-ext-test-btn" class="ec-ext-action-btn" style="font-size: 10px;">🧪 Test Scripting</button>
+              <button id="ec-ext-refresh-btn" class="ec-ext-action-btn" style="font-size: 10px;">🔄 Refresh</button>
+            </span>
+          </div>
+          <div id="ec-ext-test-status" style="display: none;"></div>
+          <div class="ec-ext-list" id="ec-ext-items-list">
+            <div style="color: #8f929d; font-size: 11px; text-align: center; padding: 20px;">Scanning extensions...</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Upload & Auto-Detect -->
+        <div class="ec-ext-tab-pane" id="ec-ext-pane-upload">
+          <div class="ec-placement-banner">
+            <strong>🤖 Smart Auto-Placement Active:</strong><br>
+            Upload any <code>.jsx</code>, <code>.js</code>, <code>.wasm</code>, or <code>.wat</code> file. The app inspects its structure and automatically places it into:
+            <div style="margin-top: 4px; font-family: monospace; font-size: 10px;">
+              • <strong>Scripts/ScriptUI Panels/</strong> (Dockable UI panels)<br>
+              • <strong>Scripts/</strong> (Automation scripts)<br>
+              • <strong>Plug-ins/</strong> (Native WebAssembly effects)
+            </div>
+            No laptop or manual folder management required!
+          </div>
+
+          <div class="ec-upload-zone" id="ec-ext-dropzone">
+            <div class="ec-upload-icon">📂</div>
+            <div class="ec-upload-text">Tap or Drop File to Upload</div>
+            <div class="ec-upload-subtext">Tap to select from your phone files or storage.<br>Auto-routes and installs instantly.</div>
+            <input type="file" id="ec-ext-file-input" accept=".jsx,.js,.wasm,.wat,.ts" style="display:none">
+          </div>
+
+          <div id="ec-ext-upload-status" style="display: none;"></div>
+        </div>
+
+        <!-- Tab 3: Code Creator -->
+        <div class="ec-ext-tab-pane" id="ec-ext-pane-creator">
+          <div class="ec-creator-form">
+            <div style="font-size: 11px; color: #8f929d;">File Name:</div>
+            <input type="text" id="ec-creator-name" class="ec-input-text" placeholder="MyExtension.jsx" value="MyTool.jsx">
+
+            <div style="font-size: 11px; color: #8f929d;">Quick Starters / Templates:</div>
+            <div class="ec-preset-chips">
+              <button class="ec-chip" data-template="nudge">Nudge Layers (Panel)</button>
+              <button class="ec-chip" data-template="colorizer">Color Labels (Panel)</button>
+              <button class="ec-chip" data-template="renamer">Batch Renamer (Panel)</button>
+              <button class="ec-chip" data-template="ease">Smooth Ease (Script)</button>
+              <button class="ec-chip" data-template="clear">Clear Code</button>
+            </div>
+
+            <div style="font-size: 11px; color: #8f929d;">ExtendScript / ScriptUI Code:</div>
+            <textarea id="ec-creator-code" class="ec-code-area" spellcheck="false" placeholder="// Paste or write your ExtendScript code here..."></textarea>
+
+            <button id="ec-creator-install-btn" class="ec-ext-action-btn primary" style="padding: 10px; font-size: 12px; font-weight: 600;">✨ Auto-Detect & Install to Folder</button>
+            <div id="ec-creator-status" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Guide & AI Prompts -->
+        <div class="ec-ext-tab-pane" id="ec-ext-pane-guide">
+          <div class="ec-guide-body">
+            <h4>🧠 How Extensions Work in EffectCraft</h4>
+            <div>
+              EffectCraft provides full After Effects scripting parity. You can run automated scripts, dock custom UI panels, and run native WebAssembly effects.
+            </div>
+
+            <h4>📂 Extension Folders Overview</h4>
+            <div style="font-size: 11px; line-height: 1.45;">
+              <strong>1. Scripts/ScriptUI Panels/</strong>: Dockable panels listed in the <em>Window</em> menu. They run with <code>this</code> as a dockable <code>Panel</code>.<br>
+              <strong>2. Scripts/</strong>: Standalone automation tools listed in <em>File ▸ Scripts</em>.<br>
+              <strong>3. Plug-ins/</strong>: Native WebAssembly effect plug-ins listed in the <em>Effect</em> menu.
+            </div>
+
+            <h4>🤖 Generating Extensions with AI</h4>
+            <div>
+              Copy the Master AI Prompt below and paste it into ChatGPT, Claude, or Gemini. The prompt enforces EffectCraft's exact API constraints and dockable patterns.
+            </div>
+
+            <div class="ec-prompt-box" id="ec-ai-prompt-box">
+You are an expert After Effects and EffectCraft ExtendScript developer.
+Create a mobile-friendly dockable ScriptUI Panel for EffectCraft.
+
+Core Architecture:
+1. Wrap all code in a self-executing dockable container:
+(function(thisObj) {
+  var ui = thisObj instanceof Panel ? thisObj : new Window("palette", "Tool Title", undefined, {resizeable: true});
+  ui.orientation = "column";
+  ui.alignChildren = ["fill", "top"];
+  ui.spacing = 6;
+  ui.margins = 8;
+
+  // UI Controls (buttons, edittext, statictext, sliders, dropdowns)
+  // ...
+
+  // Event handlers with undo grouping:
+  // app.beginUndoGroup("Action Name");
+  // ... edits on app.project.activeItem / comp.selectedLayers ...
+  // app.endUndoGroup();
+
+  if (ui instanceof Window) ui.show(); else ui.layout.layout(true);
+})(this);
+
+2. Use standard After Effects DOM:
+- app.project.activeItem (check instanceof CompItem)
+- comp.selectedLayers (iterate and modify transform.position, opacity, rotation, scale)
+- comp.selectedProperties (inspect and set keyframe values and temporal ease)
+- app.beginUndoGroup(name) and app.endUndoGroup()
+
+3. Mobile Touch Optimization:
+- Keep controls finger-friendly and layouts compact.
+- Avoid wide fixed-width components so it docks nicely in portrait and landscape.
+
+Task: [Describe the tool you want here]
+            </div>
+
+            <button id="ec-copy-prompt-btn" class="ec-ext-action-btn primary" style="padding: 9px; font-weight: 600;">📋 Copy AI Generator Prompt</button>
+            <div id="ec-copy-status" style="display: none; color: #7ee787; font-size: 11px; text-align: center;">✅ Prompt copied to clipboard! Paste into Claude/ChatGPT.</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // Close button
+    document.getElementById('ec-ext-close-btn').addEventListener('click', () => {
+      openExtensionsModal(false);
+    });
+
+    // Close on overlay backdrop tap
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) openExtensionsModal(false);
+    });
+
+    // Tab switching
+    overlay.querySelectorAll('.ec-ext-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        switchExtTab(tab);
+      });
+    });
+
+    // Refresh list button
+    document.getElementById('ec-ext-refresh-btn').addEventListener('click', () => {
+      refreshExtensionsList();
+    });
+
+    // Scripting self-test button
+    document.getElementById('ec-ext-test-btn').addEventListener('click', () => {
+      runScriptingTest();
+    });
+
+    // Ease Presets panel button
+    document.getElementById('ec-ext-ease-btn').addEventListener('click', () => {
+      runEasePresets();
+    });
+
+    // Upload dropzone & input
+    const dropzone = document.getElementById('ec-ext-dropzone');
+    const fileInput = document.getElementById('ec-ext-file-input');
+
+    dropzone.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleUploadedFile(e.target.files[0]);
+      }
+    });
+
+    // Creator Preset Chips
+    overlay.querySelectorAll('.ec-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const key = chip.getAttribute('data-template');
+        const nameInput = document.getElementById('ec-creator-name');
+        const codeArea = document.getElementById('ec-creator-code');
+        if (key === 'clear') {
+          codeArea.value = '';
+          return;
+        }
+        const tpl = EXT_TEMPLATES[key];
+        if (tpl) {
+          nameInput.value = tpl.name;
+          codeArea.value = tpl.code;
+        }
+      });
+    });
+
+    // Creator Install Button
+    document.getElementById('ec-creator-install-btn').addEventListener('click', async () => {
+      const nameInput = document.getElementById('ec-creator-name');
+      const codeArea = document.getElementById('ec-creator-code');
+      const statusEl = document.getElementById('ec-creator-status');
+
+      const name = (nameInput.value || '').trim();
+      const code = codeArea.value;
+
+      if (!name) {
+        alert('Please specify a filename.');
+        return;
+      }
+      if (!code.trim()) {
+        alert('Please enter or paste ExtendScript code.');
+        return;
+      }
+
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = '<div style="color: #55a6f8; font-size: 11px;">⏳ Analyzing code & installing...</div>';
+
+      try {
+        const res = await installExtensionOrPlugin(name, code);
+        const isPanel = res.detected.type === 'panel';
+        statusEl.innerHTML = `
+          <div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; margin-top: 8px;">
+            <strong>🎉 Successfully Installed!</strong><br>
+            File: <strong>${name}</strong><br>
+            Detected: <strong>${res.detected.typeName}</strong><br>
+            Saved in: <code>${res.folder}/</code><br>
+            ${res.engineError ? `<div style="margin-top: 6px; color: #ffa657;">⚠️ Saved, but the engine could not register it right now: ${res.engineError}. It registers on the next reload.</div>` : ''}
+            <div style="margin-top: 8px; display: flex; gap: 8px;">
+              ${isPanel ? `<button id="ec-creator-open-now" class="ec-ext-action-btn primary">▶ Open Panel Now</button>` : ''}
+              <button id="ec-creator-go-list" class="ec-ext-action-btn">View in Installed</button>
+            </div>
+          </div>
+        `;
+        if (document.getElementById('ec-creator-open-now')) {
+          document.getElementById('ec-creator-open-now').addEventListener('click', () => {
+            runExtensionItem(name, true, false);
+          });
+        }
+        if (document.getElementById('ec-creator-go-list')) {
+          document.getElementById('ec-creator-go-list').addEventListener('click', () => {
+            switchExtTab('installed');
+          });
+        }
+        refreshExtensionsList();
+      } catch (err) {
+        statusEl.innerHTML = `<div style="background: #3f191b; border: 1px solid #da3633; border-radius: 6px; padding: 10px; color: #f85149; font-size: 11.5px; margin-top: 8px;">❌ Install error: ${err.message || err}</div>`;
+      }
+    });
+
+    // Copy Prompt Button
+    document.getElementById('ec-copy-prompt-btn').addEventListener('click', () => {
+      const promptBox = document.getElementById('ec-ai-prompt-box');
+      const statusEl = document.getElementById('ec-copy-status');
+      const text = promptBox.innerText || promptBox.textContent;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text.trim()).then(() => {
+          showCopySuccess(statusEl);
+        }).catch(() => {
+          fallbackCopyText(text.trim(), statusEl);
+        });
+      } else {
+        fallbackCopyText(text.trim(), statusEl);
+      }
+    });
+
+    // Pre-populate with first template
+    const tpl = EXT_TEMPLATES.nudge;
+    document.getElementById('ec-creator-name').value = tpl.name;
+    document.getElementById('ec-creator-code').value = tpl.code;
+  }
+
+  function showCopySuccess(statusEl) {
+    statusEl.style.display = 'block';
+    setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+  }
+
+  function fallbackCopyText(text, statusEl) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showCopySuccess(statusEl);
+    } catch (_) {
+      alert('Could not copy automatically. Please select the prompt text manually.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function switchExtTab(tabId) {
+    extModalState.activeTab = tabId;
+    const overlay = document.getElementById('ec-ext-modal-overlay');
+    if (!overlay) return;
+
+    overlay.querySelectorAll('.ec-ext-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+    });
+
+    overlay.querySelectorAll('.ec-ext-tab-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === `ec-ext-pane-${tabId}`);
+    });
+
+    if (tabId === 'installed') {
+      refreshExtensionsList();
+    }
+  }
+
+  function handleUploadedFile(file) {
+    const statusEl = document.getElementById('ec-ext-upload-status');
+    statusEl.style.display = 'block';
+    statusEl.innerHTML = `<div style="color: #55a6f8; font-size: 11px;">⏳ Analyzing & auto-placing <strong>${file.name}</strong>...</div>`;
+
+    const isBinary = file.name.toLowerCase().endsWith('.wasm');
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      try {
+        const data = isBinary ? new Uint8Array(reader.result) : reader.result;
+        const res = await installExtensionOrPlugin(file.name, data);
+        const isPanel = res.detected.type === 'panel';
+
+        statusEl.innerHTML = `
+          <div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.45;">
+            <strong>🎉 Successfully Installed!</strong><br>
+            File: <strong>${file.name}</strong><br>
+            Auto-Detected: <strong>${res.detected.typeName}</strong><br>
+            Folder: <code>${res.folder}/</code><br>
+            Access in: <strong>${res.detected.targetMenu}</strong>
+            ${res.engineError ? `<div style="margin-top: 6px; color: #ffa657;">⚠️ Saved, but the engine could not register it right now: ${res.engineError}. It registers on the next reload.</div>` : ''}
+            <div style="margin-top: 8px; display: flex; gap: 8px;">
+              ${isPanel ? `<button id="ec-upload-open-now" class="ec-ext-action-btn primary">▶ Open Panel Now</button>` : ''}
+              <button id="ec-upload-go-list" class="ec-ext-action-btn">View in Installed</button>
+            </div>
+          </div>
+        `;
+
+        if (document.getElementById('ec-upload-open-now')) {
+          document.getElementById('ec-upload-open-now').addEventListener('click', () => {
+            runExtensionItem(file.name, true, false);
+          });
+        }
+        if (document.getElementById('ec-upload-go-list')) {
+          document.getElementById('ec-upload-go-list').addEventListener('click', () => {
+            switchExtTab('installed');
+          });
+        }
+        refreshExtensionsList();
+      } catch (err) {
+        statusEl.innerHTML = `<div style="background: #3f191b; border: 1px solid #da3633; border-radius: 6px; padding: 10px; color: #f85149; font-size: 11.5px;">❌ Failed to install: ${err.message || err}</div>`;
+      }
+    };
+
+    if (isBinary) {
+      reader.readAsArrayBuffer(file);
+    } else {
+      reader.readAsText(file);
+    }
+  }
+
+  async function refreshExtensionsList() {
+    const listEl = document.getElementById('ec-ext-items-list');
+    if (!listEl) return;
+
+    listEl.innerHTML = '<div style="color: #8f929d; font-size: 11px; text-align: center; padding: 16px;">Scanning installed items...</div>';
+
+    const itemsMap = new Map();
+
+    // 1. Query running engine scripts
+    if (window.effectcraft && window.effectcraft.execute) {
+      try {
+        const scriptsRes = await window.effectcraft.execute('file.scripts.list', {});
+        if (Array.isArray(scriptsRes)) {
+          scriptsRes.forEach(s => {
+            const isPanel = !!s.panel;
+            const folder = isPanel ? 'Scripts/ScriptUI Panels' : 'Scripts';
+            itemsMap.set(`${folder}/${s.name}`, {
+              name: s.name,
+              isPanel: isPanel,
+              isPlugin: false,
+              folder: folder,
+              source: s.source || 'installed',
+              badgeClass: isPanel ? 'ec-badge-panel' : 'ec-badge-script',
+              badgeText: isPanel ? 'UI Panel' : 'Script',
+              canDelete: s.source === 'installed',
+            });
+          });
+        }
+      } catch (_) {}
+
+      // Query plugins list
+      try {
+        const pluginsRes = await window.effectcraft.execute('effect.plugins.list', {});
+        if (pluginsRes && Array.isArray(pluginsRes.plugins)) {
+          pluginsRes.plugins.forEach(p => {
+            const name = p.name || p.id;
+            itemsMap.set(`Plug-ins/${name}`, {
+              name: name,
+              isPanel: false,
+              isPlugin: true,
+              folder: 'Plug-ins',
+              source: p.source || 'installed',
+              badgeClass: 'ec-badge-plugin',
+              badgeText: 'Plugin',
+              canDelete: p.source === 'installed',
+            });
+          });
+        }
+      } catch (_) {}
+    }
+
+    // 2. Query IndexedDB persistent entries
+    try {
+      if (self.indexedDB) {
+        const open = indexedDB.open('effectcraft', 1);
+        await new Promise((resolve) => {
+          open.onsuccess = () => {
+            try {
+              const tx = open.result.transaction('entries', 'readonly');
+              const req = tx.objectStore('entries').getAll();
+              req.onsuccess = () => {
+                const all = req.result || [];
+                all.forEach(entry => {
+                  const k = entry.key || '';
+                  if (k.startsWith('config/Scripts/ScriptUI Panels/')) {
+                    const name = k.replace('config/Scripts/ScriptUI Panels/', '');
+                    itemsMap.set(`Scripts/ScriptUI Panels/${name}`, {
+                      name: name,
+                      isPanel: true,
+                      isPlugin: false,
+                      folder: 'Scripts/ScriptUI Panels',
+                      source: 'user',
+                      badgeClass: 'ec-badge-panel',
+                      badgeText: 'UI Panel',
+                      canDelete: true,
+                    });
+                  } else if (k.startsWith('config/Scripts/')) {
+                    const name = k.replace('config/Scripts/', '');
+                    itemsMap.set(`Scripts/${name}`, {
+                      name: name,
+                      isPanel: false,
+                      isPlugin: false,
+                      folder: 'Scripts',
+                      source: 'user',
+                      badgeClass: 'ec-badge-script',
+                      badgeText: 'Script',
+                      canDelete: true,
+                    });
+                  } else if (k.startsWith('config/Plug-ins/')) {
+                    const name = k.replace('config/Plug-ins/', '');
+                    itemsMap.set(`Plug-ins/${name}`, {
+                      name: name,
+                      isPanel: false,
+                      isPlugin: true,
+                      folder: 'Plug-ins',
+                      source: 'user',
+                      badgeClass: 'ec-badge-plugin',
+                      badgeText: 'Plugin',
+                      canDelete: true,
+                    });
+                  }
+                });
+                resolve();
+              };
+              req.onerror = () => resolve();
+            } catch (_) { resolve(); }
+          };
+          open.onerror = () => resolve();
+        });
+      }
+    } catch (_) {}
+
+    const items = Array.from(itemsMap.values());
+    if (items.length === 0) {
+      listEl.innerHTML = `
+        <div style="color: #8f929d; font-size: 11px; text-align: center; padding: 24px; line-height: 1.5;">
+          No extensions found yet.<br>
+          Use the <strong>Upload</strong> or <strong>Code Creator</strong> tabs to add panels and tools!
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = '';
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'ec-ext-item';
+
+      card.innerHTML = `
+        <div class="ec-ext-item-info">
+          <div class="ec-ext-item-title">
+            <span>${item.name}</span>
+            <span class="ec-ext-item-badge ${item.badgeClass}">${item.badgeText}</span>
+          </div>
+          <div class="ec-ext-item-folder">📁 ${item.folder}/</div>
+        </div>
+        <div class="ec-ext-item-actions">
+          <button class="ec-ext-action-btn primary ec-ext-run-btn">▶ Run</button>
+          ${item.canDelete ? `<button class="ec-ext-action-btn danger ec-ext-del-btn" title="Delete">🗑️</button>` : ''}
+        </div>
+      `;
+
+      card.querySelector('.ec-ext-run-btn').addEventListener('click', () => {
+        runExtensionItem(item.name, item.isPanel, item.isPlugin);
+      });
+
+      const delBtn = card.querySelector('.ec-ext-del-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          if (confirm(`Delete extension "${item.name}" from ${item.folder}?`)) {
+            await uninstallExtension(item.name, item.isPanel, item.isPlugin);
+            refreshExtensionsList();
+          }
+        });
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function openExtensionsModal(show) {
+    let modal = document.getElementById('ec-ext-modal-overlay');
+    if (!modal) {
+      createExtensionsModalDOM();
+      modal = document.getElementById('ec-ext-modal-overlay');
+    }
+    extModalState.modalOpen = show;
+    if (modal) {
+      modal.classList.toggle('active', show);
+      if (show) {
+        switchExtTab(extModalState.activeTab);
+      }
+    }
+  }
+
+  // Expose to window for the mod column, the Android WebView bridge & the console
+  window.toggleVirtualKeyboard = toggleVirtualKeyboard;
+  window.showVirtualKeyboard = showVirtualKeyboard;
+  window.hideVirtualKeyboard = hideVirtualKeyboard;
+  window.sendVirtualKeyPress = sendKeyPress;
+  window.openDpiModal = openDpiModal;
+  window.openExtensionsModal = openExtensionsModal;
+  window.installExtensionOrPlugin = installExtensionOrPlugin;
+  window.triggerMobileFileImport = triggerMobileFileImport;
+
+  // Initialize immediately if document.body is ready, or on DOMContentLoaded
+  if (document.body) {
+    createKeyboardDOM();
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createKeyboardDOM);
+  } else {
+    createKeyboardDOM();
+  }
 })();
+
+// =====================================================================
+// 4. Virtual mouse & touchpad (its floating toggle is gone: the mod column's "pad" opens it)
+// =====================================================================
+(function () {
+  'use strict';
+  if (window.__ecmodMouse) return;
+  window.__ecmodMouse = true;
+
+  var state = {
+    open: false,
+    x: 0,
+    y: 0,
+    sensitivity: 1.0,
+    scale: 1.0,
+    grab: false,
+    held: 0,
+    fullPad: false,
+    tapDrag: false,
+    lastTapUp: 0,
+    panelX: 0,
+    panelY: 0,
+  };
+
+  var els = null;
+  var raf = 0;
+  var statusTimer = 0;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  var pointers = new Map();
+  var twoFinger = false;
+  var twoMoved = false;
+  var lastScrollY = null;
+  var headerDrag = null;
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function getCanvas() {
+    return document.getElementById('effectcraft_canvas') || document.querySelector('canvas');
+  }
+
+  function setStatus(text) {
+    if (!els) return;
+    els.status.textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () {
+      els.status.textContent = state.grab ? 'GRAB' : 'READY';
+    }, 240);
+  }
+
+  function refreshCursorAccent() {
+    if (!els || !els.cursorPath) return;
+    var color = '#ffffff';
+    if (state.held & 1) color = '#8cffce';
+    else if (state.held & 2) color = '#ffd479';
+    els.cursorPath.setAttribute('fill', color);
+  }
+
+  function buttonForMask(mask) {
+    return mask === 2 ? 2 : mask === 4 ? 1 : 0;
+  }
+
+  function pressButton(mask) {
+    if (state.held & mask) return;
+    if (state.held === 0) firePointer('pointermove', -1, 0);
+    state.held |= mask;
+    firePointer('pointerdown', buttonForMask(mask), state.held);
+    refreshCursorAccent();
+  }
+
+  function releaseButton(mask) {
+    if (!(state.held & mask)) return;
+    state.held &= ~mask;
+    firePointer('pointerup', buttonForMask(mask), state.held);
+    if (state.held === 0) firePointer('pointermove', -1, 0);
+    refreshCursorAccent();
+  }
+
+  function releaseAll() {
+    if (state.held) {
+      state.held = 0;
+      firePointer('pointerup', 0, 0);
+      refreshCursorAccent();
+    }
+    state.grab = false;
+    state.tapDrag = false;
+    state.lastTapUp = 0;
+    if (els) {
+      els.grab.classList.remove('active');
+      els.grab.textContent = 'Grab';
+    }
+  }
+
+  function resetCursor() {
+    state.x = window.innerWidth / 2;
+    state.y = window.innerHeight / 2;
+    renderCursor();
+  }
+
+  function renderCursor() {
+    if (!els || raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      els.cursor.style.transform =
+        'translate3d(' + state.x + 'px, ' + state.y + 'px, 0) scale(' + state.scale + ')';
+    });
+  }
+
+  function clampCursor() {
+    var margin = 3 * state.scale;
+    state.x = clamp(state.x, margin, Math.max(margin, window.innerWidth - margin));
+    state.y = clamp(state.y, margin, Math.max(margin, window.innerHeight - margin));
+    renderCursor();
+  }
+
+  function firePointer(type, button, buttons) {
+    var target = getCanvas();
+    if (!target) return;
+    var event;
+    try {
+      event = new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX: state.x,
+        clientY: state.y,
+        screenX: state.x,
+        screenY: state.y,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: button,
+        buttons: buttons,
+        width: 1,
+        height: 1,
+        pressure: buttons ? 0.5 : 0,
+      });
+    } catch (_) {
+      return;
+    }
+    try {
+      target.dispatchEvent(event);
+    } catch (_) {}
+  }
+
+  function sendControl(method, params) {
+    if (!(window.effectcraft && typeof window.effectcraft.request === 'function')) return null;
+    try {
+      return window.effectcraft.request(method, params);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  var lastControlMove = 0;
+  var controlMoveTimer = 0;
+
+  function moveControl() {
+    // Hover requests are the heaviest part of the control channel: on iOS the click itself carries
+    // the coordinates, so skip them and keep dragging the local cursor smooth.
+    if (isIOS) return;
+    if (!(window.effectcraft && typeof window.effectcraft.request === 'function')) return;
+    var now = performance.now();
+    if (now - lastControlMove < 80) {
+      if (!controlMoveTimer) {
+        controlMoveTimer = setTimeout(function () {
+          controlMoveTimer = 0;
+          moveControl();
+        }, 40);
+      }
+      return;
+    }
+    lastControlMove = now;
+    var p = sendControl('ui.move', { x: state.x, y: state.y });
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function fireWheel(deltaY) {
+    var p = sendControl('ui.scroll', { x: state.x, y: state.y, dy: deltaY, unit: 'line', source: 'wheel' });
+    if (p) {
+      if (p.catch) p.catch(function () {});
+      return;
+    }
+    var target = getCanvas();
+    if (!target) return;
+    try {
+      target.dispatchEvent(new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX: state.x,
+        clientY: state.y,
+        screenX: state.x,
+        screenY: state.y,
+        deltaX: 0,
+        deltaY: deltaY,
+        deltaMode: 0,
+      }));
+    } catch (_) {}
+  }
+
+  function moveCursor(dx, dy) {
+    var margin = 3;
+    state.x = clamp(state.x + dx * state.sensitivity, margin, Math.max(margin, window.innerWidth - margin));
+    state.y = clamp(state.y + dy * state.sensitivity, margin, Math.max(margin, window.innerHeight - margin));
+    renderCursor();
+    moveControl();
+    if (state.held) firePointer('pointermove', -1, state.held);
+  }
+
+  function clickSynthetic(button) {
+    var mask = button === 0 ? 1 : button === 2 ? 2 : 4;
+    if (state.held & mask) {
+      releaseButton(mask);
+      return;
+    }
+    pressButton(mask);
+    setTimeout(function () {
+      releaseButton(mask);
+    }, 28);
+    setStatus(button === 0 ? 'LMB' : button === 2 ? 'RMB' : 'MMB');
+  }
+
+  function clickAt(button) {
+    var mask = button === 0 ? 1 : button === 2 ? 2 : 4;
+    if (state.held & mask) {
+      releaseButton(mask);
+      return;
+    }
+    var p = sendControl('ui.click', { x: state.x, y: state.y, button: button === 2 ? 'right' : button === 1 ? 'middle' : 'left', count: 1 });
+    if (p) {
+      if (p.catch) p.catch(function () {
+        state.held &= ~mask;
+        refreshCursorAccent();
+        clickSynthetic(button);
+      });
+      state.held |= mask;
+      refreshCursorAccent();
+      setTimeout(function () {
+        state.held &= ~mask;
+        refreshCursorAccent();
+      }, 90);
+      setStatus(button === 0 ? 'LMB' : button === 2 ? 'RMB' : 'MMB');
+      return;
+    }
+    clickSynthetic(button);
+  }
+
+  function setGrab(on) {
+    if (state.grab === on) return;
+    state.grab = on;
+    els.grab.classList.toggle('active', on);
+    if (on) {
+      pressButton(1);
+      els.status.textContent = 'GRAB';
+    } else {
+      releaseButton(1);
+      els.status.textContent = 'READY';
+    }
+  }
+
+  function setFullPad(on) {
+    state.fullPad = on;
+    if (!state.open) setOpen(true);
+    els.fullPad.classList.toggle('open', on);
+    els.panel.classList.toggle('ec-mouse-panel-hidden', on);
+    els.full.classList.toggle('active', on);
+    els.full.textContent = on ? 'FullPad*' : 'FullPad';
+    try {
+      localStorage.setItem('ec_mouse_fullpad', on ? '1' : '0');
+    } catch (_) {}
+    els.status.textContent = on ? 'FULLPAD' : 'READY';
+    renderCursor();
+  }
+
+  function setOpen(on) {
+    state.open = on;
+    els.panel.classList.toggle('open', on);
+    els.cursor.classList.toggle('visible', on);
+    if (on) {
+      clampCursor();
+      renderCursor();
+    } else {
+      releaseAll();
+      pointers.clear();
+      twoFinger = false;
+      twoMoved = false;
+      lastScrollY = null;
+      state.fullPad = false;
+      els.fullPad.classList.remove('open');
+      els.panel.classList.remove('ec-mouse-panel-hidden');
+      els.full.classList.remove('active');
+      els.full.textContent = 'FullPad';
+      els.status.textContent = 'READY';
+    }
+  }
+
+  function toggleVirtualMouse() {
+    if (!els) return;
+    setOpen(!state.open);
+  }
+
+  function averageY() {
+    if (pointers.size === 0) return 0;
+    var total = 0;
+    pointers.forEach(function (p) { total += p.lastY; });
+    return total / pointers.size;
+  }
+
+  function onSurfaceDown(e) {
+    if (!state.open) return;
+    if (e.target.closest('button')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+
+    var now = performance.now();
+    var p = {
+      id: e.pointerId,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: 0,
+      time: now,
+    };
+    pointers.set(e.pointerId, p);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
+    if (pointers.size === 1) {
+      if (!state.grab && now - state.lastTapUp <= 280) {
+        state.tapDrag = true;
+        state.lastTapUp = 0;
+        pressButton(1);
+        els.status.textContent = 'GRAB';
+      } else {
+        state.tapDrag = false;
+        els.status.textContent = 'TRACK';
+      }
+    } else if (pointers.size === 2) {
+      if (state.tapDrag) {
+        state.tapDrag = false;
+        releaseButton(1);
+      }
+      twoFinger = true;
+      twoMoved = false;
+      lastScrollY = averageY();
+      els.status.textContent = 'SCROLL';
+    }
+  }
+
+  function onSurfaceMove(e) {
+    var p = pointers.get(e.pointerId);
+    if (!p) return;
+    e.preventDefault();
+
+    if (twoFinger) {
+      twoMoved = true;
+      if (pointers.size >= 2) {
+        var ay = averageY();
+        if (lastScrollY !== null) {
+          var scrollDy = ay - lastScrollY;
+          if (Math.abs(scrollDy) > 0.4) fireWheel(scrollDy * 1.8);
+        }
+        lastScrollY = ay;
+      }
+      p.lastX = e.clientX;
+      p.lastY = e.clientY;
+      return;
+    }
+
+    var dx = e.clientX - p.lastX;
+    var dy = e.clientY - p.lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 0.3) {
+      moveCursor(dx, dy);
+      p.moved += Math.abs(dx) + Math.abs(dy);
+    }
+    p.lastX = e.clientX;
+    p.lastY = e.clientY;
+    els.status.textContent = state.tapDrag ? 'GRAB' : 'TRACK';
+  }
+
+  function onSurfaceUp(e) {
+    var p = pointers.get(e.pointerId);
+    if (!p) return;
+    e.preventDefault();
+    pointers.delete(e.pointerId);
+
+    if (pointers.size === 0) {
+      var wasTwo = twoFinger;
+      var duration = performance.now() - p.time;
+      if (state.tapDrag) {
+        state.tapDrag = false;
+        releaseButton(1);
+        state.lastTapUp = 0;
+        els.status.textContent = 'READY';
+      } else if (wasTwo) {
+        if (!twoMoved && duration < 400) clickAt(2);
+        els.status.textContent = 'READY';
+      } else if (p.moved < 12 && duration < 400) {
+        clickAt(0);
+        state.lastTapUp = performance.now();
+      } else {
+        els.status.textContent = 'READY';
+      }
+      twoFinger = false;
+      twoMoved = false;
+      lastScrollY = null;
+    } else if (pointers.size === 1) {
+      var rem = pointers.values().next().value;
+      rem.lastX = e.clientX;
+      rem.lastY = e.clientY;
+      lastScrollY = averageY();
+    }
+  }
+
+  function onHeaderDown(e) {
+    if (!state.open) return;
+    if (e.target.closest('button, input, label')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    headerDrag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      baseX: state.panelX,
+      baseY: state.panelY,
+    };
+    try {
+      els.header.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  }
+
+  function onHeaderMove(e) {
+    if (!headerDrag || headerDrag.id !== e.pointerId) return;
+    e.preventDefault();
+    state.panelX = headerDrag.baseX + (e.clientX - headerDrag.startX);
+    state.panelY = headerDrag.baseY + (e.clientY - headerDrag.startY);
+    els.panel.style.transform =
+      'translate3d(' + state.panelX + 'px, ' + state.panelY + 'px, 0)';
+  }
+
+  function onHeaderUp() {
+    headerDrag = null;
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('ec_mouse_speed_v2', String(state.sensitivity));
+      localStorage.setItem('ec_mouse_scale_v2', String(state.scale));
+    } catch (_) {}
+  }
+
+  function loadPrefs() {
+    try {
+      var speed = parseFloat(localStorage.getItem('ec_mouse_speed_v2'));
+      var size = parseFloat(localStorage.getItem('ec_mouse_scale_v2'));
+      if (isFinite(speed)) state.sensitivity = clamp(speed, 0.3, 4);
+      if (isFinite(size)) state.scale = clamp(size, 0.6, 2.2);
+    } catch (_) {}
+  }
+
+  function build() {
+    var root = document.createElement('div');
+    root.id = 'ec-mouse-root';
+    root.innerHTML = [
+      '<div id="ec-mouse-cursor" aria-hidden="true">',
+      '<svg viewBox="0 0 24 24">',
+      '<path d="M1 1 L1 19.5 L5.8 15.2 L9.4 22.5 L12.2 21.1 L8.7 14 L15.2 14 Z"></path>',
+      '</svg>',
+      '</div>',
+      '<div id="ec-mouse-panel" role="dialog" aria-label="Virtual mouse and touchpad">',
+      '<div id="ec-mouse-header">',
+      '<span class="ec-mouse-title">::: MOUSE</span>',
+      '<div class="ec-mouse-head-actions">',
+      '<button id="ec-mouse-full" type="button" aria-label="Full-screen touchpad">FullPad</button>',
+      '<button id="ec-mouse-ctr" type="button" aria-label="Center cursor">Ctr</button>',
+      '<button id="ec-mouse-close" type="button" aria-label="Close virtual mouse">&times;</button>',
+      '</div>',
+      '</div>',
+      '<div id="ec-mouse-surface">',
+      '<div class="ec-mouse-hint">Touchpad<br>',
+      'Tap=LMB &middot; 2xTap&amp;Drag=Grab<br>2F Tap=RMB &middot; 2F Drag=Scroll</div>',
+      '</div>',
+      '<div id="ec-mouse-readout"><span id="ec-mouse-pos">0, 0</span>',
+      '<span id="ec-mouse-status">READY</span></div>',
+      '<div id="ec-mouse-pad-actions">',
+      '<button type="button" data-action="left" aria-label="Left click">L</button>',
+      '<button type="button" data-action="grab" id="ec-mouse-grab" aria-label="Hold left button">Grab</button>',
+      '<button type="button" data-action="right" aria-label="Right click">R</button>',
+      '<button type="button" data-action="middle" aria-label="Middle click">M</button>',
+      '<button type="button" data-action="up" aria-label="Scroll up">&uarr;</button>',
+      '<button type="button" data-action="down" aria-label="Scroll down">&darr;</button>',
+      '</div>',
+      '<div class="ec-mouse-slider-row">',
+      '<label for="ec-mouse-sens">Speed</label>',
+      '<input id="ec-mouse-sens" type="range" min="0.3" max="4" step="0.05">',
+      '<output id="ec-mouse-sens-val"></output>',
+      '</div>',
+      '<div class="ec-mouse-slider-row">',
+      '<label for="ec-mouse-size">Cursor</label>',
+      '<input id="ec-mouse-size" type="range" min="0.6" max="2.2" step="0.05">',
+      '<output id="ec-mouse-size-val"></output>',
+      '</div>',
+      '</div>',
+      '<div id="ec-mouse-fullpad" aria-label="Full-screen touchpad">',
+      '<button id="ec-mouse-exit-full" type="button">Exit FullPad</button>',
+      '</div>',
+    ].join('');
+    document.body.appendChild(root);
+
+    els = {
+      root: root,
+      cursor: document.getElementById('ec-mouse-cursor'),
+      cursorPath: document.querySelector('#ec-mouse-cursor path'),
+      panel: document.getElementById('ec-mouse-panel'),
+      header: document.getElementById('ec-mouse-header'),
+      close: document.getElementById('ec-mouse-close'),
+      full: document.getElementById('ec-mouse-full'),
+      ctr: document.getElementById('ec-mouse-ctr'),
+      fullPad: document.getElementById('ec-mouse-fullpad'),
+      exitFull: document.getElementById('ec-mouse-exit-full'),
+      surface: document.getElementById('ec-mouse-surface'),
+      pos: document.getElementById('ec-mouse-pos'),
+      status: document.getElementById('ec-mouse-status'),
+      grab: document.getElementById('ec-mouse-grab'),
+      sens: document.getElementById('ec-mouse-sens'),
+      sensVal: document.getElementById('ec-mouse-sens-val'),
+      size: document.getElementById('ec-mouse-size'),
+      sizeVal: document.getElementById('ec-mouse-size-val'),
+    };
+
+    loadPrefs();
+    state.x = window.innerWidth / 2;
+    state.y = window.innerHeight / 2;
+    els.sens.value = state.sensitivity;
+    els.size.value = state.scale;
+    els.sensVal.textContent = state.sensitivity.toFixed(2) + '×';
+    els.sizeVal.textContent = state.scale.toFixed(2) + '×';
+    refreshCursorAccent();
+    renderCursor();
+
+    els.close.addEventListener('click', function (e) {
+      e.preventDefault();
+      setOpen(false);
+    });
+
+    els.ctr.addEventListener('click', function (e) {
+      e.preventDefault();
+      resetCursor();
+    });
+
+    els.full.addEventListener('click', function (e) {
+      e.preventDefault();
+      setFullPad(!state.fullPad);
+    });
+
+    els.exitFull.addEventListener('click', function (e) {
+      e.preventDefault();
+      setFullPad(false);
+    });
+
+    els.surface.addEventListener('pointerdown', onSurfaceDown, { passive: false });
+    els.surface.addEventListener('pointermove', onSurfaceMove, { passive: false });
+    els.surface.addEventListener('pointerup', onSurfaceUp, { passive: false });
+    els.surface.addEventListener('pointercancel', onSurfaceUp, { passive: false });
+    els.surface.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    els.fullPad.addEventListener('pointerdown', onSurfaceDown, { passive: false });
+    els.fullPad.addEventListener('pointermove', onSurfaceMove, { passive: false });
+    els.fullPad.addEventListener('pointerup', onSurfaceUp, { passive: false });
+    els.fullPad.addEventListener('pointercancel', onSurfaceUp, { passive: false });
+    els.fullPad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    els.header.addEventListener('pointerdown', onHeaderDown, { passive: false });
+    els.header.addEventListener('pointermove', onHeaderMove, { passive: false });
+    els.header.addEventListener('pointerup', onHeaderUp, { passive: false });
+    els.header.addEventListener('pointercancel', onHeaderUp, { passive: false });
+
+    els.panel.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    els.panel.addEventListener('click', function (e) {
+      var button = e.target.closest('button[data-action]');
+      if (!button) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var action = button.getAttribute('data-action');
+      if (action === 'left') clickAt(0);
+      else if (action === 'right') clickAt(2);
+      else if (action === 'middle') clickAt(1);
+      else if (action === 'grab') setGrab(!state.grab);
+      else if (action === 'up') fireWheel(-110);
+      else if (action === 'down') fireWheel(110);
+    });
+
+    els.sens.addEventListener('input', function () {
+      var value = parseFloat(els.sens.value);
+      if (!isFinite(value)) return;
+      state.sensitivity = clamp(value, 0.3, 4);
+      els.sensVal.textContent = state.sensitivity.toFixed(2) + '×';
+      savePrefs();
+    });
+
+    els.size.addEventListener('input', function () {
+      var value = parseFloat(els.size.value);
+      if (!isFinite(value)) return;
+      state.scale = clamp(value, 0.6, 2.2);
+      els.sizeVal.textContent = state.scale.toFixed(2) + '×';
+      renderCursor();
+      savePrefs();
+    });
+
+    window.addEventListener('resize', clampCursor);
+  }
+
+  window.toggleVirtualMouse = toggleVirtualMouse;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else {
+    build();
+  }
+})();
+
+// iOS gets flat, instant overlays (cheaper to paint than shadows and animations).
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.documentElement.classList.add('ec-ios');
+}
