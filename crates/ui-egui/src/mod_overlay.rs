@@ -253,7 +253,7 @@ fn extensions_window(app: &mut EffectcraftApp, ctx: &egui::Context) {
         ui.separator();
         ui.label("Create an extension with AI:");
         if ui.add_sized(vec2(220.0, 26.0), Button::new("Copy the AI prompt")).clicked() {
-            ctx.copy_text(AI_PROMPT);
+            ctx.copy_text(AI_PROMPT.to_string());
             toast(app, "The AI prompt is on the clipboard: paste it to an AI with what the extension should do.", false);
         }
         ui.add_space(2.0);
