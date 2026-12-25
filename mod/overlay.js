@@ -598,6 +598,7 @@
         <div class="ec-kb-header-right">
           <button class="ec-kb-tool-btn" id="ec-kb-ext-btn" title="Extensions & Plug-ins Manager">🧩</button>
           <button class="ec-kb-tool-btn" id="ec-kb-layout-btn" title="Laptop / Bar layout">▤</button>
+          <button class="ec-kb-tool-btn" id="ec-kb-dock-btn" title="Float / dock the keyboard">⇲</button>
           <button class="ec-kb-tool-btn" id="ec-kb-dpi-btn" title="DPI & Scale Settings">⚙️</button>
           <button class="ec-kb-tool-btn" id="ec-kb-opacity-btn" title="Toggle Transparency">◐</button>
           <button class="ec-kb-tool-btn" id="ec-kb-close-btn" title="Close Keyboard">✕</button>
@@ -811,6 +812,66 @@
     try {
       if (localStorage.getItem('ec_kb_layout') === 'bar') kb.classList.add('ec-kb-bar');
     } catch (_) {}
+
+    // Float / dock: a floating keyboard is smaller and draggable by its header; dragging the
+    // docked keyboard floats it first. Both are remembered between sessions.
+    const setFloat = (on) => {
+      kb.classList.toggle('ec-kb-float', on);
+      try { localStorage.setItem('ec_kb_float', on ? '1' : '0'); } catch (_) {}
+      if (on) {
+        try {
+          const [x, y] = (localStorage.getItem('ec_kb_pos') || '').split(' ').map(parseFloat);
+          if (Number.isFinite(x) && Number.isFinite(y)) {
+            kb.style.left = Math.max(4, Math.min(window.innerWidth - 80, x)) + 'px';
+            kb.style.top = Math.max(4, Math.min(window.innerHeight - 60, y)) + 'px';
+            return;
+          }
+        } catch (_) {}
+        kb.style.left = Math.max(4, window.innerWidth - kb.offsetWidth - 8) + 'px';
+        kb.style.top = Math.max(4, window.innerHeight - kb.offsetHeight - 8) + 'px';
+      } else {
+        kb.style.left = '';
+        kb.style.top = '';
+        try { localStorage.removeItem('ec_kb_pos'); } catch (_) {}
+      }
+    };
+    const dockBtn = document.getElementById('ec-kb-dock-btn');
+    if (dockBtn) dockBtn.addEventListener('click', () => setFloat(!kb.classList.contains('ec-kb-float')));
+    try { if (localStorage.getItem('ec_kb_float') === '1') setFloat(true); } catch (_) {}
+
+    // Dragging the header moves the floating keyboard; dragging the docked one floats it first.
+    let kbDrag = null;
+    const kbHeader = kb.querySelector('.ec-kb-header');
+    kbHeader.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      e.preventDefault();
+      try { kbHeader.setPointerCapture(e.pointerId); } catch (_) {}
+      kbDrag = { id: e.pointerId, dx: e.clientX, dy: e.clientY, moved: false };
+    });
+    kbHeader.addEventListener('pointermove', (e) => {
+      if (!kbDrag || kbDrag.id !== e.pointerId) return;
+      const dx = e.clientX - kbDrag.dx;
+      const dy = e.clientY - kbDrag.dy;
+      if (!kb.classList.contains('ec-kb-float')) {
+        if (Math.abs(dx) + Math.abs(dy) < 8) return;
+        setFloat(true);
+      }
+      const r = kb.getBoundingClientRect();
+      const left = Math.max(4, Math.min(window.innerWidth - r.width - 4, r.left + dx));
+      const top = Math.max(4, Math.min(window.innerHeight - 60, r.top + dy));
+      kb.style.left = left + 'px';
+      kb.style.top = top + 'px';
+      kbDrag.dx = e.clientX;
+      kbDrag.dy = e.clientY;
+      kbDrag.moved = true;
+    });
+    kbHeader.addEventListener('pointerup', () => {
+      if (kbDrag && kbDrag.moved && kb.classList.contains('ec-kb-float')) {
+        try { localStorage.setItem('ec_kb_pos', Math.round(parseFloat(kb.style.left)) + ' ' + Math.round(parseFloat(kb.style.top))); } catch (_) {}
+      }
+      kbDrag = null;
+    });
+    kbHeader.addEventListener('pointercancel', () => { kbDrag = null; });
 
     // The ◢ corner resizes the keyboard; the height is remembered between sessions.
     const resizeBtn = document.getElementById('ec-kb-resize');
@@ -1040,7 +1101,7 @@
 
     document.getElementById('ec-reset-panels-btn').addEventListener('click', () => {
       try {
-        ['ecmod.pos', 'ec_kb_h', 'ec_mouse_w', 'ec_panel_opacity', 'ec_kb_layout'].forEach((k) => localStorage.removeItem(k));
+        ['ecmod.pos', 'ec_kb_h', 'ec_mouse_w', 'ec_panel_opacity', 'ec_kb_layout', 'ec_kb_float', 'ec_kb_pos'].forEach((k) => localStorage.removeItem(k));
       } catch (_) {}
       location.reload();
     });

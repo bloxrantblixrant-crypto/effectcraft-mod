@@ -61,6 +61,20 @@
   contain: layout style;
 }
 
+/* Float mode: a smaller, draggable panel instead of the docked bar. */
+#ec-keyboard-container.ec-kb-float {
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: min(680px, 96vw);
+  height: min(40dvh, 440px);
+  min-height: 170px;
+  max-height: 70dvh;
+  border-radius: 10px;
+  border: 1px solid var(--kb-border);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+}
+
 .ec-kb-header {
   display: flex;
   align-items: center;

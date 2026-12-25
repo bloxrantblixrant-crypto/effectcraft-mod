@@ -187,13 +187,12 @@ pub fn session() -> Session {
     // Picture-clock revisions kept beside indexed replacements come back with the media,
     // so a restored picture-clock edit is not stranded on bytes it cannot play.
     files::restore_priors();
-    Session {
+    let mut session = Session {
         services: Arc::new(files::WebServices),
         footage: pool.clone(),
         importer: Some(Arc::new(files::WebImporter { pool })),
         expr: Some(Arc::new(effectcraft_expr::Expressions)),
         expr_check: Some(effectcraft_expr::check_syntax),
-        script: Some(effectcraft_host::script::runner),
         exporter: Some(Arc::new(worker::WebExporter)),
         config: Some(Arc::new(persist::config())),
         offload: (!query_flag("noworkers")).then(|| {
@@ -207,7 +206,12 @@ pub fn session() -> Session {
         // fixed web budget (3.5 GB), which a phone cannot spare.
         sys_memory: browser_memory(),
         ..Default::default()
-    }
+    };
+    // ScriptUI panels (Window ▸ …, the Extensions manager) dispatch their clicks and their
+    // scheduled tasks through the session too: without it a panel renders but every button on
+    // it answers "scripting is not available in this build".
+    effectcraft_host::script::install(&mut session);
+    session
 }
 
 /// A string attribute of the navigator, read through JS reflection (web-sys has no bindings
