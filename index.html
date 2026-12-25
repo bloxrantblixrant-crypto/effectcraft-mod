@@ -92,7 +92,7 @@
     if (!new URLSearchParams(location.search).has("nosw")) {
       try {
         if ("serviceWorker" in navigator && navigator.serviceWorker) {
-          navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker:", e));
+          Promise.resolve(null).catch((e) => console.warn("service worker:", e));
         }
       } catch (e) {
         console.warn("service worker:", e);
