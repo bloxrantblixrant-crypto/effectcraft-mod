@@ -2281,6 +2281,24 @@ Task: [Describe the tool you want here]
     clickSynthetic(button);
   }
 
+  // A UI click goes through the app's own control channel (`ui.click`): the engine delivers the
+  // click to the app's interface elements exactly as a person's tap would, wherever the cursor
+  // is — even over this panel. Without the channel it falls back to the synthetic pointer.
+  function uiClick() {
+    var p = sendControl('ui.click', { x: state.x, y: state.y, button: 'left', count: 1 });
+    if (p) {
+      if (p.catch) p.catch(function () {
+        state.held &= ~1;
+        refreshCursorAccent();
+        clickSynthetic(0);
+      });
+      setStatus('UI CLICK');
+      return;
+    }
+    clickSynthetic(0);
+    els.status.textContent = 'UI';
+  }
+
   function setGrab(on) {
     if (state.grab === on) return;
     state.grab = on;
@@ -2525,6 +2543,7 @@ Task: [Describe the tool you want here]
       '<button type="button" data-action="grab" id="ec-mouse-grab" aria-label="Hold left button">Grab</button>',
       '<button type="button" data-action="right" aria-label="Right click">R</button>',
       '<button type="button" data-action="middle" aria-label="Middle click">M</button>',
+      '<button type="button" data-action="ui" aria-label="UI click">UI</button>',
       '<button type="button" data-action="up" aria-label="Scroll up">&uarr;</button>',
       '<button type="button" data-action="down" aria-label="Scroll down">&darr;</button>',
       '</div>',
@@ -2623,6 +2642,7 @@ Task: [Describe the tool you want here]
       if (action === 'left') clickAt(0);
       else if (action === 'right') clickAt(2);
       else if (action === 'middle') clickAt(1);
+      else if (action === 'ui') uiClick();
       else if (action === 'grab') setGrab(!state.grab);
       else if (action === 'up') fireWheel(-110);
       else if (action === 'down') fireWheel(110);
