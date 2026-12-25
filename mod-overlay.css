@@ -1193,7 +1193,7 @@
   touch-action: none;
 }
 
-#ec-mod-handle {
+.ec-mod-handle {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1208,12 +1208,12 @@
   transition: background 0.2s ease, transform 0.15s ease;
 }
 
-#ec-mod-handle:active {
+.ec-mod-handle:active {
   transform: scale(0.92);
   background: #1a73e8;
 }
 
-#ec-mod-pill.open #ec-mod-handle {
+#ec-mod-pill.open .ec-mod-handle {
   background: #1a73e8;
 }
 
