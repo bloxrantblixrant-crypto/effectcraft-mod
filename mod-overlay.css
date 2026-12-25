@@ -51,6 +51,16 @@
   background: rgba(22, 23, 27, 0.65);
 }
 
+/* The panel opacity from the DPI settings; the hidden keyboard's own opacity 0 wins over it. */
+#ec-keyboard-container,
+#ec-mouse-panel {
+  opacity: var(--ec-panel-opacity, 1);
+}
+
+#ec-keyboard-container {
+  contain: layout style;
+}
+
 .ec-kb-header {
   display: flex;
   align-items: center;
@@ -259,6 +269,28 @@
 
 .ec-kb-arrow {
   font-size: 12px;
+}
+
+/* Function-key row and the Bar layout (the Android port's Laptop / Bar switch) */
+.ec-kb-fn-row { flex: 0 0 auto; }
+
+#ec-keyboard-container.ec-kb-bar .ec-kb-fn-row,
+#ec-keyboard-container.ec-kb-bar .ec-kb-section-nav,
+#ec-keyboard-container.ec-kb-bar .ec-kb-section-numpad {
+  display: none;
+}
+
+/* The macro row above the main block: Play, Undo, Redo, Copy, Paste, Save, Split */
+.ec-kb-macro-row {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.ec-kb-macro-row .ec-kb-key {
+  flex: 1;
+  font-size: 10px;
+  min-height: 22px;
+  color: #cfd2dc;
 }
 
 /* ================= DPI & Mobile Settings Modal ================= */
@@ -1016,7 +1048,11 @@
 }
 
 .ec-mouse-slider-row {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8f929d;
+  font-size: 10px;
 }
 
 .ec-mouse-slider-row input[type="range"] {
@@ -1032,6 +1068,39 @@
   color: #cfd2dc;
   text-align: right;
   font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The ◢ resize handle of the keyboard and the mouse panel */
+.ec-resize {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: none;
+  color: #6f7480;
+  font: 700 13px/22px var(--kb-font);
+  text-align: center;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0;
+}
+
+.ec-resize:active {
+  color: #55a6f8;
+}
+
+#ec-keyboard-container .ec-resize {
+  position: absolute;
+  right: 4px;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+
+.ec-mouse-resize-row {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
 }
 
 @media (max-width: 430px) {
@@ -1107,72 +1176,70 @@
   transition: none;
 }
 
-/* ================= Mod button & its animated column ================= */
-#ec-mod-btn {
+/* ================= Mod pill (`:: | exc | key | pad | dpi`, like the Android port) ================= */
+#ec-mod-pill {
   position: fixed;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #2d8ceb;
-  color: #ffffff;
-  font: 600 15px/56px var(--kb-font);
-  text-align: center;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 24px;
+  background: rgba(22, 23, 27, 0.92);
+  border: 1px solid var(--kb-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  z-index: 99999;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  z-index: 99999;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.15);
-  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
-#ec-mod-btn:active {
+#ec-mod-handle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2d8ceb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 13px var(--kb-font);
+  letter-spacing: 1px;
+  cursor: grab;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+#ec-mod-handle:active {
   transform: scale(0.92);
   background: #1a73e8;
 }
 
-.ec-mod-col {
-  position: fixed;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 99998;
-  pointer-events: none;
+#ec-mod-pill.open #ec-mod-handle {
+  background: #1a73e8;
 }
 
-.ec-mod-col.open {
-  pointer-events: auto;
-}
-
-.ec-mod-item {
+.ec-mod-tab {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--kb-key-color);
+  font-size: 15px;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: 96px;
-  height: 40px;
-  padding: 0 11px;
-  border-radius: 20px;
-  background: rgba(22, 23, 27, 0.95);
-  border: 1px solid var(--kb-border);
-  color: var(--kb-key-color);
-  font: 600 12px var(--kb-font);
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  justify-content: center;
+  padding: 0;
   opacity: 0;
-  transform: translateX(-16px) scale(0.75);
-  transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
+  transform: scale(0.4) translateX(-6px);
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
 }
 
-.ec-mod-col.open .ec-mod-item {
+#ec-mod-pill.open .ec-mod-tab {
   opacity: 1;
-  transform: translateX(0) scale(1);
+  transform: scale(1) translateX(0);
 }
 
-.ec-mod-item:active {
-  background: var(--kb-key-bg-active);
+.ec-mod-tab:active {
+  background: rgba(255, 255, 255, 0.12);
 }
-
-.ec-mod-ico { font-size: 14px; }
-.ec-mod-lb { letter-spacing: 0.04em; }

@@ -31,12 +31,18 @@
   if (window.__ecmodButton) return;
   window.__ecmodButton = true;
 
-  const BLUE = '#2d8ceb';
-  const BLUE_HOVER = '#4aa0f5';
+  // The Android port's floating pill: `:: | exc | key | pad | dpi`. Drag the `::` handle to
+  // move it; tap it to fold the tools in or out. The position is remembered.
+  const TOOLS = [
+    ['🧩', 'Extensions & Plug-ins Manager', () => window.openExtensionsModal && window.openExtensionsModal(true)],
+    ['⌨️', 'Pocket Laptop Keyboard', () => window.toggleVirtualKeyboard && window.toggleVirtualKeyboard()],
+    ['🖱️', 'Virtual mouse & touchpad', () => window.toggleVirtualMouse && window.toggleVirtualMouse()],
+    ['⚙️', 'Mobile Display & DPI', () => window.openDpiModal && window.openDpiModal(true)],
+  ];
 
   let pos = null;
-  let menuOpen = false;
-  let col = null;
+  let open = false;
+  let pill = null;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -54,55 +60,42 @@
     } catch (_) {}
   }
 
-  const ITEMS = [
-    ['exc', '🧩', 'Extensions & Plug-ins Manager', () => window.openExtensionsModal && window.openExtensionsModal(true)],
-    ['key', '⌨️', 'Pocket Laptop Keyboard', () => window.toggleVirtualKeyboard && window.toggleVirtualKeyboard()],
-    ['pad', '🖱️', 'Virtual mouse & touchpad', () => window.toggleVirtualMouse && window.toggleVirtualMouse()],
-    ['dpi', '⚙️', 'Mobile Display & DPI', () => window.openDpiModal && window.openDpiModal(true)],
-  ];
-
-  function setCol(on) {
-    menuOpen = on;
-    if (col) { col.remove(); col = null; }
-    if (!on || !pos) return;
-    col = document.createElement('div');
-    col.className = 'ec-mod-col';
-    col.style.left = (pos.x + 64) + 'px';
-    col.style.top = pos.y + 'px';
-    ITEMS.forEach(([label, icon, tip, open], i) => {
-      const b = document.createElement('div');
-      b.className = 'ec-mod-item';
-      b.title = tip;
-      b.style.transitionDelay = (i * 45) + 'ms';
-      b.innerHTML = '<span class="ec-mod-ico">' + icon + '</span><span class="ec-mod-lb">' + label + '</span>';
-      b.addEventListener('pointerdown', (e) => { e.stopPropagation(); open(); });
-      col.appendChild(b);
-    });
-    document.body.appendChild(col);
-    // Two frames so the closed state is committed first: the staggered slide-in plays.
-    requestAnimationFrame(() => requestAnimationFrame(() => col && col.classList.add('open')));
+  function setOpen(on) {
+    open = on;
+    if (pill) pill.classList.toggle('open', on);
   }
 
-  function modButton() {
-    pos = loadPos() || { x: window.innerWidth - 84, y: window.innerHeight - 84 };
+  function clampPos() {
+    if (!pos) return;
+    const w = pill ? pill.offsetWidth : 174;
+    pos.x = clamp(pos.x, 4, Math.max(4, window.innerWidth - w - 4));
+    pos.y = clamp(pos.y, 4, Math.max(4, window.innerHeight - 52));
+  }
+
+  function modPill() {
+    pos = loadPos() || { x: window.innerWidth - 182, y: 14 };
     clampPos();
-    const btn = document.createElement('div');
-    btn.id = 'ec-mod-btn';
-    btn.title = 'Mod: extensions, keyboard, mouse pad and display scale';
-    btn.textContent = 'mod';
-    document.body.appendChild(btn);
-    btn.style.left = pos.x + 'px';
-    btn.style.top = pos.y + 'px';
+    pill = document.createElement('div');
+    pill.id = 'ec-mod-pill';
+    document.body.appendChild(pill);
+    pill.style.left = pos.x + 'px';
+    pill.style.top = pos.y + 'px';
+
+    const handle = document.createElement('div');
+    handle.className = 'ec-mod-handle';
+    handle.textContent = '::';
+    handle.title = 'Mod — drag to move, tap to open the tools';
+    pill.appendChild(handle);
 
     let start = null;
     let moved = false;
-    btn.addEventListener('pointerdown', (e) => {
+    handle.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
       start = { x: e.clientX - pos.x, y: e.clientY - pos.y };
       moved = false;
     });
-    btn.addEventListener('pointermove', (e) => {
+    handle.addEventListener('pointermove', (e) => {
       if (!start) return;
       const nx = e.clientX - start.x;
       const ny = e.clientY - start.y;
@@ -110,41 +103,41 @@
       if (!moved) return;
       pos = { x: nx, y: ny };
       clampPos();
-      btn.style.left = pos.x + 'px';
-      btn.style.top = pos.y + 'px';
-      if (menuOpen) setCol(true);
+      pill.style.left = pos.x + 'px';
+      pill.style.top = pos.y + 'px';
     });
-    btn.addEventListener('pointerup', () => {
+    handle.addEventListener('pointerup', () => {
       const wasMoved = moved;
       start = null;
-      if (wasMoved) storePos(); else setCol(!menuOpen);
+      if (wasMoved) storePos(); else setOpen(!open);
     });
-    btn.addEventListener('pointercancel', () => { start = null; });
-    btn.addEventListener('pointerenter', () => { btn.style.background = BLUE_HOVER; });
-    btn.addEventListener('pointerleave', () => { btn.style.background = BLUE; });
-  }
+    handle.addEventListener('pointercancel', () => { start = null; });
 
-  function clampPos() {
-    if (!pos) return;
-    pos.x = clamp(pos.x, 4, Math.max(4, window.innerWidth - 60));
-    pos.y = clamp(pos.y, 4, Math.max(4, window.innerHeight - 60));
+    TOOLS.forEach(([icon, tip, fn], i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'ec-mod-tab';
+      tab.title = tip;
+      tab.textContent = icon;
+      tab.style.transitionDelay = (i * 45) + 'ms';
+      tab.addEventListener('pointerdown', (e) => { e.stopPropagation(); fn(); });
+      pill.appendChild(tab);
+    });
   }
 
   window.addEventListener('resize', () => {
     const before = pos && (pos.x + ' ' + pos.y);
     clampPos();
     if (pos && before !== (pos.x + ' ' + pos.y)) {
-      const btn = document.getElementById('ec-mod-btn');
-      if (btn) { btn.style.left = pos.x + 'px'; btn.style.top = pos.y + 'px'; }
-      if (menuOpen) setCol(true);
+      if (pill) { pill.style.left = pos.x + 'px'; pill.style.top = pos.y + 'px'; }
       storePos();
     }
   });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', modButton);
+    document.addEventListener('DOMContentLoaded', modPill);
   } else {
-    modButton();
+    modPill();
   }
 })();
 
@@ -170,6 +163,8 @@
     altLocked: false,
     shiftLocked: false,
     metaLocked: false,
+    // The 3-state modifier taps (1 = sticky, 2 = locked), as on the Android port.
+    modTap: { ctrl: 0, alt: 0, shift: 0, meta: 0 },
   };
 
   // DPI & Mobile Display State
@@ -370,11 +365,13 @@
       if (isChar && keyName.length === 1 && !state.ctrl && !state.alt && !state.meta) {
         sendTypeChar(keyName);
       }
-      // If modifiers were latched (not locked), unlatch them
-      if (state.ctrl && !state.ctrlLocked) { state.ctrl = false; }
-      if (state.alt && !state.altLocked) { state.alt = false; }
-      if (state.shift && !state.shiftLocked) { state.shift = false; }
-      if (state.meta && !state.metaLocked) { state.meta = false; }
+      // A sticky modifier latches off after the key; a locked one stays until tapped again.
+      for (const mod of ['ctrl', 'alt', 'shift', 'meta']) {
+        if (state[mod] && !state[mod + 'Locked']) {
+          state[mod] = false;
+          state.modTap[mod] = 0;
+        }
+      }
       updateModifierUI();
     }, 15);
   }
@@ -387,10 +384,10 @@
     const elCaps = document.querySelector('.ec-key-caps');
     const elNumLk = document.querySelector('.ec-key-numlk');
 
-    elCtrl.forEach(el => el.classList.toggle('ec-kb-mod-active', state.ctrl));
-    elAlt.forEach(el => el.classList.toggle('ec-kb-mod-active', state.alt));
-    elShift.forEach(el => el.classList.toggle('ec-kb-mod-active', state.shift));
-    elWin.forEach(el => el.classList.toggle('ec-kb-mod-active', state.meta));
+    elCtrl.forEach(el => { el.classList.toggle('ec-kb-mod-active', state.ctrl); el.classList.toggle('ec-kb-locked', state.ctrlLocked); });
+    elAlt.forEach(el => { el.classList.toggle('ec-kb-mod-active', state.alt); el.classList.toggle('ec-kb-locked', state.altLocked); });
+    elShift.forEach(el => { el.classList.toggle('ec-kb-mod-active', state.shift); el.classList.toggle('ec-kb-locked', state.shiftLocked); });
+    elWin.forEach(el => { el.classList.toggle('ec-kb-mod-active', state.meta); el.classList.toggle('ec-kb-locked', state.metaLocked); });
     if (elCaps) elCaps.classList.toggle('ec-kb-locked', state.capsLock);
     if (elNumLk) elNumLk.classList.toggle('ec-kb-locked', state.numLock);
 
@@ -421,6 +418,127 @@
     });
   }
 
+  // The press a key makes: a numpad digit (nav when NumLock is off), a letter (shift/caps
+  // applied), or a symbol / regular key. Hold-to-repeat calls it again.
+  function keyAction(keyBtn) {
+    const numpadDigit = keyBtn.getAttribute('data-numpad');
+    if (numpadDigit !== null) {
+      const code = keyBtn.getAttribute('data-code');
+      const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+      if (state.numLock) {
+        sendKeyPress(numpadDigit, code, keyCode, true);
+      } else {
+        const navMap = {
+          '7': ['Home', 'Home', 36],
+          '8': ['ArrowUp', 'ArrowUp', 38],
+          '9': ['PageUp', 'PageUp', 33],
+          '4': ['ArrowLeft', 'ArrowLeft', 37],
+          '5': ['Clear', '', 12],
+          '6': ['ArrowRight', 'ArrowRight', 39],
+          '1': ['End', 'End', 35],
+          '2': ['ArrowDown', 'ArrowDown', 40],
+          '3': ['PageDown', 'PageDown', 34],
+          '0': ['Insert', 'Insert', 45],
+        };
+        const nav = navMap[numpadDigit];
+        if (nav) {
+          sendKeyPress(nav[0], nav[1], nav[2], false);
+        }
+      }
+      return;
+    }
+
+    const letter = keyBtn.getAttribute('data-letter');
+    if (letter) {
+      const code = keyBtn.getAttribute('data-code');
+      const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+      const uppercase = (state.shift && !state.capsLock) || (!state.shift && state.capsLock);
+      const char = uppercase ? letter.toUpperCase() : letter.toLowerCase();
+      sendKeyPress(char, code, keyCode, true);
+      return;
+    }
+
+    let key = keyBtn.getAttribute('data-key');
+    const shiftKey = keyBtn.getAttribute('data-shift');
+    if (state.shift && shiftKey) {
+      key = shiftKey;
+    }
+    if (key) {
+      const code = keyBtn.getAttribute('data-code') || key;
+      const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
+      const isChar = key.length === 1;
+      sendKeyPress(key, code, keyCode, isChar);
+    }
+  }
+
+  // Hold-to-repeat on the keys that ask for it (⌫, Space, Del, the arrows), as on the Android
+  // port: a pause, then the key again every 60 ms until the finger lifts.
+  let repeatDelay = 0;
+  let repeatTimer = 0;
+  function beginRepeat(keyBtn) {
+    stopRepeat();
+    if (!keyBtn.hasAttribute('data-repeat')) return;
+    repeatDelay = setTimeout(() => {
+      repeatTimer = setInterval(() => keyAction(keyBtn), 60);
+    }, 350);
+  }
+  function stopRepeat() {
+    clearTimeout(repeatDelay);
+    clearInterval(repeatTimer);
+  }
+
+  // The macros of the quick actions and the macro row (the Android port's set, plus Split).
+  function runMacro(action) {
+    if (action === 'undo') {
+      state.ctrl = true;
+      sendKeyPress('z', 'KeyZ', 90, true);
+    } else if (action === 'redo') {
+      state.ctrl = true;
+      sendKeyPress('y', 'KeyY', 89, true);
+    } else if (action === 'save') {
+      state.ctrl = true;
+      sendKeyPress('s', 'KeyS', 83, true);
+    } else if (action === 'copy') {
+      state.ctrl = true;
+      sendKeyPress('c', 'KeyC', 67, true);
+    } else if (action === 'paste') {
+      state.ctrl = true;
+      sendKeyPress('v', 'KeyV', 86, true);
+    } else if (action === 'import') {
+      triggerMobileFileImport();
+    } else if (action === 'plugins') {
+      openExtensionsModal(true);
+    } else if (action === 'space') {
+      sendKeyPress(' ', 'Space', 32, false);
+    } else if (action === 'fit') {
+      // Shift + /
+      state.shift = true;
+      sendKeyPress('/', 'Slash', 191, false);
+      state.shift = false;
+      updateModifierUI();
+    } else if (action === 'dpi') {
+      openDpiModal(true);
+    } else if (action === 'split') {
+      macroSplit();
+    }
+  }
+
+  // Split runs through the engine where the build has it; the keyboard shortcut is the fallback
+  // the user would press by hand otherwise.
+  async function macroSplit() {
+    try {
+      if (!(window.effectcraft && window.effectcraft.commands)) throw new Error('the engine is still starting');
+      const cmds = await window.effectcraft.commands();
+      const names = (Array.isArray(cmds) ? cmds : (cmds && cmds.commands) || [])
+        .map((c) => (typeof c === 'string' ? c : (c && (c.command || c.id)) || ''))
+        .filter(Boolean);
+      if (!names.includes('layer.split')) throw new Error('Split is not available in this build');
+      await window.effectcraft.execute('layer.split', {});
+    } catch (err) {
+      alert('Split: ' + (err.message || err));
+    }
+  }
+
   // Build Virtual Keyboard HTML (the floating launcher buttons are gone: the mod column opens it)
   function createKeyboardDOM() {
     if (document.getElementById('ec-keyboard-container')) return;
@@ -447,17 +565,29 @@
         </div>
         <div class="ec-kb-header-right">
           <button class="ec-kb-tool-btn" id="ec-kb-ext-btn" title="Extensions & Plug-ins Manager">🧩</button>
+          <button class="ec-kb-tool-btn" id="ec-kb-layout-btn" title="Laptop / Bar layout">▤</button>
           <button class="ec-kb-tool-btn" id="ec-kb-dpi-btn" title="DPI & Scale Settings">⚙️</button>
           <button class="ec-kb-tool-btn" id="ec-kb-opacity-btn" title="Toggle Transparency">◐</button>
           <button class="ec-kb-tool-btn" id="ec-kb-close-btn" title="Close Keyboard">✕</button>
         </div>
       </div>
 
+      <!-- The macro row of the Android port: Play, Undo, Redo, Copy, Paste, Save, Split -->
+      <div class="ec-kb-row ec-kb-macro-row">
+        <button class="ec-kb-key" data-action="space" title="Play / Pause">▶ Play</button>
+        <button class="ec-kb-key" data-action="undo">↩ Undo</button>
+        <button class="ec-kb-key" data-action="redo">↪ Redo</button>
+        <button class="ec-kb-key" data-action="copy">⧉ Copy</button>
+        <button class="ec-kb-key" data-action="paste">⎘ Paste</button>
+        <button class="ec-kb-key" data-action="save">💾 Save</button>
+        <button class="ec-kb-key" data-action="split" title="Split the selected layer at the playhead">✂ Split</button>
+      </div>
+
       <div class="ec-kb-body">
         <!-- Main Laptop Section -->
         <div class="ec-kb-section-main">
           <!-- Row 0: Function Keys -->
-          <div class="ec-kb-row">
+          <div class="ec-kb-row ec-kb-fn-row">
             <button class="ec-kb-key ec-kb-key-fn" data-key="Escape" data-code="Escape" data-keycode="27">Esc</button>
             <button class="ec-kb-key ec-kb-key-fn" data-key="F1" data-code="F1" data-keycode="112">F1</button>
             <button class="ec-kb-key ec-kb-key-fn" data-key="F2" data-code="F2" data-keycode="113">F2</button>
@@ -488,7 +618,7 @@
             <button class="ec-kb-key" data-key="0" data-shift=")" data-code="Digit0" data-keycode="48"><span class="ec-kb-sub">)</span><span class="ec-kb-main-label">0</span></button>
             <button class="ec-kb-key" data-key="-" data-shift="_" data-code="Minus" data-keycode="189"><span class="ec-kb-sub">_</span><span class="ec-kb-main-label">-</span></button>
             <button class="ec-kb-key" data-key="=" data-shift="+" data-code="Equal" data-keycode="187"><span class="ec-kb-sub">+</span><span class="ec-kb-main-label">=</span></button>
-            <button class="ec-kb-key ec-kb-w-1-5" data-key="Backspace" data-code="Backspace" data-keycode="8">⌫ Back</button>
+            <button class="ec-kb-key ec-kb-w-1-5" data-key="Backspace" data-code="Backspace" data-keycode="8" data-repeat>⌫ Back</button>
           </div>
 
           <!-- Row 2: QWERTY -->
@@ -547,7 +677,7 @@
             <button class="ec-kb-key ec-kb-w-1-25 ec-key-ctrl" data-mod="ctrl">Ctrl</button>
             <button class="ec-kb-key ec-key-win" data-mod="meta">⊞ Win</button>
             <button class="ec-kb-key ec-kb-w-1-25 ec-key-alt" data-mod="alt">Alt</button>
-            <button class="ec-kb-key ec-kb-w-space" data-key=" " data-code="Space" data-keycode="32">Space</button>
+            <button class="ec-kb-key ec-kb-w-space" data-key=" " data-code="Space" data-keycode="32" data-repeat>Space</button>
             <button class="ec-kb-key ec-kb-w-1-25 ec-key-alt" data-mod="alt">Alt</button>
             <button class="ec-kb-key ec-kb-w-1-25 ec-key-ctrl" data-mod="ctrl">Ctrl</button>
           </div>
@@ -561,19 +691,19 @@
             <button class="ec-kb-key ec-kb-key-fn" data-key="PageUp" data-code="PageUp" data-keycode="33">PgUp</button>
           </div>
           <div class="ec-kb-row">
-            <button class="ec-kb-key ec-kb-key-fn" data-key="Delete" data-code="Delete" data-keycode="46">Del</button>
+            <button class="ec-kb-key ec-kb-key-fn" data-key="Delete" data-code="Delete" data-keycode="46" data-repeat>Del</button>
             <button class="ec-kb-key ec-kb-key-fn" data-key="End" data-code="End" data-keycode="35">End</button>
             <button class="ec-kb-key ec-kb-key-fn" data-key="PageDown" data-code="PageDown" data-keycode="34">PgDn</button>
           </div>
           <div class="ec-kb-row">
             <div style="flex:1;"></div>
-            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38" data-repeat>▲</button>
             <div style="flex:1;"></div>
           </div>
           <div class="ec-kb-row">
-            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37">◀</button>
-            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40">▼</button>
-            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37" data-repeat>◀</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40" data-repeat>▼</button>
+            <button class="ec-kb-key ec-kb-arrow" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39" data-repeat>▶</button>
           </div>
         </div>
 
@@ -610,6 +740,7 @@
           </div>
         </div>
       </div>
+      <button class="ec-resize" id="ec-kb-resize" type="button" title="Resize keyboard">◢</button>
     `;
 
     document.body.appendChild(kb);
@@ -618,6 +749,8 @@
     createExtensionsModalDOM();
     // The saved display scale applies; the untouched default leaves the viewport as it is.
     if (savedDpi) applyDpi(dpiState.minWidth, dpiState.zoom);
+    // The saved panel opacity (a DPI-settings slider) applies to the keyboard and the mouse panel.
+    applyPanelOpacity(savedPanelOpacity());
 
     attachKeyboardEvents(kb);
     updateModifierUI();
@@ -635,6 +768,41 @@
       kb.classList.toggle('ec-kb-transparent', state.transparent);
     });
 
+    // Laptop / Bar layout (the Android port's switch), remembered between sessions
+    const layoutBtn = document.getElementById('ec-kb-layout-btn');
+    if (layoutBtn) {
+      layoutBtn.addEventListener('click', () => {
+        const bar = kb.classList.toggle('ec-kb-bar');
+        try { localStorage.setItem('ec_kb_layout', bar ? 'bar' : 'laptop'); } catch (_) {}
+      });
+    }
+    try {
+      if (localStorage.getItem('ec_kb_layout') === 'bar') kb.classList.add('ec-kb-bar');
+    } catch (_) {}
+
+    // The ◢ corner resizes the keyboard; the height is remembered between sessions.
+    const resizeBtn = document.getElementById('ec-kb-resize');
+    if (resizeBtn) {
+      let start = null;
+      resizeBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { resizeBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        start = { y: e.clientY, h: kb.getBoundingClientRect().height };
+      });
+      resizeBtn.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const h = Math.max(190, Math.min(window.innerHeight * 0.8, start.h + (e.clientY - start.y)));
+        kb.style.height = h + 'px';
+        try { localStorage.setItem('ec_kb_h', String(Math.round(h))); } catch (_) {}
+      });
+      resizeBtn.addEventListener('pointerup', () => { start = null; });
+      resizeBtn.addEventListener('pointercancel', () => { start = null; });
+    }
+    try {
+      const savedH = parseFloat(localStorage.getItem('ec_kb_h'));
+      if (isFinite(savedH)) kb.style.height = Math.max(190, Math.min(window.innerHeight * 0.8, savedH)) + 'px';
+    } catch (_) {}
+
     // DPI Settings button in header
     const dpiToolBtn = document.getElementById('ec-kb-dpi-btn');
     if (dpiToolBtn) {
@@ -651,35 +819,9 @@
       });
     }
 
-    // Quick Actions
+    // Quick actions and the macro row share one set of macros.
     kb.querySelectorAll('.ec-kb-action-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-action');
-        if (action === 'undo') {
-          state.ctrl = true;
-          sendKeyPress('z', 'KeyZ', 90, true);
-        } else if (action === 'redo') {
-          state.ctrl = true;
-          sendKeyPress('y', 'KeyY', 89, true);
-        } else if (action === 'save') {
-          state.ctrl = true;
-          sendKeyPress('s', 'KeyS', 83, true);
-        } else if (action === 'import') {
-          triggerMobileFileImport();
-        } else if (action === 'plugins') {
-          openExtensionsModal(true);
-        } else if (action === 'space') {
-          sendKeyPress(' ', 'Space', 32, false);
-        } else if (action === 'fit') {
-          // Shift + /
-          state.shift = true;
-          sendKeyPress('/', 'Slash', 191, false);
-          state.shift = false;
-          updateModifierUI();
-        } else if (action === 'dpi') {
-          openDpiModal(true);
-        }
-      });
+      btn.addEventListener('click', () => runMacro(btn.getAttribute('data-action')));
     });
 
     // Key presses on regular keys
@@ -689,18 +831,19 @@
       e.preventDefault();
       keyBtn.classList.add('ec-kb-pressed');
 
-      // 1. Modifiers toggle
+      // 1. Modifiers: three states — tap once = sticky (the next key), twice = locked until
+      // tapped again, a third tap clears it (the Android port's behaviour).
       const mod = keyBtn.getAttribute('data-mod');
       if (mod) {
-        if (mod === 'ctrl') { state.ctrl = !state.ctrl; state.ctrlLocked = state.ctrl; }
-        if (mod === 'alt') { state.alt = !state.alt; state.altLocked = state.alt; }
-        if (mod === 'shift') { state.shift = !state.shift; state.shiftLocked = state.shift; }
-        if (mod === 'meta') { state.meta = !state.meta; state.metaLocked = state.meta; }
+        const taps = ((state.modTap[mod] || 0) + 1) % 3;
+        state.modTap[mod] = taps;
+        state[mod] = taps > 0;
+        state[mod + 'Locked'] = taps === 2;
         updateModifierUI();
         return;
       }
 
-      // 2. Action toggles (caps, numlock)
+      // 2. Action toggles and macros (caps, numlock, and the macro row / quick actions)
       const action = keyBtn.getAttribute('data-action');
       if (action === 'caps') {
         state.capsLock = !state.capsLock;
@@ -712,67 +855,24 @@
         updateModifierUI();
         return;
       }
-
-      // 3. Numpad keys
-      const numpadDigit = keyBtn.getAttribute('data-numpad');
-      if (numpadDigit !== null) {
-        const code = keyBtn.getAttribute('data-code');
-        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
-        if (state.numLock) {
-          sendKeyPress(numpadDigit, code, keyCode, true);
-        } else {
-          // Nav mode when NumLock is off
-          const navMap = {
-            '7': ['Home', 'Home', 36],
-            '8': ['ArrowUp', 'ArrowUp', 38],
-            '9': ['PageUp', 'PageUp', 33],
-            '4': ['ArrowLeft', 'ArrowLeft', 37],
-            '5': ['Clear', '', 12],
-            '6': ['ArrowRight', 'ArrowRight', 39],
-            '1': ['End', 'End', 35],
-            '2': ['ArrowDown', 'ArrowDown', 40],
-            '3': ['PageDown', 'PageDown', 34],
-            '0': ['Insert', 'Insert', 45],
-          };
-          const nav = navMap[numpadDigit];
-          if (nav) {
-            sendKeyPress(nav[0], nav[1], nav[2], false);
-          }
-        }
+      if (action) {
+        runMacro(action);
         return;
       }
 
-      // 4. Letter keys
-      const letter = keyBtn.getAttribute('data-letter');
-      if (letter) {
-        const code = keyBtn.getAttribute('data-code');
-        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
-        const uppercase = (state.shift && !state.capsLock) || (!state.shift && state.capsLock);
-        const char = uppercase ? letter.toUpperCase() : letter.toLowerCase();
-        sendKeyPress(char, code, keyCode, true);
-        return;
-      }
-
-      // 5. Symbol / Regular keys
-      let key = keyBtn.getAttribute('data-key');
-      const shiftKey = keyBtn.getAttribute('data-shift');
-      if (state.shift && shiftKey) {
-        key = shiftKey;
-      }
-      if (key) {
-        const code = keyBtn.getAttribute('data-code') || key;
-        const keyCode = parseInt(keyBtn.getAttribute('data-keycode') || '0', 10);
-        const isChar = key.length === 1;
-        sendKeyPress(key, code, keyCode, isChar);
-      }
+      // 3–5. Numpad, letters and symbols — then hold-to-repeat where the key asks for it.
+      keyAction(keyBtn);
+      beginRepeat(keyBtn);
     });
 
     kb.addEventListener('pointerup', (e) => {
+      stopRepeat();
       const keyBtn = e.target.closest('.ec-kb-key');
       if (keyBtn) keyBtn.classList.remove('ec-kb-pressed');
     });
 
     kb.addEventListener('pointercancel', (e) => {
+      stopRepeat();
       const keyBtn = e.target.closest('.ec-kb-key');
       if (keyBtn) keyBtn.classList.remove('ec-kb-pressed');
     });
@@ -813,6 +913,22 @@
     }
   }
 
+  // The panel opacity saved in the DPI settings (the keyboard and the mouse panel use it).
+  function savedPanelOpacity() {
+    try {
+      const v = parseFloat(localStorage.getItem('ec_panel_opacity'));
+      if (isFinite(v)) return v;
+    } catch (_) {}
+    return 1;
+  }
+
+  function applyPanelOpacity(v) {
+    document.documentElement.style.setProperty('--ec-panel-opacity', String(v));
+    const badge = document.getElementById('ec-opacity-val');
+    if (badge) badge.textContent = Math.round(v * 100) + '%';
+    try { localStorage.setItem('ec_panel_opacity', String(v)); } catch (_) {}
+  }
+
   // DPI Modal Dialog DOM and Handlers
   function createDpiModalDOM() {
     if (document.getElementById('ec-dpi-modal-overlay')) return;
@@ -845,8 +961,16 @@
               <span>UI Scale / Zoom</span>
               <span class="ec-dpi-val-badge" id="ec-dpi-zoom-val">${Math.round(dpiState.zoom * 100)}%</span>
             </div>
-            <input type="range" class="ec-dpi-slider" id="ec-dpi-zoom-slider" min="0.75" max="1.50" step="0.05" value="${dpiState.zoom}" />
+            <input type="range" class="ec-dpi-slider" id="ec-dpi-zoom-slider" min="0.60" max="1.35" step="0.05" value="${dpiState.zoom}" />
           </div>
+          <div class="ec-dpi-group">
+            <div class="ec-dpi-label-row">
+              <span>Panel Opacity</span>
+              <span class="ec-dpi-val-badge" id="ec-opacity-val">${Math.round(savedPanelOpacity() * 100)}%</span>
+            </div>
+            <input type="range" class="ec-dpi-slider" id="ec-opacity-slider" min="0.4" max="1" step="0.05" value="${savedPanelOpacity()}" />
+          </div>
+          <button class="ec-dpi-preset-btn" id="ec-reset-panels-btn" style="flex: none;">↺ Reset Panel Positions & Sizes</button>
           <div class="ec-hardware-info" id="ec-hw-info">
             <strong>Hardware Status:</strong> 100% Unrestricted CPU/GPU<br>
             Sustained Performance Mode: Active
@@ -869,6 +993,19 @@
     const zSlider = document.getElementById('ec-dpi-zoom-slider');
     zSlider.addEventListener('input', (e) => {
       applyDpi(dpiState.minWidth, parseFloat(e.target.value));
+    });
+
+    const oSlider = document.getElementById('ec-opacity-slider');
+    oSlider.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      if (isFinite(v)) applyPanelOpacity(v);
+    });
+
+    document.getElementById('ec-reset-panels-btn').addEventListener('click', () => {
+      try {
+        ['ecmod.pos', 'ec_kb_h', 'ec_mouse_w', 'ec_panel_opacity', 'ec_kb_layout'].forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+      location.reload();
     });
 
     modal.querySelectorAll('.ec-dpi-preset-btn').forEach(btn => {
@@ -903,6 +1040,10 @@
     if (zVal) zVal.textContent = `${Math.round(dpiState.zoom * 100)}%`;
     if (wSlider) wSlider.value = dpiState.minWidth;
     if (zSlider) zSlider.value = dpiState.zoom;
+    const oVal = document.getElementById('ec-opacity-val');
+    const oSlider = document.getElementById('ec-opacity-slider');
+    if (oVal) oVal.textContent = `${Math.round(savedPanelOpacity() * 100)}%`;
+    if (oSlider) oSlider.value = savedPanelOpacity();
 
     document.querySelectorAll('.ec-dpi-preset-btn').forEach(btn => {
       const w = parseInt(btn.getAttribute('data-width'), 10);
@@ -2077,6 +2218,7 @@ Task: [Describe the tool you want here]
   var twoMoved = false;
   var lastScrollY = null;
   var headerDrag = null;
+  var resizeDrag = null;
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -2097,9 +2239,11 @@ Task: [Describe the tool you want here]
 
   function refreshCursorAccent() {
     if (!els || !els.cursorPath) return;
+    // State-tinted, as on the Android port: white idle, blue left/grab, amber right, green middle.
     var color = '#ffffff';
-    if (state.held & 1) color = '#8cffce';
+    if (state.held & 1) color = '#55a6f8';
     else if (state.held & 2) color = '#ffd479';
+    else if (state.held & 4) color = '#34d399';
     els.cursorPath.setAttribute('fill', color);
   }
 
@@ -2571,6 +2715,7 @@ Task: [Describe the tool you want here]
       '<input id="ec-mouse-size" type="range" min="0.6" max="2.2" step="0.05">',
       '<output id="ec-mouse-size-val"></output>',
       '</div>',
+      '<div class="ec-mouse-resize-row"><button class="ec-resize" id="ec-mouse-resize" type="button" title="Resize panel">◢</button></div>',
       '</div>',
       '<div id="ec-mouse-fullpad" aria-label="Full-screen touchpad">',
       '<button id="ec-mouse-exit-full" type="button">Exit FullPad</button>',
@@ -2597,6 +2742,7 @@ Task: [Describe the tool you want here]
       sensVal: document.getElementById('ec-mouse-sens-val'),
       size: document.getElementById('ec-mouse-size'),
       sizeVal: document.getElementById('ec-mouse-size-val'),
+      resize: document.getElementById('ec-mouse-resize'),
     };
 
     loadPrefs();
@@ -2608,6 +2754,11 @@ Task: [Describe the tool you want here]
     els.sizeVal.textContent = state.scale.toFixed(2) + '×';
     refreshCursorAccent();
     renderCursor();
+    // The saved panel width (the ◢ corner resizes it), remembered between sessions.
+    try {
+      var savedW = parseFloat(localStorage.getItem('ec_mouse_w'));
+      if (isFinite(savedW)) els.panel.style.width = clamp(savedW, 210, Math.max(210, window.innerWidth - 24)) + 'px';
+    } catch (_) {}
 
     els.close.addEventListener('click', function (e) {
       e.preventDefault();
@@ -2645,6 +2796,22 @@ Task: [Describe the tool you want here]
     els.header.addEventListener('pointermove', onHeaderMove, { passive: false });
     els.header.addEventListener('pointerup', onHeaderUp, { passive: false });
     els.header.addEventListener('pointercancel', onHeaderUp, { passive: false });
+
+    // The ◢ corner resizes the panel; the width is remembered between sessions.
+    els.resize.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      resizeDrag = { id: e.pointerId, startX: e.clientX, startW: els.panel.getBoundingClientRect().width };
+      try { els.resize.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    els.resize.addEventListener('pointermove', function (e) {
+      if (!resizeDrag || resizeDrag.id !== e.pointerId) return;
+      e.preventDefault();
+      var w = clamp(resizeDrag.startW + (e.clientX - resizeDrag.startX), 210, Math.max(210, window.innerWidth - 24));
+      els.panel.style.width = w + 'px';
+      try { localStorage.setItem('ec_mouse_w', String(Math.round(w))); } catch (_) {}
+    });
+    els.resize.addEventListener('pointerup', function () { resizeDrag = null; });
+    els.resize.addEventListener('pointercancel', function () { resizeDrag = null; });
 
     els.panel.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     els.panel.addEventListener('click', function (e) {
