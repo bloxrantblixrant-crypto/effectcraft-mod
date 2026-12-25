@@ -43,6 +43,7 @@
   let pos = null;
   let open = false;
   let pill = null;
+  let frame = null;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -60,9 +61,26 @@
     } catch (_) {}
   }
 
+  function placeFrame() {
+    if (!pill || !frame) return;
+    const r = pill.getBoundingClientRect();
+    const fw = frame.offsetWidth || 220;
+    const fh = frame.offsetHeight || 240;
+    let x = r.right + 8;
+    if (x + fw > window.innerWidth - 4) x = Math.max(4, r.left - fw - 8);
+    let y = r.top;
+    if (y + fh > window.innerHeight - 4) y = Math.max(4, window.innerHeight - fh - 4);
+    frame.style.left = x + 'px';
+    frame.style.top = y + 'px';
+  }
+
   function setOpen(on) {
     open = on;
     if (pill) pill.classList.toggle('open', on);
+    if (frame) {
+      if (on) placeFrame();
+      frame.classList.toggle('open', on);
+    }
   }
 
   function clampPos() {
@@ -80,6 +98,10 @@
     document.body.appendChild(pill);
     pill.style.left = pos.x + 'px';
     pill.style.top = pos.y + 'px';
+
+    frame = document.createElement('div');
+    frame.className = 'ec-mod-frame';
+    document.body.appendChild(frame);
 
     const handle = document.createElement('div');
     handle.className = 'ec-mod-handle';
@@ -113,15 +135,24 @@
     });
     handle.addEventListener('pointercancel', () => { start = null; });
 
-    TOOLS.forEach(([icon, tip, fn], i) => {
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.className = 'ec-mod-tab';
-      tab.title = tip;
-      tab.textContent = icon;
-      tab.style.transitionDelay = (i * 45) + 'ms';
-      tab.addEventListener('pointerdown', (e) => { e.stopPropagation(); fn(); });
-      pill.appendChild(tab);
+    TOOLS.forEach(([icon, tip, fn]) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.title = tip;
+      row.innerHTML = '<span class="ec-mod-ico">' + icon + '</span><span>' + tip + '</span>';
+      row.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        setOpen(false);
+        fn();
+      });
+      frame.appendChild(row);
+    });
+
+    // A tap anywhere outside the pill and its frame closes the frame.
+    document.addEventListener('pointerdown', (e) => {
+      if (!open) return;
+      if (pill.contains(e.target) || frame.contains(e.target)) return;
+      setOpen(false);
     });
   }
 

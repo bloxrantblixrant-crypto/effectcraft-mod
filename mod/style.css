@@ -1217,29 +1217,51 @@
   background: #1a73e8;
 }
 
-.ec-mod-tab {
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--kb-key-color);
-  font-size: 15px;
-  cursor: pointer;
+/* The framed menu the pill opens: labeled tools with real tap targets, closing on an
+   outside tap. */
+.ec-mod-frame {
+  position: fixed;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(22, 23, 27, 0.97);
+  border: 1px solid var(--kb-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(8px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ec-mod-frame.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.ec-mod-frame button {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  opacity: 0;
-  transform: scale(0.4) translateX(-6px);
-  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--kb-border);
+  border-radius: 8px;
+  background: var(--kb-key-bg);
+  color: var(--kb-key-color);
+  font: 600 13px var(--kb-font);
+  cursor: pointer;
+  text-align: left;
 }
 
-#ec-mod-pill.open .ec-mod-tab {
-  opacity: 1;
-  transform: scale(1) translateX(0);
+.ec-mod-frame button:active {
+  background: var(--kb-key-mod-active);
+  color: #ffffff;
 }
 
-.ec-mod-tab:active {
-  background: rgba(255, 255, 255, 0.12);
+.ec-mod-frame .ec-mod-ico {
+  font-size: 16px;
 }
