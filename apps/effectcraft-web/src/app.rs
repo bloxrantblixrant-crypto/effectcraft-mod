@@ -210,33 +210,92 @@ pub fn session() -> Session {
     }
 }
 
-/// The browser's device-memory hint (`navigator.deviceMemory`, in GB, capped at 8), read
-/// through JS reflection: the attribute is on Navigator but web-sys has no binding for it.
-fn device_memory_gb() -> Option<f64> {
-    let navigator = web_sys::window()?.navigator();
-    let value = js_sys::Reflect::get(&navigator, &js_sys::JsString::from("deviceMemory")).ok()?;
-    let gb = value.as_f64()?;
-    (gb > 0.0).then_some(gb)
+/// A string attribute of the navigator, read through JS reflection (web-sys has no bindings
+/// for the ones the memory profile needs, and Safari's are the ones that matter).
+fn navigator_string(prop: &str) -> String {
+    web_sys::window()
+        .and_then(|w| js_sys::Reflect::get(&w.navigator(), &js_sys::JsString::from(prop)).ok())
+        .and_then(|v| v.as_string())
+        .unwrap_or_default()
 }
 
-/// The memory reading the engine's cache budgets get in the browser, capped so the caches
-/// never share more than 1.2 GB: the budget is 80% of the reading, so the reading tops out at
-/// 1.5 GB. A device below that still gets less, from its `deviceMemory` hint (a phone
-/// reporting 4 GB gets about 960 MB); an unknown device gets the cap, not the old fixed web
-/// budget. `available` = total, so only the budget scales — the low-memory halving stays for
-/// a genuine low-memory episode, which a page cannot see.
+/// A number attribute of the navigator through JS reflection (`None`: missing, as on desktop).
+fn navigator_number(prop: &str) -> Option<f64> {
+    web_sys::window()
+        .and_then(|w| js_sys::Reflect::get(&w.navigator(), &js_sys::JsString::from(prop)).ok())
+        .and_then(|v| v.as_f64())
+        .filter(|v| *v > 0.0)
+}
+
+/// Whether the page runs in Safari on iPhone/iPad: iOS kills web pages the most eagerly, and
+/// a home-screen web app is kept alive beside everything else, so it gets the tightest
+/// budget. iPadOS 13+ reports a Mac user agent, so touch points tell them apart.
+fn is_ios() -> bool {
+    let ua = navigator_string("userAgent").to_ascii_lowercase();
+    if ua.contains("iphone") || ua.contains("ipod") || ua.contains("ipad") {
+        return true;
+    }
+    ua.contains("macintosh") && navigator_number("maxTouchPoints").is_some_and(|t| t > 1.0)
+}
+
+/// Whether the page is the home-screen web app (Safari's `navigator.standalone`).
+fn is_home_screen_app() -> bool {
+    web_sys::window().is_some_and(|w| {
+        js_sys::Reflect::get(&w.navigator(), &js_sys::JsString::from("standalone"))
+            .ok()
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false)
+    })
+}
+
+/// The browser's device-memory hint (`navigator.deviceMemory`, in GB, capped at 8), read
+/// through JS reflection: web-sys has no binding for it, and Safari does not report it at all.
+fn device_memory_gb() -> Option<f64> {
+    navigator_number("deviceMemory")
+}
+
+/// The memory reading the engine's cache budgets get in the browser, by device:
+///
+/// - **Safari on iPhone/iPad**: 1 GiB reading → an 858 MB cache budget. iOS kills web pages
+///   more eagerly than any other browser, and reports no `deviceMemory`, so it gets its own
+///   profile rather than the desktop-class one.
+/// - **The home-screen web app** (added to the iPhone's home screen): 0.75 GiB reading → a
+///   614 MB budget. The system keeps it alive beside every other app, so it is the most
+///   memory-tight place the app runs.
+/// - **Other browsers**: from `deviceMemory` (a fraction of the device's RAM), capped so the
+///   budget never passes 1.2 GB (a 1.5 GiB reading); unknown devices get that cap too, not
+///   the old fixed 3.5 GB web budget.
+///
+/// `available` = total, so only the budget scales — the low-memory halving stays for a
+/// genuine low-memory episode, which a page cannot see.
 fn browser_memory() -> Option<effectcraft_engine::sysinfo::SysMemory> {
     const CACHE_CAP: f64 = 1.5 * (1u64 << 30) as f64; // the reading whose 80% budget is 1.2 GB
-    let total = match device_memory_gb() {
-        Some(gb) => (gb * 0.6 * (1u64 << 30) as f64).min(CACHE_CAP),
-        None => CACHE_CAP,
+    const IOS_READING: f64 = (1u64 << 30) as f64; // an 858 MB budget
+    const HOME_SCREEN_READING: f64 = 0.75 * (1u64 << 30) as f64; // a 614 MB budget
+    let total = if is_home_screen_app() {
+        HOME_SCREEN_READING
+    } else if is_ios() {
+        IOS_READING
+    } else {
+        match device_memory_gb() {
+            Some(gb) => (gb * 0.6 * (1u64 << 30) as f64).min(CACHE_CAP),
+            None => CACHE_CAP,
+        }
     } as u64;
     Some(effectcraft_engine::sysinfo::SysMemory { total, available: total })
 }
 
 /// The frame workers a device can afford: each holds a WebGPU device and its buffers, so a
-/// memory-constrained device (a phone) starts one, and a roomy one two, as before.
+/// memory-constrained device starts one, and a roomy one two, as before. The home-screen web
+/// app starts none: its frames render on the page's thread, which costs the least memory of
+/// all and is what keeps it alive on the iPhone. `?frameworkers` / `?noworkers` still win.
 fn default_frame_workers() -> usize {
+    if is_home_screen_app() {
+        return 0;
+    }
+    if is_ios() {
+        return 1;
+    }
     match device_memory_gb() {
         Some(gb) if gb <= 4.0 => 1,
         _ => 2,
