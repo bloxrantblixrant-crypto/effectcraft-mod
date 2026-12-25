@@ -95,6 +95,11 @@ const BOTTOM_ROW: &[char] = &['z', 'x', 'c', 'v', 'b', 'n', 'm'];
 
 /// Draw the whole overlay for one pass.
 pub(crate) fn show(app: &mut EffectcraftApp, ctx: &egui::Context) {
+    // On the web the page's Mod overlay (mod/overlay.js) is the front end, so the app itself
+    // stays clean; the desktop build keeps this in-app overlay.
+    if cfg!(target_arch = "wasm32") {
+        return;
+    }
     let screen = ctx.content_rect();
     if !app.mod_overlay.ready {
         load(app, screen);

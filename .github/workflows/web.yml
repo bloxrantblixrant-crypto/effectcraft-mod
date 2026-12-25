@@ -38,6 +38,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The page's Mod overlay rides along on the built site.
+          cp mod/overlay.js target/web/dist/mod-overlay.js
+          sed -i 's#</body>#  <script src="mod-overlay.js"></script>\n</body>#' target/web/dist/index.html
           cp -R target/web/dist/. .
           git add -A index.html favicon.svg manifest.webmanifest sw.js worker.js audio-worklet.js icon-256.png icon-512.png effectcraft_web.js effectcraft_web_bg.wasm
           if git diff --cached --quiet; then
