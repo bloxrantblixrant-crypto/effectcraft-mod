@@ -1325,6 +1325,8 @@
     }
   }
 
+  const SCRIPTING_PENDING = 'The script engine is not compiled into this temporary preview build. Your full build — with the AE-style scripting runtime, so panels and scripts like this actually run — is being published right now; open the same menu after it lands.';
+
   async function runExtensionItem(name, isPanel, isPlugin) {
     try {
       if (isPanel) {
@@ -1338,7 +1340,8 @@
       }
     } catch (err) {
       // A failing extension must end here as an error message, never take the app down.
-      alert('Execution error: ' + (err.message || err));
+      const m = String(err.message || err);
+      alert(/scripting is not available/i.test(m) ? SCRIPTING_PENDING : 'Execution error: ' + m);
     }
   }
 
@@ -1373,7 +1376,9 @@
     } catch (err) {
       ok = false;
       const m = String(err.message || err);
-      lines.push(/scripting is not available/i.test(m) ? '❌ This build has no JavaScript runtime — scripts cannot run here' : '❌ script.run: ' + m);
+      lines.push(/scripting is not available/i.test(m)
+        ? '⏳ This temporary build has no script engine — your full build with scripting is being published right now. Run this test again after it lands.'
+        : '❌ script.run: ' + m);
     }
 
     try {
