@@ -203,7 +203,38 @@ pub fn session() -> Session {
         }),
         browser: Some(Arc::new(browse::WebBrowser)),
         storage: Some(Arc::new(storage::WebStorage)),
+        // The device's memory hint feeds the cache budgets: without a reading they are the
+        // fixed web budget (3.5 GB), which a phone cannot spare.
+        sys_memory: browser_memory(),
         ..Default::default()
+    }
+}
+
+/// The browser's device-memory hint (`navigator.deviceMemory`, in GB, capped at 8).
+fn device_memory_gb() -> Option<f64> {
+    let navigator = web_sys::window()?.navigator();
+    let gb = navigator.device_memory().ok()?;
+    (gb > 0.0).then_some(gb)
+}
+
+/// The memory reading the engine's cache budgets get in the browser. A page realistically
+/// shares the device's RAM with the system and the browser's own per-page heap caps, so a
+/// fraction of `deviceMemory` is what the caches may fill: a phone reporting 4 GB gets about
+/// 1.9 GB of caches, a desktop-class 8 GB keeps the old 3.5 GB, and an unknown device keeps
+/// the fixed web budget, as before. `available` = total, so only the budget scales — the
+/// low-memory halving stays for a genuine low-memory episode, which a page cannot see.
+fn browser_memory() -> Option<effectcraft_engine::sysinfo::SysMemory> {
+    let gb = device_memory_gb()?;
+    let total = (gb * 0.6 * (1u64 << 30) as f64) as u64;
+    Some(effectcraft_engine::sysinfo::SysMemory { total, available: total })
+}
+
+/// The frame workers a device can afford: each holds a WebGPU device and its buffers, so a
+/// memory-constrained device (a phone) starts one, and a roomy one two, as before.
+fn default_frame_workers() -> usize {
+    match device_memory_gb() {
+        Some(gb) if gb <= 4.0 => 1,
+        _ => 2,
     }
 }
 
@@ -341,7 +372,7 @@ pub async fn start(canvas_id: String) -> Result<(), JsValue> {
                 // Viewer frames render in frame workers (`?frameworkers=N`, 0 or `?noworkers`:
                 // on the page's thread), each on its own WebGPU device where the browser has
                 // WebGPU in workers (`?nogpuworkers`: their CPU).
-                let n = if query_flag("noworkers") { 0 } else { query_value("frameworkers").and_then(|v| v.parse().ok()).unwrap_or(2usize).min(8) };
+                let n = if query_flag("noworkers") { 0 } else { query_value("frameworkers").and_then(|v| v.parse().ok()).unwrap_or_else(default_frame_workers).min(8) };
                 if n > 0 {
                     app.frames.set_remote(Some(Arc::new(frames::WebFrames::start(n, !query_flag("nogpuworkers")))));
                 }
