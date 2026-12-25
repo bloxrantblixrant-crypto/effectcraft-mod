@@ -14,6 +14,15 @@
 //   3. Extensions & Plug-ins Manager
 //   4. Virtual mouse & touchpad
 
+// The overlay's stylesheet (mod-overlay.css sits beside this script on the site).
+(function () {
+  'use strict';
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'mod-overlay.css';
+  document.head.appendChild(link);
+})();
+
 // =====================================================================
 // 1. Mod button & its animated column
 // =====================================================================

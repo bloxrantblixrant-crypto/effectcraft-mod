@@ -44,6 +44,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The page's Mod overlay rides along on the built site.
           cp mod/overlay.js target/web/dist/mod-overlay.js
+          cp mod/style.css target/web/dist/mod-overlay.css
           sed -i 's#</body>#  <script src="mod-overlay.js"></script>\n</body>#' target/web/dist/index.html
           cp -R target/web/dist/. .
           # The whole built site: its snippets/ folder and the overlay are part of it.
