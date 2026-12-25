@@ -192,7 +192,8 @@
     const viewport = document.querySelector('meta[name="viewport"]');
     if (viewport) {
       const screenW = window.screen.width || 1080;
-      const initialScale = Math.min(1.0, (screenW / dpiState.minWidth) * dpiState.zoom);
+      // Unclamped, as on the Android port: 60%–200% really scales the interface.
+      const initialScale = (screenW / dpiState.minWidth) * dpiState.zoom;
       viewport.setAttribute(
         'content',
         `width=${dpiState.minWidth}, initial-scale=${initialScale.toFixed(3)}, maximum-scale=3.0, user-scalable=yes`
@@ -971,6 +972,11 @@
             <input type="range" class="ec-dpi-slider" id="ec-opacity-slider" min="0.4" max="1" step="0.05" value="${savedPanelOpacity()}" />
           </div>
           <button class="ec-dpi-preset-btn" id="ec-reset-panels-btn" style="flex: none;">↺ Reset Panel Positions & Sizes</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="ec-dpi-preset-btn" id="ec-dpi-diag-btn" style="flex: none;">🧪 Self-Diagnostics</button>
+            <button class="ec-dpi-preset-btn" id="ec-dpi-log-btn" style="flex: none;">⬇ Download Log</button>
+          </div>
+          <div id="ec-dpi-diag" style="display: none;"></div>
           <div class="ec-hardware-info" id="ec-hw-info">
             <strong>Hardware Status:</strong> 100% Unrestricted CPU/GPU<br>
             Sustained Performance Mode: Active
@@ -1006,6 +1012,31 @@
         ['ecmod.pos', 'ec_kb_h', 'ec_mouse_w', 'ec_panel_opacity', 'ec_kb_layout'].forEach((k) => localStorage.removeItem(k));
       } catch (_) {}
       location.reload();
+    });
+
+    // The 1-tap self-diagnostics and the crash/log download of the Android port.
+    document.getElementById('ec-dpi-diag-btn').addEventListener('click', async () => {
+      const el = document.getElementById('ec-dpi-diag');
+      el.style.display = 'block';
+      el.innerHTML = '<div style="color:#55a6f8; font-size:11px;">⏳ Running self-diagnostics…</div>';
+      try { await runDiagnostics(el); } catch (e) { el.innerHTML = '<div style="color:#f85149; font-size:11.5px;">❌ ' + (e.message || e) + '</div>'; }
+    });
+    document.getElementById('ec-dpi-log-btn').addEventListener('click', async () => {
+      const el = document.getElementById('ec-dpi-diag');
+      el.style.display = 'block';
+      el.innerHTML = '<div style="color:#55a6f8; font-size:11px;">⏳ Collecting the log…</div>';
+      try {
+        const text = await runDiagnostics(el);
+        const blob = new Blob([text + '\n'], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'EffectCraft_crash_log.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (e) {
+        el.innerHTML = '<div style="color:#f85149; font-size:11.5px;">❌ ' + (e.message || e) + '</div>';
+      }
     });
 
     modal.querySelectorAll('.ec-dpi-preset-btn').forEach(btn => {
@@ -1495,6 +1526,129 @@
     }
   }
 
+  // The 1-tap self-diagnostics of the Android port: engine, scripts, storage and the page's
+  // own load facts, as lines. The log download saves exactly these lines.
+  async function runDiagnostics(el) {
+    const lines = [];
+    let ok = true;
+    try {
+      const info = (window.effectcraft && window.effectcraft.info) ? await window.effectcraft.info() : {};
+      lines.push('Engine: version ' + (info.version || 'unknown') + ', WebGPU ' + (info.webgpu ? 'yes' : 'no') + ', storage ' + ((info.storage && info.storage.backend) || 'unknown'));
+    } catch (e) { ok = false; lines.push('❌ engine info: ' + (e.message || e)); }
+    lines.push('Load: wasm ' + Math.round((window.effectcraftLoad && window.effectcraftLoad.wasmMs) || 0) + ' ms, ready ' + Math.round((window.effectcraftLoad && window.effectcraftLoad.readyMs) || 0) + ' ms');
+    try {
+      const cmds = await engineCall('engine.commands', {});
+      const n = Array.isArray(cmds) ? cmds.length : (cmds && cmds.count) || Object.keys(cmds || {}).length;
+      lines.push('✅ Engine commands: ' + n);
+    } catch (e) { ok = false; lines.push('❌ engine.commands: ' + (e.message || e)); }
+    try {
+      const s = await engineCall('file.scripts.list', {});
+      lines.push('✅ Scripts & extensions: ' + (Array.isArray(s) ? s.length : 0));
+    } catch (e) { ok = false; lines.push('❌ file.scripts.list: ' + (e.message || e)); }
+    try {
+      const w = await engineCall('scriptui.list', {});
+      lines.push('✅ ScriptUI windows open: ' + (Array.isArray(w) ? w.length : 0));
+    } catch (e) { lines.push('ℹ️ scriptui.list: ' + (e.message || e)); }
+    try {
+      if (window.effectcraft && window.effectcraft.listStored) {
+        const stored = await window.effectcraft.listStored();
+        lines.push('✅ Browser storage: ' + (stored.backend || '?') + ', ' + ((stored.files || []).length) + ' file(s)');
+      }
+    } catch (e) { lines.push('ℹ️ browser storage: ' + (e.message || e)); }
+    lines.push('UA: ' + navigator.userAgent);
+    el.innerHTML = '<div style="background: ' + (ok ? '#193822' : '#3f191b') + '; border: 1px solid ' + (ok ? '#238636' : '#da3633') + '; border-radius: 6px; padding: 10px; color: ' + (ok ? '#7ee787' : '#f85149') + '; font-size: 11.5px; line-height: 1.5; margin-top: 8px; white-space: pre-wrap;">' + lines.join('\n') + '</div>';
+    return 'EffectCraft diagnostics\n' + new Date().toISOString() + '\n' + lines.join('\n');
+  }
+
+  // The Rebound APK's bundled extensions and plug-ins, unpacked in the browser and installed
+  // through the same auto-detect path as an upload (a zip reader in ~60 lines: the APK is a
+  // zip; its deflated entries inflate with DecompressionStream).
+  const REBOUND_APK = 'https://github.com/Artcraftandroid/effectcraft-rebound/releases/download/v0.27.1-rebound/effectcraft-0.27.0.apk';
+
+  async function inflateRaw(raw) {
+    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function unzipApk(buffer, filter) {
+    const u8 = new Uint8Array(buffer);
+    const dv = new DataView(buffer);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65536); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('not a zip archive');
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    const out = [];
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true);
+      const csize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const commentLen = dv.getUint16(off + 32, true);
+      const localOff = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+      off += 46 + nameLen + extraLen + commentLen;
+      if (!filter(name)) continue;
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const raw = u8.subarray(dataStart, dataStart + csize);
+      let data;
+      if (method === 0) data = raw;
+      else if (method === 8) data = await inflateRaw(raw);
+      else continue;
+      out.push({ name, data });
+    }
+    return out;
+  }
+
+  async function installReboundPack(statusEl) {
+    const set = (html) => { statusEl.style.display = 'block'; statusEl.innerHTML = html; };
+    if (typeof DecompressionStream === 'undefined') {
+      set('<div style="color:#f85149; font-size:11.5px;">❌ This browser has no DecompressionStream — update Safari and try again.</div>');
+      return;
+    }
+    set('<div style="color: #55a6f8; font-size: 11px;">⏳ Downloading the Rebound APK (~119 MB) — this can take a while on a phone…</div>');
+    let buffer;
+    try {
+      const resp = await fetch(REBOUND_APK, { mode: 'cors' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      buffer = await resp.arrayBuffer();
+    } catch (err) {
+      set('<div style="color:#f85149; font-size:11.5px;">❌ The APK download failed (' + (err.message || err) + '). If this page is inside a frame, open it on its own and try again.</div>');
+      return;
+    }
+    set('<div style="color: #55a6f8; font-size: 11px;">⏳ Unpacking the extensions…</div>');
+    let entries;
+    try {
+      entries = await unzipApk(buffer, (n) => /\.(jsx|wasm|wat)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n));
+    } catch (err) {
+      set('<div style="color:#f85149; font-size:11.5px;">❌ Unpack failed: ' + (err.message || err) + '</div>');
+      return;
+    }
+    if (!entries.length) {
+      set('<div style="color:#8f929d; font-size:11.5px;">No .jsx / .wasm extensions were found in that APK.</div>');
+      return;
+    }
+    let okCount = 0;
+    const errs = [];
+    for (let i = 0; i < entries.length; i++) {
+      const base = entries[i].name.split('/').pop();
+      set('<div style="color: #55a6f8; font-size: 11px;">⏳ Installing ' + (i + 1) + '/' + entries.length + ': ' + base + '…</div>');
+      try {
+        await installExtensionOrPlugin(base, entries[i].data);
+        okCount++;
+      } catch (err) {
+        errs.push(base + ': ' + (err.message || err));
+      }
+    }
+    set('<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.45; margin-top: 8px;">📦 Installed ' + okCount + '/' + entries.length + ' items from the Rebound APK.' + (errs.length ? '<div style="color:#ffa657; margin-top: 6px;">' + errs.join('<br>') + '</div>' : '') + '</div>');
+    refreshExtensionsList();
+  }
+
   // End-to-end check of the script path: install a tiny example into config/Scripts, confirm
   // File > Scripts lists it, run it through the scripting runtime, then remove it again.
   async function runScriptingTest() {
@@ -1641,6 +1795,8 @@
             No laptop or manual folder management required!
           </div>
 
+          <button id="ec-ext-rebound-btn" class="ec-ext-action-btn primary" style="padding: 9px; font-weight: 600;">📦 Install the Rebound Pack & Extensions (from the Android APK)</button>
+
           <div class="ec-upload-zone" id="ec-ext-dropzone">
             <div class="ec-upload-icon">📂</div>
             <div class="ec-upload-text">Tap or Drop File to Upload</div>
@@ -1771,6 +1927,17 @@ Task: [Describe the tool you want here]
     // Ease Presets panel button
     document.getElementById('ec-ext-ease-btn').addEventListener('click', () => {
       runEasePresets();
+    });
+
+    // The Rebound Pack: the Android APK's bundled extensions and plug-ins, unpacked here.
+    document.getElementById('ec-ext-rebound-btn').addEventListener('click', async () => {
+      const statusEl = document.getElementById('ec-ext-upload-status');
+      try {
+        await installReboundPack(statusEl);
+      } catch (err) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = '<div style="background: #3f191b; border: 1px solid #da3633; border-radius: 6px; padding: 10px; color: #f85149; font-size: 11.5px;">❌ ' + (err.message || err) + '</div>';
+      }
     });
 
     // Upload dropzone & input
