@@ -32,6 +32,8 @@ jobs:
           tar -xzf /tmp/wasm-bindgen.tar.gz -C /tmp/wasm-bindgen
           sudo install /tmp/wasm-bindgen/wasm-bindgen-*/wasm-bindgen /usr/local/bin/wasm-bindgen
           wasm-bindgen --version
+      - name: Install binaryen (wasm-opt shrinks the wasm far below the publisher's size limit)
+        run: sudo apt-get update && sudo apt-get install -y binaryen
       - name: Build the web app
         run: cargo xtask web
       - name: Publish the built site to the repository
