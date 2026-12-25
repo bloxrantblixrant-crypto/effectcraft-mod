@@ -217,15 +217,18 @@ fn device_memory_gb() -> Option<f64> {
     (gb > 0.0).then_some(gb)
 }
 
-/// The memory reading the engine's cache budgets get in the browser. A page realistically
-/// shares the device's RAM with the system and the browser's own per-page heap caps, so a
-/// fraction of `deviceMemory` is what the caches may fill: a phone reporting 4 GB gets about
-/// 1.9 GB of caches, a desktop-class 8 GB keeps the old 3.5 GB, and an unknown device keeps
-/// the fixed web budget, as before. `available` = total, so only the budget scales — the
-/// low-memory halving stays for a genuine low-memory episode, which a page cannot see.
+/// The memory reading the engine's cache budgets get in the browser, capped so the caches
+/// never share more than 1.2 GB: the budget is 80% of the reading, so the reading tops out at
+/// 1.5 GB. A device below that still gets less, from its `deviceMemory` hint (a phone
+/// reporting 4 GB gets about 960 MB); an unknown device gets the cap, not the old fixed web
+/// budget. `available` = total, so only the budget scales — the low-memory halving stays for
+/// a genuine low-memory episode, which a page cannot see.
 fn browser_memory() -> Option<effectcraft_engine::sysinfo::SysMemory> {
-    let gb = device_memory_gb()?;
-    let total = (gb * 0.6 * (1u64 << 30) as f64) as u64;
+    const CACHE_CAP: f64 = 1.5 * (1u64 << 30) as f64; // the reading whose 80% budget is 1.2 GB
+    let total = match device_memory_gb() {
+        Some(gb) => (gb * 0.6 * (1u64 << 30) as f64).min(CACHE_CAP),
+        None => CACHE_CAP,
+    } as u64;
     Some(effectcraft_engine::sysinfo::SysMemory { total, available: total })
 }
 
