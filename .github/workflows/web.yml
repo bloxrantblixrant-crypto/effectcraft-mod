@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 180
     env:
       RUSTUP_TOOLCHAIN: "1.95"
+      # Size over speed: the published app must fit the publisher's 100 MB cap.
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "z"
     steps:
       - uses: actions/checkout@v4
       - name: Install the wasm32 target
