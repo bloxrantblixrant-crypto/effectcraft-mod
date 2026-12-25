@@ -210,10 +210,12 @@ pub fn session() -> Session {
     }
 }
 
-/// The browser's device-memory hint (`navigator.deviceMemory`, in GB, capped at 8).
+/// The browser's device-memory hint (`navigator.deviceMemory`, in GB, capped at 8), read
+/// through JS reflection: the attribute is on Navigator but web-sys has no binding for it.
 fn device_memory_gb() -> Option<f64> {
     let navigator = web_sys::window()?.navigator();
-    let gb = navigator.device_memory().ok()?;
+    let value = js_sys::Reflect::get(&navigator, &js_sys::JsString::from("deviceMemory")).ok()?;
+    let gb = value.as_f64()?;
     (gb > 0.0).then_some(gb)
 }
 
