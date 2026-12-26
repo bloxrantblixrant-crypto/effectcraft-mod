@@ -4486,7 +4486,8 @@ Task: [Describe the tool you want here]
     } else {
       throw new Error('unknown plug-in effect ' + fx);
     }
-    ii(0); // the result: 0 = ok (the function ends here)
+    p(OP.end); // the pixel loop's block closes here
+    ii(0);     // the result: 0 = ok (the function's own end follows)
 
     // ---- assemble the module ----
     const t0 = [0x60, ...uleb(1), 0x7f, ...uleb(1), 0x7f];
