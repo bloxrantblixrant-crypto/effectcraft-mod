@@ -3662,7 +3662,7 @@ Task: [Describe the tool you want here]
     if (!crumbsEl) return;
     crumbsEl.textContent = '';
     const segs = [];
-    if (cwd === 'pinned:' || cwd === 'recent:' || cwd.startsWith('group:')) { segs.push(''); segs.push(cwd); }
+    if (isVirtual(cwd)) { segs.push(''); if (cwd) segs.push(cwd); }
     else if (cwd) {
       segs.push('');
       let acc = '';
