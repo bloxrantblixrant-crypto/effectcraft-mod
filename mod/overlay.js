@@ -4407,7 +4407,7 @@ Task: [Describe the tool you want here]
       p(OP.block);
       p(OP.loop);
       g($j); ii(4); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
       g($a); fload32(2, 0); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); st($v);
       g($a); g($v); fstore32(2, 0);
       g($j); ii(1); o('iadd'); st($j);
@@ -4435,7 +4435,7 @@ Task: [Describe the tool you want here]
       ii(0); st($j);
       p(OP.block); p(OP.loop);
       g($j); ii(4); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
       g($a); fload32(2, 0); st($v);
       // The channel's colours come straight from the params: A at pp+8+8j, B at pp+40+8j.
       // mix = lum*(B - A) + A; v = v + (mix - v)*amount (alpha blends with the colours' alpha).
@@ -4475,7 +4475,7 @@ Task: [Describe the tool you want here]
       ii(0); st($j);
       p(OP.block); p(OP.loop);
       g($j); ii(3); o('ige'); p(OP.brIf(1)); // rgb only (skip alpha)
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
       g($a); fload32(2, 0); g($f); o('fmul'); st($v);
       g($a); g($v); fstore32(2, 0);
       g($j); ii(1); o('iadd'); st($j);
@@ -4486,7 +4486,7 @@ Task: [Describe the tool you want here]
       p(OP.end);
     } else if (fx === 'strobe') {
       const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
-      const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f);
+      const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f), $v = L('v', 1, 0x7d);
       g(3); fload(3, 0); o('conv'); st($rate);
       // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3
       g(5); g(3); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
@@ -4499,7 +4499,7 @@ Task: [Describe the tool you want here]
       ii(0); st($j);
       p(OP.block); p(OP.loop);
       g($j); ii(3); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
       g($a); fload32(2, 0); g($f); o('fmul'); st($v);
       g($a); g($v); fstore32(2, 0);
       g($j); ii(1); o('iadd'); st($j);
