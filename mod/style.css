@@ -1533,27 +1533,6 @@
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
 }
 
-/* The floating FILES pill of the Android port: tap to toggle the Files window. */
-#ecfm-fab {
-  position: fixed;
-  z-index: 2147483200;
-  border: 1px solid #55a6f8;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #2563eb, #1d4ed8);
-  color: #ffffff;
-  font: 700 10px/1 system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  padding: 9px 14px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
-}
-
-#ecfm-fab:active { background: #1e40af; }
-
 .ecfm-footer {
   padding: 5px 10px;
   border-top: 1px solid #2e303a;
@@ -1830,3 +1809,49 @@
 #ecfm-fab:active { background: #2f2f2f; }
 
 .ecfm-ghost { background: #1c3e7a; border-color: #2f5db3; }
+
+/* =========================================================================
+   The mod pill & its small window: Rebound's compact `:: | Files | Ext | KB |
+   Mouse | DPI` strip in the engine's egui dark theme. Files lives in the panel
+   (there is no separate FILES pill).
+   ========================================================================= */
+#ec-mod-pill { gap: 4px; }
+
+.ec-mod-handle {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #232323;
+  border: 1px solid #4a4a4a;
+  color: #d6d6d6;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+.ec-mod-handle:active,
+#ec-mod-pill.open .ec-mod-handle {
+  background: #2f2f2f;
+  transform: none;
+}
+
+.ec-mod-frame {
+  background: #1b1b1b;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.55);
+  min-width: 128px;
+  padding: 4px;
+}
+
+.ec-mod-frame button {
+  background: none;
+  border: none;
+  color: #d6d6d6;
+  border-radius: 4px;
+  gap: 8px;
+  padding: 9px 10px;
+}
+
+.ec-mod-frame button:active { background: #1c3e7a; color: #ffffff; }
+.ec-mod-frame .ec-mod-ico { font-size: 14px; }
+.ec-mod-frame .ec-mod-label { font-size: 12.5px; font-weight: 600; }
