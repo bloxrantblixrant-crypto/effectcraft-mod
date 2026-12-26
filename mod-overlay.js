@@ -3290,8 +3290,16 @@ Task: [Describe the tool you want here]
   // Virtual folders end in ':' and never in '/'.
   const isVirtual = (c) => !c || (c.endsWith(':') && !c.includes('/')) || c.startsWith('group:');
 
+  // Real folders carry their trailing slash (the storage prefixes match on it); virtual ones
+  // never do.
+  function normalizeDir(next) {
+    next = String(next).replace(/\/+$/, '');
+    if (isVirtual(next)) return next;
+    return next ? next + '/' : '';
+  }
+
   function navigate(next) {
-    if (isVirtual(next)) next = next.replace(/\/+$/, '') || next;
+    next = normalizeDir(next);
     if (next !== cwd) {
       hist = hist.slice(0, histIdx + 1);
       hist.push(cwd);
