@@ -1,0 +1,37 @@
+# Publishes the app to GitHub Pages, so it opens in any browser at
+# https://<owner>.github.io/effectcraft-mod/ — built by the `web` workflow and committed to
+# this repository's top level. Requires Pages to be enabled once:
+# Settings ▸ Pages ▸ Build and deployment ▸ Source: "GitHub Actions".
+# (GitHub only serves Pages from private repositories on paid plans; a public repository is free.)
+
+name: pages
+on:
+  workflow_run:
+    workflows: [web]
+    types: [completed]
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the site (the repository top level is the built app)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

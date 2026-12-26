@@ -3270,6 +3270,22 @@ Task: [Describe the tool you want here]
   let ghost = null;
   const thumbCache = new Map();
 
+  // Finished renders announce themselves (the web shell calls this from Rust) and are
+  // downloaded from the Renders folder. Render outputs live only in the tab that made them.
+  function rendersList() {
+    try { return JSON.parse(localStorage.getItem('ecfm_renders') || '[]'); } catch (_) { return []; }
+  }
+
+  window.onEcRenderDone = function (name, bytes) {
+    try {
+      const entry = { name: String(name), bytes: Number(bytes) || 0, at: Date.now() };
+      const next = [entry].concat(rendersList().filter((x) => x.name !== entry.name)).slice(0, 12);
+      localStorage.setItem('ecfm_renders', JSON.stringify(next));
+    } catch (_) {}
+    toast('Render finished: ' + name + ' \u2014 download it in Files \u25B8 Renders.');
+    if (win) refresh();
+  };
+
   let mode = 'open';
   let filter = 'all';
   let query = '';
@@ -3291,7 +3307,7 @@ Task: [Describe the tool you want here]
 
   function crumbName(c) {
     if (!c) return 'Rebound';
-    const named = { 'pinned:': 'Pinned', 'recent:': 'Recent', 'projects:': 'Projects', 'media:': 'Media', 'presets:': 'Presets', 'scripts:': 'Scripts', 'plugins:': 'Plug-ins' };
+    const named = { 'pinned:': 'Pinned', 'recent:': 'Recent', 'projects:': 'Projects', 'media:': 'Media', 'presets:': 'Presets', 'scripts:': 'Scripts', 'plugins:': 'Plug-ins', 'renders:': 'Renders' };
     if (named[c]) return named[c];
     if (c.startsWith('group:')) return GROUP_NAMES[c.slice(6)] || c.slice(6);
     return c.replace(/\/$/, '').split('/').pop() || c;
@@ -3430,6 +3446,7 @@ Task: [Describe the tool you want here]
   // imported presets, your downloaded extensions and the app's registered plug-ins.
   function smartRoots() {
     return [
+      { name: 'Renders', path: 'renders:' },
       { name: 'Recent', path: 'recent:' },
       { name: 'Projects', path: 'projects:' },
       { name: 'Media', path: 'media:' },
@@ -3467,6 +3484,16 @@ Task: [Describe the tool you want here]
       for (const p of recent()) {
         const hit = filesCache.find((f) => String(f.path) === p);
         if (hit) list.push(fileRow(hit));
+      }
+      return list;
+    }
+    // Renders: what the engine finished since the page loaded (tap to download; a render from
+    // an earlier tab is gone with it).
+    if (cwd === 'renders:') {
+      for (const r of rendersList()) {
+        const hit = filesCache.find((f) => String(f.path) === '/' + r.name || String(f.path).split('/').pop() === r.name);
+        if (hit) list.push(fileRow(hit));
+        else list.push({ path: 'gone:' + r.name, name: r.name, dir: false, expired: true, type: { badge: 'VID', group: 'media' }, size: r.bytes });
       }
       return list;
     }
@@ -3618,6 +3645,8 @@ Task: [Describe the tool you want here]
         // Engine-side entries (plug-ins, pack presets, library scripts, recent projects):
         // they open through the engine, so they get one Open action.
         actions.appendChild(mk('\u25b6', e.packPreset ? 'Apply to the selected layer' : 'Open', () => routeOpen(e)));
+      } else if (e.expired) {
+        actions.appendChild(mk('\u21bb', 'This render expired with its tab \u2014 render again', () => toast('This render expired with the tab that made it \u2014 render again to download it fresh.', true)));
       } else {
         actions.appendChild(mk(isPinned ? '\u2606' : '\u2605', isPinned ? 'Unpin' : 'Pin', () => {
           setPinned(isPinned ? pinned().filter((p) => p !== e.path) : pinned().concat([e.path]));
@@ -3625,7 +3654,7 @@ Task: [Describe the tool you want here]
         }));
         actions.appendChild(mk('\u2934', 'Open / import into the project', () => routeOpen(e)));
       }
-      if (!e.plugin && !e.packPreset && !e.engineScript && !e.recentProject) {
+      if (!e.plugin && !e.packPreset && !e.engineScript && !e.recentProject && !e.expired) {
         actions.appendChild(mk('\u2b07', 'Download to your device', async () => {
           try {
             const data = await window.effectcraft.readFile(e.path);
@@ -3640,7 +3669,7 @@ Task: [Describe the tool you want here]
           } catch (err) { toast('Download: ' + (err.message || err), true); }
         }));
       }
-      if (!e.dir && !e.plugin && !e.packPreset && !e.engineScript && !e.recentProject) {
+      if (!e.dir && !e.plugin && !e.packPreset && !e.engineScript && !e.recentProject && !e.expired) {
         actions.appendChild(mk('\ud83d\uddd1', 'Remove from browser storage', async () => {
           try {
             await window.effectcraft.removeStored(e.path);
@@ -3871,6 +3900,7 @@ Task: [Describe the tool you want here]
 
   async function routeOpen(f) {
     if (f.dir) { navigate(f.path.endsWith('/') ? f.path : f.path + '/'); return; }
+    if (f.expired) { toast('This render expired with the tab that made it \u2014 render again to download it fresh.', true); return; }
     const ec = window.effectcraft;
     if (!ec || !ec.execute) { toast('Storage access needed to browse device folders.', true); return; }
     if (!f.plugin && !f.packPreset && !f.engineScript && !f.recentProject) rememberRecent(f.path);

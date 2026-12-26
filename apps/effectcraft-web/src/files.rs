@@ -528,6 +528,17 @@ pub(crate) fn add_output(path: &str, data: Arc<[u8]>) {
     if let Some((id, part)) = offer {
         offer_part(id, part, true);
     }
+    // The page's Rebound overlay listens for this: it shows the finished render in
+    // Files ▸ Renders, where it can be downloaded with one tap.
+    notify_render_done(&file_name(path), data.len());
+}
+
+/// Call the page's `onEcRenderDone(name, bytes)` when it provides one.
+fn notify_render_done(name: &str, bytes: usize) {
+    let Some(window) = web_sys::window() else { return };
+    let Ok(cb) = js_sys::Reflect::get(&window, &JsValue::from_str("onEcRenderDone")) else { return };
+    let Ok(cb) = cb.dyn_into::<js_sys::Function>() else { return };
+    let _ = cb.call2(&window, &JsValue::from_str(name), &JsValue::from_f64(bytes as f64));
 }
 
 pub(crate) fn deliveries() -> std::sync::MutexGuard<'static, Deliveries> {
