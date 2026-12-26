@@ -38,6 +38,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y binaryen
       - name: Build the web app
         run: cargo xtask web
+      - name: Shrink the wasm further with binaryen's size pass
+        run: |
+          wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals \
+            -o /tmp/effectcraft_web_bg.wasm target/web/dist/effectcraft_web_bg.wasm \
+            && mv /tmp/effectcraft_web_bg.wasm target/web/dist/effectcraft_web_bg.wasm
+          ls -la target/web/dist/effectcraft_web_bg.wasm
       - name: Publish the built site to the repository
         run: |
           git config user.name "github-actions[bot]"
