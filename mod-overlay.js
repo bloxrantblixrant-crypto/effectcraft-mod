@@ -4388,7 +4388,7 @@ Task: [Describe the tool you want here]
       iadd: [0x6a], isub: [0x6b], imul: [0x6c], idiv: [0x6d], irem: [0x70], iand: [0x71], shl: [0x74], shru: [0x76],
       ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46],
       fadd: [0x92], fsub: [0x93], fmul: [0x94], fdiv: [0x95], fsqrt: [0x91], fmin: [0x96], fmax: [0x97],
-      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
+      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], sel: [0x1b], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
       memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
     };
     const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
@@ -4421,16 +4421,8 @@ Task: [Describe the tool you want here]
       const $amt = L('amt', 1, 0x7d);
       const $lum = L('lum', 1, 0x7d), $v = L('v', 1, 0x7d), $mix = L('mix', 1, 0x7d);
       const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $b = L('b', 1, 0x7d);
-      const $a0 = L('a0', 1, 0x7d), $a1 = L('a1', 1, 0x7d), $a2 = L('a2', 1, 0x7d);
-      const $b0 = L('b0', 1, 0x7d), $b1 = L('b1', 1, 0x7d), $b2 = L('b2', 1, 0x7d);
       // amount is an f64 in the params; demote to f32 and scale to 0..1
       g(3); fload(3, 0); o('conv'); ff32(100); o('fdiv'); st($amt);
-      g(3); fload(3, 8); o('conv'); st($a0);
-      g(3); fload(3, 16); o('conv'); st($a1);
-      g(3); fload(3, 24); o('conv'); st($a2);
-      g(3); fload(3, 40); o('conv'); st($b0);
-      g(3); fload(3, 48); o('conv'); st($b1);
-      g(3); fload(3, 56); o('conv'); st($b2);
       ii(0); st($i);
       g(1); g(2); o('imul'); st($n);
       p(OP.block); p(OP.loop);
@@ -4445,30 +4437,10 @@ Task: [Describe the tool you want here]
       g($j); ii(4); o('ige'); p(OP.brIf(1));
       g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
       g($a); fload32(2, 0); st($v);
-      // mix = lum*(B - A) + A  — select the colours for this channel (alpha keeps itself)
-      g($j); ii(0); o('ieq');
-      p(OP.iff);
-        g($b0); g($a0);
-      p(OP.els);
-        g($j); ii(1); o('ieq');
-        p(OP.iff);
-          g($b1); g($a1);
-        p(OP.els);
-          g($j); ii(2); o('ieq');
-          p(OP.iff);
-            g($b2); g($a2);
-          p(OP.els);
-            g($j); ii(3); o('ieq');
-            p(OP.iff);
-              g($v); g($v);
-            p(OP.els);
-              ii(0); ii(0);
-            p(OP.end);
-          p(OP.end);
-        p(OP.end);
-      p(OP.end);
-      g($lum); o('fmul'); o('fadd'); st($mix);
-      // v = v + (mix - v)*amt
+      // The channel's colours come straight from the params: A at pp+8+8j, B at pp+40+8j.
+      // mix = lum*(B - A) + A; v = v + (mix - v)*amount (alpha blends with the colours' alpha).
+      g(3); g($j); ii(8); o('imul'); ii(8); o('iadd'); o('iadd'); fload(3, 0); o('conv'); st($mix);
+      g(3); g($j); ii(8); o('imul'); ii(40); o('iadd'); o('iadd'); fload(3, 0); o('conv'); g($mix); o('fsub'); g($lum); o('fmul'); g($mix); o('fadd'); st($mix);
       g($v); g($mix); g($v); o('fsub'); g($amt); o('fmul'); o('fadd'); st($v);
       g($a); g($v); fstore32(2, 0);
       g($j); ii(1); o('iadd'); st($j);
@@ -4518,12 +4490,8 @@ Task: [Describe the tool you want here]
       g(3); fload(3, 0); o('conv'); st($rate);
       // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3
       g(5); g(3); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
-      g($ti); ii(1); o('iand'); o('ieq'); ii(0); o('ieq'); // (ti&1)==0
-      p(OP.if);
-      ff32(0.3); st($f);
-      p(OP.else);
-      ff32(1); st($f);
-      p(OP.end);
+      // f = (ti & 1) ? 1.0 : 0.3 — select, no branches
+      ff32(1); ff32(0.3); g($ti); ii(1); o('iand'); o('sel'); st($f);
       ii(0); st($i);
       g(1); g(2); o('imul'); st($n);
       p(OP.block); p(OP.loop);
@@ -4543,8 +4511,7 @@ Task: [Describe the tool you want here]
     } else {
       throw new Error('unknown plug-in effect ' + fx);
     }
-    ii(0); // return 0
-    p(OP.ret);
+    ii(0); // the result: 0 = ok (the function ends here)
 
     // ---- assemble the module ----
     const t0 = [0x60, ...uleb(1), 0x7f, ...uleb(1), 0x7f];
