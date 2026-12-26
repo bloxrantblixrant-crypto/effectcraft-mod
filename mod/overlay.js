@@ -4558,9 +4558,9 @@ Task: [Describe the tool you want here]
       ...uleb(6),
       ...uleb(6), ...enc('memory'), 0x02, 0x00,
       ...uleb(8), ...enc('ec_alloc'), 0x00, 0x00,
-      ...uleb(14), ...enc('ec_api_version'), 0x00, 0x01,
-      ...uleb(16), ...enc('ec_manifest_ptr'), 0x00, 0x02,
-      ...uleb(16), ...enc('ec_manifest_len'), 0x00, 0x03,
+      ...uleb(15), ...enc('ec_api_version'), 0x00, 0x01,
+      ...uleb(15), ...enc('ec_manifest_ptr'), 0x00, 0x02,
+      ...uleb(15), ...enc('ec_manifest_len'), 0x00, 0x03,
       ...uleb(9), ...enc('ec_render'), 0x00, 0x04,
     ]);
     const bodyOf = (localsList, code) => { const b = [...vec(localsList), ...code, 0x0b]; return [...uleb(b.length), ...b]; };
