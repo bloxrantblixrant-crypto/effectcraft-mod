@@ -4548,7 +4548,7 @@ Task: [Describe the tool you want here]
     // ---- assemble the module ----
     const t0 = [0x60, ...uleb(1), 0x7f, ...uleb(1), 0x7f];
     const t1 = [0x60, ...uleb(0), ...uleb(1), 0x7f];
-    const t2 = [0x60, ...uleb(5), 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, ...uleb(2), 0x7c, 0x7c, ...uleb(1), 0x7f];
+    const t2 = [0x60, ...uleb(7), 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7c, 0x7c, ...uleb(1), 0x7f];
     const typeSection = sec(1, vec([[...t0], [...t1], [...t2]]));
     const fnSection = sec(3, vec([[0], [1], [1], [1], [2]])); // alloc=t0, 3x=t1, render=t2
     const memSection = sec(5, vec([[0x00, ...uleb(16)]]));
