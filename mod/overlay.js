@@ -3226,14 +3226,22 @@ Task: [Describe the tool you want here]
         pill.removeEventListener('pointerup', onUp);
         pill.removeEventListener('pointercancel', onUp);
         if (moved) { try { localStorage.setItem('ecfm_pill', JSON.stringify({ x: px, y: py })); } catch (_) {} }
-        else pill.dataset.tap = '1';
+        else {
+          // A real tap opens at once; the click that follows (when the browser fires one) is
+          // swallowed, so taps don't toggle twice. Clicks without a pointer (keyboard, assistive
+          // tech, synthetic) open too.
+          pill.dataset.tap = '1';
+          window.openFileManager();
+          setTimeout(() => { delete pill.dataset.tap; }, 600);
+        }
       };
       pill.addEventListener('pointermove', onMove);
       pill.addEventListener('pointerup', onUp);
       pill.addEventListener('pointercancel', onUp);
     });
     pill.addEventListener('click', () => {
-      if (pill.dataset.tap) { delete pill.dataset.tap; window.openFileManager(); }
+      if (pill.dataset.tap) { delete pill.dataset.tap; return; }
+      window.openFileManager();
     });
     document.body.appendChild(pill);
     return pill;
