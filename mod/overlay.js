@@ -4391,7 +4391,7 @@ Task: [Describe the tool you want here]
       fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], conv: [0xb8], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], // f32<-f64, f64<-i32, f64<-f32, i32<-f64
       memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
     };
-    const o = (k) => p(OP[k]);
+    const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
 
     if (fx === 'posterize') {
       const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
@@ -4553,16 +4553,16 @@ Task: [Describe the tool you want here]
     const fnSection = sec(3, vec([[0], [1], [1], [1], [2]])); // alloc=t0, 3x=t1, render=t2
     const memSection = sec(5, vec([[0x00, ...uleb(16)]]));
     const globSection = sec(6, vec([[0x7f, 0x01, 0x41, ...sleb(bumpStart), 0x0b]]));
-    const exports = [
+    const enc = (s) => [...new TextEncoder().encode(s)];
+    const exportSec = sec(7, [
       ...uleb(6),
-      ...uleb(6), ...new TextEncoder().encode('memory'), [0x02, 0x00],
-      ...uleb(8), ...new TextEncoder().encode('ec_alloc'), [0x00, 0],
-      ...uleb(14), ...new TextEncoder().encode('ec_api_version'), [0x00, 1],
-      ...uleb(16), ...new TextEncoder().encode('ec_manifest_ptr'), [0x00, 2],
-      ...uleb(16), ...new TextEncoder().encode('ec_manifest_len'), [0x00, 3],
-      ...uleb(9), ...new TextEncoder().encode('ec_render'), [0x00, 4],
-    ];
-    const exportSec = sec(7, exports);
+      ...uleb(6), ...enc('memory'), 0x02, 0x00,
+      ...uleb(8), ...enc('ec_alloc'), 0x00, 0x00,
+      ...uleb(14), ...enc('ec_api_version'), 0x00, 0x01,
+      ...uleb(16), ...enc('ec_manifest_ptr'), 0x00, 0x02,
+      ...uleb(16), ...enc('ec_manifest_len'), 0x00, 0x03,
+      ...uleb(9), ...enc('ec_render'), 0x00, 0x04,
+    ]);
     const bodyOf = (localsList, code) => { const b = [...vec(localsList), ...code, 0x0b]; return [...uleb(b.length), ...b]; };
     // ec_alloc(n): $p = bump; $end = $p + n; grow to fit; bump = $end; return $p
     // (locals: $p = 1, $end = 2 — the bump is global 0)
