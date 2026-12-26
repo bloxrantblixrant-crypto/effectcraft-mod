@@ -4388,7 +4388,7 @@ Task: [Describe the tool you want here]
       iadd: [0x6a], isub: [0x6b], imul: [0x6c], idiv: [0x6d], irem: [0x70], iand: [0x71], shl: [0x74], shru: [0x76],
       ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46],
       fadd: [0x92], fsub: [0x93], fmul: [0x94], fdiv: [0x95], fsqrt: [0x91], fmin: [0x96], fmax: [0x97],
-      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], conv: [0xb8], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], // f32<-f64, f64<-i32, f64<-f32, i32<-f64
+      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
       memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
     };
     const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
@@ -4423,8 +4423,8 @@ Task: [Describe the tool you want here]
       const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $b = L('b', 1, 0x7d);
       const $a0 = L('a0', 1, 0x7d), $a1 = L('a1', 1, 0x7d), $a2 = L('a2', 1, 0x7d);
       const $b0 = L('b0', 1, 0x7d), $b1 = L('b1', 1, 0x7d), $b2 = L('b2', 1, 0x7d);
-      // preload amount + colours (A at pp+8..40, B at pp+40..72 as f64)
-      g(3); fload(3, 0); ff32(100); o('fdiv'); st($amt);
+      // amount is an f64 in the params; demote to f32 and scale to 0..1
+      g(3); fload(3, 0); o('conv'); ff32(100); o('fdiv'); st($amt);
       g(3); fload(3, 8); o('conv'); st($a0);
       g(3); fload(3, 16); o('conv'); st($a1);
       g(3); fload(3, 24); o('conv'); st($a2);
@@ -4482,9 +4482,10 @@ Task: [Describe the tool you want here]
       const $x = L('x', 1, 0x7f), $y = L('y', 1, 0x7f);
       const $amt = L('amt', 1, 0x7d), $cx = L('cx', 1, 0x7d), $cy = L('cy', 1, 0x7d), $md = L('md', 1, 0x7d);
       const $fx = L('fx', 1, 0x7d), $fy = L('fy', 1, 0x7d), $d = L('d', 1, 0x7d), $f = L('f', 1, 0x7d);
-      g(3); fload(3, 0); ff32(100); o('fdiv'); st($amt);
-      g(1); o('fromf32'); ff32(0.5); o('fmul'); o('conv'); st($cx);
-      g(2); o('fromf32'); ff32(0.5); o('fmul'); o('conv'); st($cy);
+      // amount is an f64 in the params; demote to f32 and scale to 0..1
+      g(3); fload(3, 0); o('conv'); ff32(100); o('fdiv'); st($amt);
+      g(1); o('iconvf32'); ff32(0.5); o('fmul'); st($cx);
+      g(2); o('iconvf32'); ff32(0.5); o('fmul'); st($cy);
       // maxd = sqrt(cx*cx + cy*cy)
       g($cx); g($cx); o('fmul'); g($cy); g($cy); o('fmul'); o('fadd'); o('fsqrt'); st($md);
       ii(0); st($i);
@@ -4494,8 +4495,8 @@ Task: [Describe the tool you want here]
       g($i); g(1); o('irem'); st($x);
       g($i); g(1); o('idiv'); st($y);
       // d = sqrt((x-cx)^2 + (y-cy)^2) / maxd
-      g($x); o('iconv64'); g($cx); o('fromf32'); o('fsub'); o('conv'); st($fx);
-      g($y); o('iconv64'); g($cy); o('fromf32'); o('fsub'); o('conv'); st($fy);
+      g($x); o('iconvf32'); g($cx); o('fsub'); st($fx);
+      g($y); o('iconvf32'); g($cy); o('fsub'); st($fy);
       g($fx); g($fx); o('fmul'); g($fy); g($fy); o('fmul'); o('fadd'); o('fsqrt'); g($md); o('fdiv'); st($d);
       // f = max(0, 1 - amount*d*d)
       g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
@@ -4516,7 +4517,7 @@ Task: [Describe the tool you want here]
       const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f);
       g(3); fload(3, 0); o('conv'); st($rate);
       // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3
-      g(5); g(3); o('fromf32'); o('fmul'); o('dfloor'); o('trunc'); st($ti);
+      g(5); g(3); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
       g($ti); ii(1); o('iand'); o('ieq'); ii(0); o('ieq'); // (ti&1)==0
       p(OP.if);
       ff32(0.3); st($f);
