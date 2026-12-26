@@ -3254,7 +3254,11 @@ Task: [Describe the tool you want here]
   let saveName = null;
   let searchEl = null;
   let filesCache = [];
+  let pluginsCache = [];
+  let impBtn = null;
+  let impInput = null;
   let ghost = null;
+  const thumbCache = new Map();
 
   let mode = 'open';
   let filter = 'all';
@@ -3277,19 +3281,23 @@ Task: [Describe the tool you want here]
 
   function crumbName(c) {
     if (!c) return 'Rebound';
-    if (c === 'pinned:') return 'Pinned';
-    if (c === 'recent:') return 'Recent';
+    const named = { 'pinned:': 'Pinned', 'recent:': 'Recent', 'projects:': 'Projects', 'media:': 'Media', 'presets:': 'Presets', 'scripts:': 'Scripts', 'plugins:': 'Plug-ins' };
+    if (named[c]) return named[c];
     if (c.startsWith('group:')) return GROUP_NAMES[c.slice(6)] || c.slice(6);
     return c.replace(/\/$/, '').split('/').pop() || c;
   }
 
+  // Virtual folders end in ':' and never in '/'.
+  const isVirtual = (c) => !c || (c.endsWith(':') && !c.includes('/')) || c.startsWith('group:');
+
   function navigate(next) {
-    if (next.startsWith('group:') || next === 'pinned:' || next === 'recent:') next = next.replace(/\/+$/, '') || next;
+    if (isVirtual(next)) next = next.replace(/\/+$/, '') || next;
     if (next !== cwd) {
       hist = hist.slice(0, histIdx + 1);
       hist.push(cwd);
       histIdx = hist.length - 1;
       cwd = next;
+      if (next === 'media:') toast('Photos imports from your photo library \u2014 iOS asks for permission when the picker opens.');
     }
     if (filter !== 'all') { filter = 'all'; resetChips(); }
     render();
@@ -3373,18 +3381,25 @@ Task: [Describe the tool you want here]
       try { files = await ec.files(); } catch (_) { files = []; }
     }
     filesCache = Array.isArray(files) ? files : [];
+    // The engine's registered plug-ins (what Effect ▸ [Category] shows) for the Plug-ins folder.
+    pluginsCache = [];
+    if (ec && ec.execute) {
+      try { const r = await ec.execute('effect.plugins.list', {}); pluginsCache = (r && r.plugins) || []; } catch (_) {}
+    }
     render();
   }
 
   // The pinned roots of the Android port (Pictures, Movies, Documents, Download, ScriptUI
-  // Panels), as the web build's smart folders.
+  // Panels), as the web build's real folders: your projects, your photo-library imports, your
+  // imported presets, your downloaded extensions and the app's registered plug-ins.
   function smartRoots() {
     return [
       { name: 'Recent', path: 'recent:' },
-      { name: 'Projects', path: 'group:projects' },
-      { name: 'Presets', path: 'group:presets' },
-      { name: 'Scripts', path: 'group:scripts' },
-      { name: 'Plug-ins', path: 'group:plugins' },
+      { name: 'Projects', path: 'projects:' },
+      { name: 'Media', path: 'media:' },
+      { name: 'Presets', path: 'presets:' },
+      { name: 'Scripts', path: 'scripts:' },
+      { name: 'Plug-ins', path: 'plugins:' },
     ];
   }
 
@@ -3416,6 +3431,50 @@ Task: [Describe the tool you want here]
       for (const p of recent()) {
         const hit = filesCache.find((f) => String(f.path) === p);
         if (hit) list.push(fileRow(hit));
+      }
+      return list;
+    }
+    // Your saved projects (.ecproj): opening one opens the project.
+    if (cwd === 'projects:') {
+      for (const f of filesCache) {
+        const row = fileRow(f);
+        if (/\.(ecproj|ecprojx)$/i.test(row.name)) list.push(row);
+      }
+      return list;
+    }
+    // Media: the photos, videos and sounds you imported (the Photos picker adds more).
+    if (cwd === 'media:') {
+      for (const f of filesCache) {
+        const row = fileRow(f);
+        if (['IMG', 'AUD', 'VID'].includes(row.type.badge)) list.push(row);
+      }
+      return list;
+    }
+    // Presets: the .ffx and .ecpreset files you imported; they apply to the selected layer.
+    if (cwd === 'presets:') {
+      for (const f of filesCache) {
+        const row = fileRow(f);
+        if (row.type.badge === 'FFX' || /\.ecpreset$/i.test(row.name)) list.push(row);
+      }
+      return list;
+    }
+    // Scripts: every extension you downloaded (Scripts and ScriptUI Panels).
+    if (cwd === 'scripts:') {
+      for (const f of filesCache) {
+        if (!String(f.path).startsWith('config/Scripts/')) continue;
+        list.push(fileRow(f));
+      }
+      return list;
+    }
+    // Plug-ins: the effects the app registered (open one to apply it to the selected layer),
+    // plus any .wasm files waiting in storage.
+    if (cwd === 'plugins:') {
+      for (const p of pluginsCache) {
+        list.push({ path: 'plugin:' + p.id, name: p.name, dir: false, plugin: p, type: { badge: 'PLG', group: 'plugins' }, size: undefined });
+      }
+      for (const f of filesCache) {
+        const row = fileRow(f);
+        if (row.type.badge === 'PLG') list.push(row);
       }
       return list;
     }
@@ -3451,6 +3510,7 @@ Task: [Describe the tool you want here]
     else entries.sort((a, b) => dirFirst(a, b) || sortDir * ((a.size || 0) - (b.size || 0)) || a.name.localeCompare(b.name));
     renderCrumbs();
     renderHeads();
+    updateImportBtn();
     if (itemsEl) itemsEl.textContent = entries.length + ' item' + (entries.length === 1 ? '' : 's');
     listEl.textContent = '';
     if (!entries.length) {
@@ -3458,19 +3518,39 @@ Task: [Describe the tool you want here]
       d.className = 'ecfm-empty';
       d.textContent = query ? 'No matching files in this folder.'
         : (cwd === 'recent:' ? 'Your recent files will show here.'
-          : (cwd === 'pinned:' ? 'Pinned folders and files show here.' : 'This folder is empty \u2014 drop files here or use System Picker.'));
+          : (cwd === 'pinned:' ? 'Pinned folders and files show here.'
+            : (cwd === 'plugins:' ? 'No plug-ins are installed yet — install a .wasm with ⬆ Plug-in.'
+              : (cwd === 'media:' ? 'No media yet — pick from your photo library with ⬆ Photos.'
+                : (cwd === 'presets:' ? 'No presets yet — import .ffx files with ⬆ Presets.'
+                  : (cwd === 'projects:' ? 'No saved projects yet — save one with Save Here, or import with ⬆ Projects.'
+                    : (cwd === 'scripts:' ? 'No extensions yet — import .jsx files with ⬆ Scripts, or create one in the 🧩 menu.'
+                      : 'This folder is empty \u2014 drop files here or use System Picker.')))))));
       listEl.appendChild(d);
       return;
     }
     for (const e of entries) {
       const isPinned = pinned().includes(e.path);
+      const isImg = !e.dir && e.type && e.type.badge === 'IMG';
       const row = document.createElement('div');
       row.className = 'ecfm-row';
       row.innerHTML = '<span class="ecfm-grip" title="Drag onto the editor">::</span>'
-        + '<span class="ecfm-badge ecfm-badge-' + (e.dir ? 'DIR' : e.type.badge) + '">' + (e.dir ? 'DIR' : e.type.badge) + '</span>'
+        + '<span class="' + (isImg ? 'ecfm-thumb' : 'ecfm-badge ecfm-badge-' + (e.dir ? 'DIR' : e.type.badge)) + '">' + (isImg ? '' : (e.dir ? 'DIR' : e.type.badge)) + '</span>'
         + '<span class="ecfm-name" title="' + String(e.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '\u2605 ' : '') + e.name + '</span>'
-        + '<span class="ecfm-typetext">' + (e.dir ? 'File folder' : (TYPE_NAMES[e.type.badge] || 'File')) + '</span>'
-        + '<span class="ecfm-size">' + (e.dir ? '' : fmtSize(e.size)) + '</span>';
+        + '<span class="ecfm-typetext">' + (e.dir ? 'File folder' : (e.plugin ? 'Effect plug-in' : (TYPE_NAMES[e.type.badge] || 'File'))) + '</span>'
+        + '<span class="ecfm-size">' + (e.dir || e.plugin ? '' : fmtSize(e.size)) + '</span>';
+      // Rebound's async thumbnails: every image row shows its picture.
+      if (isImg) {
+        const slot = row.querySelector('.ecfm-thumb');
+        getThumb(e.path).then((url) => {
+          if (url && slot.isConnected) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = '';
+            slot.textContent = '';
+            slot.appendChild(img);
+          }
+        });
+      }
       const actions = document.createElement('span');
       actions.className = 'ecfm-actions';
       const mk = (label, titleText, fn) => {
@@ -3483,6 +3563,8 @@ Task: [Describe the tool you want here]
       };
       if (e.dir) {
         actions.appendChild(mk('\u2192', 'Enter Folder', () => navigate(e.path.endsWith('/') ? e.path : e.path + '/')));
+      } else if (e.plugin) {
+        actions.appendChild(mk('\u25b6', 'Apply to the selected layer', () => routeOpen(e)));
       } else {
         actions.appendChild(mk(isPinned ? '\u2606' : '\u2605', isPinned ? 'Unpin' : 'Pin', () => {
           setPinned(isPinned ? pinned().filter((p) => p !== e.path) : pinned().concat([e.path]));
@@ -3490,20 +3572,22 @@ Task: [Describe the tool you want here]
         }));
         actions.appendChild(mk('\u2934', 'Open / import into the project', () => routeOpen(e)));
       }
-      actions.appendChild(mk('\u2b07', 'Download to your device', async () => {
-        try {
-          const data = await window.effectcraft.readFile(e.path);
-          const blob = new Blob([data]);
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = e.name;
-          a.dataset.ecSkip = '1';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        } catch (err) { toast('Download: ' + (err.message || err), true); }
-      }));
-      if (!e.dir) {
+      if (!e.plugin) {
+        actions.appendChild(mk('\u2b07', 'Download to your device', async () => {
+          try {
+            const data = await window.effectcraft.readFile(e.path);
+            const blob = new Blob([data]);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = e.name;
+            a.dataset.ecSkip = '1';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } catch (err) { toast('Download: ' + (err.message || err), true); }
+        }));
+      }
+      if (!e.dir && !e.plugin) {
         actions.appendChild(mk('\ud83d\uddd1', 'Remove from browser storage', async () => {
           try {
             await window.effectcraft.removeStored(e.path);
@@ -3604,6 +3688,44 @@ Task: [Describe the tool you want here]
     });
   }
 
+  // The import button changes with the folder: the photo library in Media (iOS asks for
+  // permission when the picker opens), presets, scripts, plug-ins and projects elsewhere.
+  function updateImportBtn() {
+    if (!impBtn || !impInput) return;
+    const map = {
+      'media:': ['\u2b06 Photos', 'image/*,video/*', 'Import from your photo library \u2014 iOS asks for permission when the picker opens'],
+      'presets:': ['\u2b06 Presets', '.ffx,.ecpreset,.json', 'Import animation presets (.ffx / .ecpreset)'],
+      'scripts:': ['\u2b06 Scripts', '.jsx,.jsxbin,.js,.zxp', 'Import scripts and ScriptUI panels'],
+      'plugins:': ['\u2b06 Plug-in', '.wasm,.wat', 'Install an effect plug-in (.wasm)'],
+      'projects:': ['\u2b06 Projects', '.ecproj,.ecprojx', 'Import saved projects'],
+    };
+    const conf = map[cwd];
+    impBtn.style.display = conf ? '' : 'none';
+    if (conf) {
+      impBtn.textContent = conf[0];
+      impBtn.title = conf[2];
+      impInput.accept = conf[1];
+    }
+  }
+
+  // Rebound's async image thumbnails.
+  async function getThumb(path) {
+    if (thumbCache.has(path)) return thumbCache.get(path);
+    const ec = window.effectcraft;
+    if (!ec || !ec.readFile) return null;
+    try {
+      const data = await ec.readFile(path);
+      const url = URL.createObjectURL(new Blob([data]));
+      thumbCache.set(path, url);
+      if (thumbCache.size > 60) {
+        const first = thumbCache.keys().next().value;
+        URL.revokeObjectURL(thumbCache.get(first));
+        thumbCache.delete(first);
+      }
+      return url;
+    } catch (_) { return null; }
+  }
+
   function moveGhost(x, y) {
     if (!ghost) return;
     ghost.style.left = (x + 14) + 'px';
@@ -3695,12 +3817,21 @@ Task: [Describe the tool you want here]
   }
 
   async function routeOpen(f) {
-    if (f.dir) { cwd = f.path.endsWith('/') ? f.path : f.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); return; }
+    if (f.dir) { navigate(f.path.endsWith('/') ? f.path : f.path + '/'); return; }
     const ec = window.effectcraft;
     if (!ec || !ec.execute) { toast('Storage access needed to browse device folders.', true); return; }
-    rememberRecent(f.path);
+    if (!f.plugin) rememberRecent(f.path);
     const name = f.name;
     const t = f.type ? f.type.badge : typeOf(name).badge;
+    // A registered plug-in row: open it by applying it to the selected layer, like the
+    // Effect menu does.
+    if (f.plugin) {
+      try {
+        await ec.execute('effect.apply', { effect: f.plugin.id });
+        toast('Applied plug-in ' + name + ' to the selected layer.');
+      } catch (err) { toast(name + ': ' + (err.message || err), true); }
+      return;
+    }
     try {
       if (t === 'PRJ' && /\.ecproj$/i.test(name)) {
         await ec.execute('file.open', { path: f.path });
@@ -3709,6 +3840,13 @@ Task: [Describe the tool you want here]
         try { await ec.execute('file.importAep', { path: f.path, allowLosses: true }); }
         catch (e1) { await ec.execute('file.importAep', { path: f.path }); }
         toast('Imported ' + name + '.');
+      } else if (t === 'JSX' && String(f.path).includes('ScriptUI Panels')) {
+        // A ScriptUI panel opens as a panel, not as a one-shot script.
+        const data = await ec.readFile(f.path);
+        await ec.addFile(new Blob([data]), name);
+        try { await ec.execute('file.installScriptUIPanel', { path: '/' + name }); } catch (_) { try { await ec.execute('file.installScriptUIPanel', { path: name }); } catch (_) {} }
+        await ec.execute('window.scriptPanel', { name });
+        toast('Opened panel ' + name + '.');
       } else if (t === 'JSX') {
         const data = await ec.readFile(f.path);
         await ec.addFile(new Blob([data]), name);
@@ -3877,7 +4015,7 @@ Task: [Describe the tool you want here]
     const ACTION = { open: 'Import / Open', openProject: 'Open Project', scripts: 'Run / Install Script', folder: 'Use This Folder', panels: 'Import / Open' };
     if (ACTION[mode]) tbBtn(ACTION[mode], 'Pick with the system file picker', () => input.click());
     tbBtn('Up', 'Up one folder (back to the roots)', () => {
-      if (!cwd || cwd === 'pinned:' || cwd.startsWith('group:') || cwd === 'recent:') navigate('');
+      if (isVirtual(cwd)) navigate('');
       else {
         const parent = cwd.replace(/\/$/, '').split('/');
         parent.pop();
@@ -3886,11 +4024,21 @@ Task: [Describe the tool you want here]
     });
     tbBtn('\u21bb', 'Refresh', refresh);
     tbBtn('Pin', 'Pin the current folder to Pinned', () => {
-      if (!cwd || cwd === 'pinned:' || cwd.startsWith('group:') || cwd === 'recent:') { toast('Open a folder to pin it.', true); return; }
+      if (isVirtual(cwd)) { toast('Open a folder to pin it.', true); return; }
       if (!pinned().includes(cwd)) setPinned(pinned().concat([cwd]));
       toast('Pinned ' + cwd);
     });
     tbBtn('Pinned', 'The pinned roots', () => navigate('pinned:'));
+    // The folder's own import: the Photos picker in Media (iOS asks for permission first),
+    // presets, scripts, plug-ins and projects each with their file types.
+    impInput = document.createElement('input');
+    impInput.type = 'file';
+    impInput.multiple = true;
+    impInput.style.display = 'none';
+    win.appendChild(impInput);
+    impInput.addEventListener('change', () => { importFiles(impInput.files); impInput.value = ''; });
+    impBtn = tbBtn('⬆ Import', 'Import files into this folder', () => impInput.click());
+    impBtn.style.display = 'none';
     tbBtn('System Picker', 'Pick with the system file picker', () => input.click());
     tbBtn('\u2715 Close', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
     win.appendChild(toolbar);
