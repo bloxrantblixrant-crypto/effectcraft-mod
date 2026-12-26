@@ -3284,6 +3284,7 @@ Task: [Describe the tool you want here]
   }
 
   function navigate(next) {
+    if (next.startsWith('group:') || next === 'pinned:' || next === 'recent:') next = next.replace(/\/+$/, '') || next;
     if (next !== cwd) {
       hist = hist.slice(0, histIdx + 1);
       hist.push(cwd);
