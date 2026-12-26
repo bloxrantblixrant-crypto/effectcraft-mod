@@ -4558,10 +4558,15 @@ Task: [Describe the tool you want here]
         const bytes = buildWasm(p.manifest);
         if (!WebAssembly.validate(bytes)) throw new Error('the module failed validation');
         await ec.addFile(new Blob([bytes], { type: 'application/wasm' }), p.file);
+        // install writes the file into the Plug-ins folder; when it is already there (every
+        // session after the first), load re-registers it for this session.
         try { await ec.execute('effect.plugins.install', { path: '/' + p.file }); ok++; }
         catch (_) {
-          try { await ec.execute('effect.plugins.install', { path: p.file }); ok++; }
-          catch (e2) { errs.push(p.file + ': ' + (e2.message || e2)); }
+          try { await ec.execute('effect.plugins.load', { path: '/' + p.file }); ok++; }
+          catch (e2) {
+            try { await ec.execute('effect.plugins.load', { path: p.file }); ok++; }
+            catch (e3) { errs.push(p.file + ': ' + (e3.message || e3)); }
+          }
         }
       } catch (e) { errs.push(p.file + ': ' + (e.message || e)); }
     }
