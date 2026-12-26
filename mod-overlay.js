@@ -3286,11 +3286,6 @@ Task: [Describe the tool you want here]
     title.className = 'ecfm-title';
     title.textContent = '📁 Files';
     toolbar.appendChild(title);
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.style.display = 'none';
-    win.appendChild(input);
     const mk = (label, titleText, fn) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -3300,6 +3295,11 @@ Task: [Describe the tool you want here]
       toolbar.appendChild(b);
       return b;
     };
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.style.display = 'none';
+    win.appendChild(input);
     mk('⬆ Import', 'Import files into the project', () => input.click());
     input.addEventListener('change', () => {
       importFiles(input.files);
