@@ -58,6 +58,9 @@ jobs:
           cp mod/overlay.js target/web/dist/mod-overlay.js
           cp mod/style.css target/web/dist/mod-overlay.css
           sed -i 's#navigator.serviceWorker.register("sw.js")#Promise.resolve(null)#' target/web/dist/index.html
+          # The shipped sw.js is a no-op that unregisters itself, so no worker ever controls the
+          # app again and its old caches die with it.
+          cp sw.js target/web/dist/sw.js
           sed -i 's#<head>#<head><script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});}}catch(e){}</script>#' target/web/dist/index.html
           sed -i "s#</body>#  <script src=\"mod-overlay.js?v=$(date +%s)\"></script>\n</body>#" target/web/dist/index.html
           cp -R target/web/dist/. .
