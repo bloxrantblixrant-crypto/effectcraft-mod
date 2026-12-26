@@ -524,7 +524,7 @@ pub fn save_quietly(path: &str) {
 /// seals the earlier one into its own download.
 pub(crate) fn add_output(path: &str, data: Arc<[u8]>) {
     STORE.put_file(path, data.clone(), false);
-    let offer = deliveries().add(path, data);
+    let offer = deliveries().add(path, data.clone());
     if let Some((id, part)) = offer {
         offer_part(id, part, true);
     }
