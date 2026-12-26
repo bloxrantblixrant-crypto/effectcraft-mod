@@ -311,9 +311,27 @@ fn default_frame_workers() -> usize {
     }
 }
 
+/// The page's Rebound File Manager takes over the app's Open / Import / Save dialogs when it
+/// provides the hook: like the Android port, its Files window *is* the app's file dialog, and
+/// it does the work itself through the engine commands.
+fn route_to_fm(mode: &str, name: Option<&str>) -> bool {
+    let Some(window) = web_sys::window() else { return false };
+    let route = js_sys::Reflect::get(&window, &JsValue::from_str("openFileManagerRoute"));
+    let Ok(route) = route else { return false };
+    let Ok(route) = route.dyn_into::<js_sys::Function>() else { return false };
+    let call = match name {
+        Some(n) => route.call2(&window, &JsValue::from_str(mode), &JsValue::from_str(n)),
+        None => route.call1(&window, &JsValue::from_str(mode)),
+    };
+    call.map(|v| v.is_truthy()).unwrap_or(false)
+}
+
 /// Browser file pickers in place of the desktop's file dialogs.
 fn install_hooks(app: &mut EffectcraftApp) {
     app.hooks.pick_files = Some(Box::new(|exts: &[&str]| {
+        if route_to_fm("open", None) {
+            return Vec::new();
+        }
         let accept = exts.iter().map(|e| format!(".{e}")).collect::<Vec<_>>().join(",");
         if let Err(e) = files::pick(&accept, true, |paths| post(move |app| open_or_import(app, paths))) {
             log::warn!("file picker: {e:?}");
@@ -322,6 +340,9 @@ fn install_hooks(app: &mut EffectcraftApp) {
         Vec::new()
     }));
     app.hooks.pick_open_project = Some(Box::new(|| {
+        if route_to_fm("openProject", None) {
+            return None;
+        }
         if let Err(e) = files::pick(".ecproj", false, |paths| post(move |app| open_or_import(app, paths))) {
             log::warn!("file picker: {e:?}");
         }
@@ -330,8 +351,12 @@ fn install_hooks(app: &mut EffectcraftApp) {
     // Saving downloads the file: the chosen name is all a "save dialog" needs. A project (Save As,
     // Save a Copy) asks for the name, starting from the open project's (#2788): without asking,
     // Save As would replace the open project's file; Cancel cancels. A name that is already in
-    // browser storage asks before replacing it, as the desktop's save dialogs do.
+    // browser storage asks before replacing it, as the desktop's save dialogs do. When the page's
+    // Rebound File Manager takes the dialog, it runs the save from its own Save Here button.
     app.hooks.pick_save = Some(Box::new(|name: &str| {
+        if route_to_fm("save", Some(name)) {
+            return None;
+        }
         let name = if name.is_empty() { "Untitled Project.ecproj" } else { name };
         if !std::path::Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case("ecproj") || e.eq_ignore_ascii_case("ecprojx")) {
             return Some(files::path_for(name));

@@ -4178,6 +4178,14 @@ Task: [Describe the tool you want here]
     refresh();
   };
 
+  // The app's own File dialogs (Open / Import / Save As) route here: the web shell calls this
+  // when the engine asks for a file dialog, so the Rebound File Manager is the app's file
+  // dialog, like on the Android port.
+  window.openFileManagerRoute = function (nextMode, saveAsName) {
+    window.openFileManager(nextMode, saveAsName);
+    return true;
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildPill);
   else buildPill();
 })();
