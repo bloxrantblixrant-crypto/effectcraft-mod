@@ -4388,7 +4388,7 @@ Task: [Describe the tool you want here]
       iadd: [0x6a], isub: [0x6b], imul: [0x6c], idiv: [0x6d], irem: [0x70], iand: [0x71], shl: [0x74], shru: [0x76],
       ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46], igeu: [0x4f], ishru: [0x76],
       fadd: [0x92], fsub: [0x93], fmul: [0x94], fdiv: [0x95], fsqrt: [0x91], fmin: [0x96], fmax: [0x97],
-      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], sel: [0x1b], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
+      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x9c], sel: [0x1b], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
       memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
     };
     const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
