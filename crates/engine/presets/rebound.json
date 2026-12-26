@@ -1,5 +1,9294 @@
 {
-  "format": "effectcraft.animationPresets/1",
-  "notes": "The Rebound Effects Pack, generated from tools/rebound-pack/catalog.txt by tools/rebound-pack/gen.mjs. This placeholder ships empty so local builds compile; the web build regenerates the full 350-preset pack into this file before compiling.",
-  "presets": []
+ "format": "effectcraft.animationPresets/1",
+ "notes": "The Rebound Effects Pack: all 350 presets of the Android port's pack, regenerated from its catalog (tools/rebound-pack/catalog.txt) on EffectCraft's verified preset schema, so every preset applies for real on any selected layer.",
+ "presets": [
+ {
+  "id": "rebound001",
+  "name": "Micro Camera Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Micro Camera Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 5
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(8, 14); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound002",
+  "name": "Soft Handheld Drift",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Soft Handheld Drift — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(Math.sin(time*1.8)*20)]"
+  }
+  }
+ },
+ {
+  "id": "rebound003",
+  "name": "Hard Bass Hit",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Hard Bass Hit — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 56,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(12, 76.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound004",
+  "name": "Heavy Drop Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Heavy Drop Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 109.6,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(14, 28.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound005",
+  "name": "Fast Emote Cut Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Fast Emote Cut Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(6, 28); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound006",
+  "name": "X-Axis Twitch",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "X-Axis Twitch — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0]+(wiggle(12, 38)[0]-value[0]), value[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound007",
+  "name": "Y-Axis Slam",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Y-Axis Slam — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 109.6,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(wiggle(14, 76.8)[1]-value[1])]"
+  }
+  }
+ },
+ {
+  "id": "rebound008",
+  "name": "Z-Zoom Punch",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Z-Zoom Punch — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  },
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 35,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    134,
+    134
+    ]
+   ],
+   [
+    0.25,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound009",
+  "name": "Rotational Jolt",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Rotational Jolt — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(14, 28); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound010",
+  "name": "Diagonal Snap Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Diagonal Snap Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(6, 38); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound011",
+  "name": "Earthquake Rumble",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Earthquake Rumble — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 140,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*60"
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(8, 76.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound012",
+  "name": "Beat Bounce Pulse",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Beat Bounce Pulse — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(10, 18); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound013",
+  "name": "Camera Thump",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Camera Thump — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 56,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(12, 44.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound014",
+  "name": "Elastic Recoil Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Elastic Recoil Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(14, 38); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound015",
+  "name": "High-Frequency Jitter",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "High-Frequency Jitter — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 140,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*60"
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(6, 48); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound016",
+  "name": "Slow Sway Float",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Slow Sway Float — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(Math.sin(time*1.8)*20)]"
+  }
+  }
+ },
+ {
+  "id": "rebound017",
+  "name": "Impact Flash Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Impact Flash Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    64
+    ],
+    [
+    0.3,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(10, 44.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound018",
+  "name": "Directional Kick",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Directional Kick — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(12, 38); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound019",
+  "name": "Rapid Stutter Jolt",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Rapid Stutter Jolt — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(14, 48); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound020",
+  "name": "Whip Recoil",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Whip Recoil — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 10
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(6, 18); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound021",
+  "name": "Sub-Bass Quake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Sub-Bass Quake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 140,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*60"
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(8, 44.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound022",
+  "name": "Double Hit Pulse",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Double Hit Pulse — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    40
+    ],
+    [
+    0.3,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(10, 38); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound023",
+  "name": "Snappy Tilt Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Snappy Tilt Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/rotation": "wiggle(12, 6)"
+  }
+  }
+ },
+ {
+  "id": "rebound024",
+  "name": "Edge Bounce Hit",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Edge Bounce Hit — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 106,
+   "tileHeight": 100
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(14, 18); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound025",
+  "name": "Aggressive Chaos Shake",
+  "category": "Rebound / 01 Shakes & Impacts",
+  "description": "Aggressive Chaos Shake — a camera-style shake from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 140,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*60"
+   }
+  },
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 6.4,
+   "greenBlurriness": 0,
+   "blueBlurriness": 6.4,
+   "repeatEdge": true
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(6, 44.8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound026",
+  "name": "Deep Soft Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Deep Soft Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 20,
+   "intensity": 2.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 3
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound027",
+  "name": "Deep Intense Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Deep Intense Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 22,
+   "intensity": 2.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound028",
+  "name": "Anime White Bloom",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Anime White Bloom — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 70,
+   "radius": 40,
+   "intensity": 1.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound029",
+  "name": "Warm 35mm Halation",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Warm 35mm Halation — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 30,
+   "intensity": 1.8
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.16862745098039217,
+    0.10196078431372549,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    1,
+    0.9529411764705882,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound030",
+  "name": "Red Film Halation",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Red Film Halation — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 30,
+   "intensity": 1.8
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.16862745098039217,
+    0.10196078431372549,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    1,
+    0.9529411764705882,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound031",
+  "name": "Neon Cyan Aura",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Neon Cyan Aura — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "colorB": [
+    0.30196078431372547,
+    0.8470588235294118,
+    1,
+    1
+   ]
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 20,
+   "saturation": 0,
+   "lightness": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound032",
+  "name": "Neon Magenta Aura",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Neon Magenta Aura — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "colorB": [
+    1,
+    0.30196078431372547,
+    0.8470588235294118,
+    1
+   ]
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 20,
+   "saturation": 0,
+   "lightness": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound033",
+  "name": "Neon Gold Aura",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Neon Gold Aura — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0.10196078431372549,
+    0.050980392156862744,
+    0,
+    1
+   ],
+   "colorB": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound034",
+  "name": "Electric Violet Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Electric Violet Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0.050980392156862744,
+    0,
+    0.10196078431372549,
+    1
+   ],
+   "colorB": [
+    0.6901960784313725,
+    0.30196078431372547,
+    1,
+    1
+   ]
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 20,
+   "saturation": 0,
+   "lightness": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound035",
+  "name": "Emerald Toxic Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Emerald Toxic Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0,
+    0.10196078431372549,
+    0.050980392156862744,
+    1
+   ],
+   "colorB": [
+    0.30196078431372547,
+    1,
+    0.615686274509804,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound036",
+  "name": "Crimson Heat Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Crimson Heat Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0.10196078431372549,
+    0,
+    0,
+    1
+   ],
+   "colorB": [
+    1,
+    0.2,
+    0.2,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound037",
+  "name": "Orton Dream Bloom",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Orton Dream Bloom — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 40,
+   "intensity": 1.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound038",
+  "name": "Specular Highlight Pop",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Specular Highlight Pop — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 70,
+   "radius": 11,
+   "intensity": 1.6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound039",
+  "name": "Soft Edge Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Soft Edge Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 14,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 4,
+   "master/gamma": 1
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 3
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound040",
+  "name": "Ethereal Mist Haze",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Ethereal Mist Haze — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 40,
+   "intensity": 1.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound041",
+  "name": "Rim Light Bloom",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Rim Light Bloom — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 14,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 4,
+   "master/gamma": 1
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 3
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound042",
+  "name": "Dual-Tone Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Dual-Tone Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.0784313725490196,
+    0,
+    0.12156862745098039,
+    1
+   ],
+   "midtones": [
+    0.47843137254901963,
+    0.16470588235294117,
+    0.5607843137254902,
+    1
+   ],
+   "highlights": [
+    1,
+    0.9137254901960784,
+    1,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound043",
+  "name": "Subtle Skin Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Subtle Skin Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.bilateral",
+   "set": {
+   "radius": 6,
+   "threshold": 10
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 60,
+   "radius": 8,
+   "intensity": 1.2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound044",
+  "name": "Overexposed Flash Bloom",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Overexposed Flash Bloom — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    25
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound045",
+  "name": "Cool Ice Glow",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Cool Ice Glow — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 24,
+   "intensity": 2.2,
+   "colors": 1,
+   "colorA": [
+    0,
+    0.10196078431372549,
+    0.2,
+    1
+   ],
+   "colorB": [
+    0.7490196078431373,
+    0.9019607843137255,
+    1,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound046",
+  "name": "Solar Flare Bloom",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Solar Flare Bloom — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 18,
+   "zoom": 0
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 34,
+   "intensity": 2.4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound047",
+  "name": "Neon Tube Core",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Neon Tube Core — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 22,
+   "intensity": 2.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound048",
+  "name": "Chromatic Glow Halo",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Chromatic Glow Halo — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 6,
+   "greenBlurriness": 0,
+   "blueBlurriness": 6,
+   "repeatEdge": true
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 20,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound049",
+  "name": "Darkroom Halo",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Darkroom Halo — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 22,
+   "intensity": 1.6
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -6,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound050",
+  "name": "Ultra Soft Radiance",
+  "category": "Rebound / 02 Glows & Halation",
+  "description": "Ultra Soft Radiance — a glow look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 20,
+   "intensity": 2.6
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 3
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound051",
+  "name": "Whip Pan Left",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Whip Pan Left — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 270,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound052",
+  "name": "Whip Pan Right",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Whip Pan Right — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound053",
+  "name": "Whip Pan Up",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Whip Pan Up — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound054",
+  "name": "Whip Pan Down",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Whip Pan Down — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 180,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 270,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound055",
+  "name": "Hyper Zoom In",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Hyper Zoom In — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 112,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    148,
+    148
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound056",
+  "name": "Hyper Zoom Out",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Hyper Zoom Out — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 112,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    100
+    ]
+   ],
+   [
+    0.5,
+    [
+    61.6,
+    61.6
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound057",
+  "name": "Crash Zoom Punch",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Crash Zoom Punch — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 112,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    148,
+    148
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound058",
+  "name": "Slow Push Zoom",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Slow Push Zoom — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 35,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    115,
+    115
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound059",
+  "name": "Spin Swirl CW",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Spin Swirl CW — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 45,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/rotation": [
+   [
+    0,
+    25
+   ],
+   [
+    0.6,
+    0
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound060",
+  "name": "Spin Swirl CCW",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Spin Swirl CCW — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 45,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/rotation": [
+   [
+    0,
+    -25
+   ],
+   [
+    0.6,
+    0
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound061",
+  "name": "Fast Rotation Whip",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Fast Rotation Whip — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 40
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound062",
+  "name": "Slide Push Left",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Slide Push Left — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 270,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound063",
+  "name": "Slide Push Right",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Slide Push Right — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound064",
+  "name": "Slide Push Up",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Slide Push Up — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound065",
+  "name": "Slide Push Down",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Slide Push Down — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 180,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 270,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound066",
+  "name": "Bounce Cut Drop",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Bounce Cut Drop — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 96
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 64
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(-Math.abs(Math.sin(time*6))*96)]"
+  }
+  }
+ },
+ {
+  "id": "rebound067",
+  "name": "Pendulum Swing",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Pendulum Swing — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 40
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(-Math.abs(Math.sin(time*6))*60)]"
+  }
+  }
+ },
+ {
+  "id": "rebound068",
+  "name": "Elastic Pull Back",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Elastic Pull Back — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 70,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    100
+    ]
+   ],
+   [
+    0.5,
+    [
+    76,
+    76
+    ]
+   ]
+   ]
+  },
+  "ease": true,
+  "expr": {
+   "transform/position": "[value[0], value[1]+(-Math.abs(Math.sin(time*6))*60)]"
+  }
+  }
+ },
+ {
+  "id": "rebound069",
+  "name": "Diagonal Sweep TL-BR",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Diagonal Sweep TL-BR — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 45,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 45,
+   "length": 50
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound070",
+  "name": "Diagonal Sweep TR-BL",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Diagonal Sweep TR-BL — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 315,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 135,
+   "length": 50
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound071",
+  "name": "Tile Flip Horizontal",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Tile Flip Horizontal — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 110,
+   "tileHeight": 110
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    30
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound072",
+  "name": "Tile Flip Vertical",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Tile Flip Vertical — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 110,
+   "tileHeight": 110
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    30
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound073",
+  "name": "Warp Slide Skew",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Warp Slide Skew — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 110,
+   "tileHeight": 110
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    30
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound074",
+  "name": "Speed Ramp In",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Speed Ramp In — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 80
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    112,
+    112
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound075",
+  "name": "Snap Zoom Bounce",
+  "category": "Rebound / 03 Transitions - Motion",
+  "description": "Snap Zoom Bounce — a motion transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 60
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 180,
+   "length": 40
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0], value[1]+(-Math.abs(Math.sin(time*6))*60)]"
+  }
+  }
+ },
+ {
+  "id": "rebound076",
+  "name": "White Flash Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "White Flash Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound077",
+  "name": "Black Dip Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Black Dip Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -1.2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound078",
+  "name": "Warm Exposure Burn",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Warm Exposure Burn — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 30,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.10196078431372549,
+    0,
+    1
+   ],
+   "white": [
+    1,
+    0.9411764705882353,
+    0.8,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound079",
+  "name": "Cool Flash Pop",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Cool Flash Pop — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 30,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0.10196078431372549,
+    0.2,
+    1
+   ],
+   "white": [
+    0.8,
+    0.9411764705882353,
+    1,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound080",
+  "name": "Glitch Tear Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Glitch Tear Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 60,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  },
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 180,
+   "feather": 20
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound081",
+  "name": "RGB Split Snap",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "RGB Split Snap — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 10,
+   "greenBlurriness": 0,
+   "blueBlurriness": 10,
+   "repeatEdge": true
+   }
+  },
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound082",
+  "name": "Smooth Blur Dissolve",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Smooth Blur Dissolve — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    40
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound083",
+  "name": "Directional Blur Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Directional Blur Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    40
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound084",
+  "name": "Radial Spin Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Radial Spin Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound085",
+  "name": "Luma Fade Reveal",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Luma Fade Reveal — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.615686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 30,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound086",
+  "name": "Prism Sweep Wipe",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Prism Sweep Wipe — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 10,
+   "greenBlurriness": 0,
+   "blueBlurriness": 10,
+   "repeatEdge": true
+   }
+  },
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound087",
+  "name": "Club Strobe Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Club Strobe Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound088",
+  "name": "Film Burn Amber",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Film Burn Amber — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.615686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 30,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound089",
+  "name": "Film Burn Magenta",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Film Burn Magenta — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.615686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 30,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound090",
+  "name": "Overdrive Flash",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Overdrive Flash — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound091",
+  "name": "Ink Bleed Wipe",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Ink Bleed Wipe — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 150,
+   "transform": {
+    "scale": 260
+   }
+   },
+   "expr": {
+   "evolution": "time*80"
+   }
+  },
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 40
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound092",
+  "name": "Invert Flash Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Invert Flash Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound093",
+  "name": "Scanline Drop Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Scanline Drop Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 12.8
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound094",
+  "name": "Static Burst Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Static Burst Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 150,
+   "transform": {
+    "scale": 260
+   }
+   },
+   "expr": {
+   "evolution": "time*80"
+   }
+  },
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 90,
+   "feather": 40
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound095",
+  "name": "Ripple Dissolve",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Ripple Dissolve — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    40
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound096",
+  "name": "Swirl Vortex Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Swirl Vortex Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound097",
+  "name": "Optics Warp Wipe",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Optics Warp Wipe — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 0
+   }
+  },
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound098",
+  "name": "Light Leak Sweep",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Light Leak Sweep — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.615686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 15,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound099",
+  "name": "Glow Surge Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Glow Surge Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.radialwipe",
+   "set": {},
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound100",
+  "name": "Shutter Flicker Cut",
+  "category": "Rebound / 04 Transitions - Light & FX",
+  "description": "Shutter Flicker Cut — a light transition from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    60
+    ],
+    [
+    0.4,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound101",
+  "name": "Directional Speed Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Directional Speed Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound102",
+  "name": "Radial Zoom Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Radial Zoom Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 60,
+   "zoom": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound103",
+  "name": "Radial Spin Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Radial Spin Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 60,
+   "zoom": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound104",
+  "name": "Soft Tilt-Shift",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Soft Tilt-Shift — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 6,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound105",
+  "name": "Mini World Focus",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Mini World Focus — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 12,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound106",
+  "name": "Chromatic Prism Edge",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Chromatic Prism Edge — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 5,
+   "greenBlurriness": 0,
+   "blueBlurriness": 5,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound107",
+  "name": "Subtle RGB Fringe",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Subtle RGB Fringe — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 2.5,
+   "greenBlurriness": 0,
+   "blueBlurriness": 2.5,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound108",
+  "name": "Anamorphic Streak H",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Anamorphic Streak H — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound109",
+  "name": "Anamorphic Streak V",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Anamorphic Streak V — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound110",
+  "name": "Rack Focus Pulse",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Rack Focus Pulse — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 12,
+   "repeatEdge": true
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    16
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound111",
+  "name": "Dream Soft Focus",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Dream Soft Focus — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 60,
+   "radius": 7,
+   "intensity": 1.1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound112",
+  "name": "Ghost Trail Echo",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Ghost Trail Echo — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 50
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound113",
+  "name": "Long Motion Smear",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Long Motion Smear — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound114",
+  "name": "Vignette Soft Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Vignette Soft Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -3,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound115",
+  "name": "Frosted Glass Defocus",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Frosted Glass Defocus — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 110,
+   "transform": {
+    "scale": 300
+   }
+   },
+   "expr": {
+   "evolution": "time*40"
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound116",
+  "name": "Bilateral Clean Smooth",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Bilateral Clean Smooth — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.bilateral",
+   "set": {
+   "radius": 8,
+   "threshold": 10
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound117",
+  "name": "Fast Box Haze",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Fast Box Haze — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 10
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound118",
+  "name": "Edge-Only Sharpen",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Edge-Only Sharpen — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 1,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 30
+  }
+  ]
+ },
+ {
+  "id": "rebound119",
+  "name": "Crisp Unsharp Pop",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Crisp Unsharp Pop — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 1,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 30
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    16
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound120",
+  "name": "High-Pass Micro Detail",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "High-Pass Micro Detail — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 0.5,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 15
+  }
+  ]
+ },
+ {
+  "id": "rebound121",
+  "name": "Soft Lens Breath",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Soft Lens Breath — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 6,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound122",
+  "name": "Bokeh Highlight Soft",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Bokeh Highlight Soft — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 6,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound123",
+  "name": "Speed Line Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Speed Line Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 60
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound124",
+  "name": "Double Vision Blur",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Double Vision Blur — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 5,
+   "greenBlurriness": 0,
+   "blueBlurriness": 5,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound125",
+  "name": "Optical Blur Pulse",
+  "category": "Rebound / 05 Blurs & Optics",
+  "description": "Optical Blur Pulse — a blur look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 12
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    16
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound126",
+  "name": "Teal & Orange Cinema",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Teal & Orange Cinema — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.050980392156862744,
+    0.1411764705882353,
+    0.21176470588235294,
+    1
+   ],
+   "white": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": 8,
+   "lightness": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound127",
+  "name": "Kodak 2383 Warm",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Kodak 2383 Warm — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.10196078431372549,
+    0.058823529411764705,
+    0.0392156862745098,
+    1
+   ],
+   "midtones": [
+    0.7686274509803922,
+    0.6039215686274509,
+    0.4235294117647059,
+    1
+   ],
+   "highlights": [
+    1,
+    0.9098039215686274,
+    0.7843137254901961,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound128",
+  "name": "Fuji Night Cool",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Fuji Night Cool — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.050980392156862744,
+    0.12156862745098039,
+    0.2,
+    1
+   ],
+   "white": [
+    0.8470588235294118,
+    0.9254901960784314,
+    1,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound129",
+  "name": "Bleach Bypass Dark",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Bleach Bypass Dark — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": -45,
+   "lightness": 4
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.92
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound130",
+  "name": "Moody Matte Shadow",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Moody Matte Shadow — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -10,
+   "master/gamma": 1
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9098039215686274,
+    0.8862745098039215,
+    0.8470588235294118,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound131",
+  "name": "Golden Hour Glow",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Golden Hour Glow — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.12549019607843137,
+    0.0392156862745098,
+    1
+   ],
+   "white": [
+    1,
+    0.9137254901960784,
+    0.7215686274509804,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 20,
+   "intensity": 1.5
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 18,
+   "intensity": 1.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound132",
+  "name": "Noir High Contrast",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Noir High Contrast — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "white": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -4,
+   "master/gamma": 0.85
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound133",
+  "name": "Vintage 90s Fade",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Vintage 90s Fade — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.16862745098039217,
+    0.13725490196078433,
+    0.09019607843137255,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8235294117647058,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 80,
+   "transform": {
+    "scale": 500
+   }
+   },
+   "expr": {
+   "evolution": "time*140"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound134",
+  "name": "Muted Nordic Cold",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Muted Nordic Cold — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 200,
+   "saturation": -25,
+   "lightness": -4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound135",
+  "name": "Velvet Dark Crush",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Velvet Dark Crush — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -12,
+   "master/gamma": 0.88
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound136",
+  "name": "Blockbuster Contrast",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Blockbuster Contrast — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 4,
+   "master/gamma": 0.9
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": 12,
+   "lightness": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound137",
+  "name": "Desert Amber Grade",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Desert Amber Grade — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.16862745098039217,
+    0.0784313725490196,
+    0,
+    1
+   ],
+   "midtones": [
+    0.7686274509803922,
+    0.5098039215686274,
+    0.30196078431372547,
+    1
+   ],
+   "highlights": [
+    1,
+    0.8784313725490196,
+    0.7215686274509804,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound138",
+  "name": "Rainy Slate Blue",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Rainy Slate Blue — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.11372549019607843,
+    0.1411764705882353,
+    1
+   ],
+   "white": [
+    0.8117647058823529,
+    0.8666666666666667,
+    0.9098039215686274,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -6,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound139",
+  "name": "Classic Sepia Wash",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Classic Sepia Wash — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.0784313725490196,
+    0.0392156862745098,
+    0,
+    1
+   ],
+   "midtones": [
+    0.5882352941176471,
+    0.40784313725490196,
+    0.23921568627450981,
+    1
+   ],
+   "highlights": [
+    1,
+    0.9098039215686274,
+    0.7843137254901961,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound140",
+  "name": "Faded Polaroid",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Faded Polaroid — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.16862745098039217,
+    0.12156862745098039,
+    1
+   ],
+   "white": [
+    1,
+    0.9490196078431372,
+    0.8666666666666667,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": -18,
+   "lightness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound141",
+  "name": "Warm Tungsten Indoor",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Warm Tungsten Indoor — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 2,
+   "master/gamma": 0.94
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.12156862745098039,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    1,
+    0.9294117647058824,
+    0.8,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound142",
+  "name": "Silver Gelatin Mono",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Silver Gelatin Mono — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9490196078431372,
+    0.9490196078431372,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound143",
+  "name": "Earthy Olive Film",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Earthy Olive Film — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 70,
+   "saturation": -12,
+   "lightness": -4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound144",
+  "name": "Deep Burgundy Shadow",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Deep Burgundy Shadow — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.12156862745098039,
+    0,
+    0.03137254901960784,
+    1
+   ],
+   "midtones": [
+    0.47843137254901963,
+    0.12156862745098039,
+    0.2,
+    1
+   ],
+   "highlights": [
+    1,
+    0.7215686274509804,
+    0.7843137254901961,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound145",
+  "name": "Indie Pastel Film",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Indie Pastel Film — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": -22,
+   "lightness": 10
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound146",
+  "name": "Crisp Commercial Clean",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Crisp Commercial Clean — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 5,
+   "master/gamma": 1
+   }
+  },
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": 6,
+   "lightness": 0
+   }
+  },
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 0.8,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 20
+  }
+  ]
+ },
+ {
+  "id": "rebound147",
+  "name": "Low-Key Thriller",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Low-Key Thriller — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -14,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound148",
+  "name": "Sunset Drama Grade",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Sunset Drama Grade — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.7215686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    0.30196078431372547,
+    0.12156862745098039,
+    0,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "blend": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound149",
+  "name": "Retro 70s Ochre",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Retro 70s Ochre — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.16862745098039217,
+    0.11372549019607843,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.8470588235294118,
+    0.6588235294117647,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound150",
+  "name": "Rich Print Contrast",
+  "category": "Rebound / 06 Color - Cinema & Film",
+  "description": "Rich Print Contrast — a film grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.88
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound151",
+  "name": "Anime Pop Vibrant",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Anime Pop Vibrant — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": 28,
+   "lightness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound152",
+  "name": "Pastel Dream Soft",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Pastel Dream Soft — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": -22,
+   "lightness": 10
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound153",
+  "name": "Cyberpunk Neon",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Cyberpunk Neon — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 270,
+   "saturation": 18,
+   "lightness": 0
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 22,
+   "intensity": 2,
+   "colors": 1,
+   "colorA": [
+    0.10196078431372549,
+    0,
+    0.2,
+    1
+   ],
+   "colorB": [
+    1,
+    0.30196078431372547,
+    0.8470588235294118,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound154",
+  "name": "Vaporwave Pink Teal",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Vaporwave Pink Teal — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.16862745098039217,
+    0.0392156862745098,
+    0.23921568627450981,
+    1
+   ],
+   "midtones": [
+    0.7686274509803922,
+    0.30196078431372547,
+    0.8470588235294118,
+    1
+   ],
+   "highlights": [
+    0.49019607843137253,
+    1,
+    1,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound155",
+  "name": "Crimson Rage Tint",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Crimson Rage Tint — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.050980392156862744,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    1,
+    0.8509803921568627,
+    0.7686274509803922,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound156",
+  "name": "Cold Ice Blue",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Cold Ice Blue — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.10196078431372549,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound157",
+  "name": "Emerald Matrix",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Emerald Matrix — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0.10196078431372549,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    0.8,
+    1,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound158",
+  "name": "Sunset Coral Punch",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Sunset Coral Punch — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.41568627450980394,
+    0,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.7215686274509804,
+    0.30196078431372547,
+    1
+   ],
+   "positionsColors/color3": [
+    0.30196078431372547,
+    0.12156862745098039,
+    0,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "blend": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound159",
+  "name": "Duotone Electric",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Duotone Electric — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.0784313725490196,
+    0,
+    0.23921568627450981,
+    1
+   ],
+   "midtones": [
+    0.30196078431372547,
+    0.41568627450980394,
+    1,
+    1
+   ],
+   "highlights": [
+    1,
+    0.8509803921568627,
+    1,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound160",
+  "name": "High-Key Crisp",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "High-Key Crisp — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 14,
+   "master/gamma": 1
+   }
+  },
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 0.8,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 20
+  }
+  ]
+ },
+ {
+  "id": "rebound161",
+  "name": "Midnight Purple",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Midnight Purple — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.050980392156862744,
+    0.0392156862745098,
+    0.1411764705882353,
+    1
+   ],
+   "white": [
+    0.7843137254901961,
+    0.7607843137254902,
+    1,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound162",
+  "name": "Toxic Lime Contrast",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Toxic Lime Contrast — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 90,
+   "saturation": 30,
+   "lightness": -2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound163",
+  "name": "Cherry Blossom Tint",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Cherry Blossom Tint — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.050980392156862744,
+    0.10196078431372549,
+    1
+   ],
+   "white": [
+    1,
+    0.8784313725490196,
+    0.9254901960784314,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound164",
+  "name": "Blood Moon Red",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Blood Moon Red — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.0784313725490196,
+    0,
+    0,
+    1
+   ],
+   "midtones": [
+    0.5607843137254902,
+    0.12156862745098039,
+    0.050980392156862744,
+    1
+   ],
+   "highlights": [
+    1,
+    0.7215686274509804,
+    0.6,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound165",
+  "name": "Golden Aura Grade",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Golden Aura Grade — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.10196078431372549,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound166",
+  "name": "Arctic Desaturate",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Arctic Desaturate — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": -40,
+   "lightness": 4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound167",
+  "name": "Synthwave Grid Glow",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Synthwave Grid Glow — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.10196078431372549,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 18,
+   "intensity": 1.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound168",
+  "name": "Manga Ink B&W",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Manga Ink B&W — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "white": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 8,
+   "master/gamma": 0.7
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound169",
+  "name": "Neon Yellow Accent",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Neon Yellow Accent — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.10196078431372549,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound170",
+  "name": "Deep Ocean Teal",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Deep Ocean Teal — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0.10196078431372549,
+    0.16862745098039217,
+    1
+   ],
+   "white": [
+    0.7490196078431373,
+    0.8784313725490196,
+    0.9490196078431372,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound171",
+  "name": "Rose Gold Matte",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Rose Gold Matte — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tritone",
+   "set": {
+   "shadows": [
+    0.16862745098039217,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "midtones": [
+    0.7686274509803922,
+    0.49019607843137253,
+    0.4235294117647059,
+    1
+   ],
+   "highlights": [
+    1,
+    0.8941176470588236,
+    0.8470588235294118,
+    1
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound172",
+  "name": "Ember Ash Contrast",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Ember Ash Contrast — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.12156862745098039,
+    0.0784313725490196,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    0.9098039215686274,
+    0.8,
+    0.7019607843137254,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound173",
+  "name": "Ultraviolet Dream",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Ultraviolet Dream — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 280,
+   "saturation": 16,
+   "lightness": 0
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 18,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound174",
+  "name": "Candy Saturation",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Candy Saturation — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.huesaturation",
+   "set": {
+   "hue": 0,
+   "saturation": 40,
+   "lightness": 6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound175",
+  "name": "Shadowed Violet",
+  "category": "Rebound / 07 Color - Anime & Stylized",
+  "description": "Shadowed Violet — a stylized grade from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.10196078431372549,
+    0.0784313725490196,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9176470588235294,
+    0.8784313725490196,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound176",
+  "name": "RGB Channel Split",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "RGB Channel Split — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 8,
+   "greenBlurriness": 2,
+   "blueBlurriness": 8,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound177",
+  "name": "Subtle Chromatic Shift",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Subtle Chromatic Shift — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 4,
+   "greenBlurriness": 1,
+   "blueBlurriness": 4,
+   "repeatEdge": true
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 102,
+   "tileHeight": 98
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound178",
+  "name": "VHS Tracking Drift",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "VHS Tracking Drift — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 104,
+   "tileHeight": 96
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound179",
+  "name": "VHS Color Bleed",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "VHS Color Bleed — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 8,
+   "greenBlurriness": 2,
+   "blueBlurriness": 8,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound180",
+  "name": "CRT Scanline Tube",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "CRT Scanline Tube — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 4
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.3,
+    100
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound181",
+  "name": "Fine Monitor Lines",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Fine Monitor Lines — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 2
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.3,
+    100
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound182",
+  "name": "Datamosh Block Slice",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Datamosh Block Slice — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 46,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound183",
+  "name": "Signal Drop Static",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Signal Drop Static — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound184",
+  "name": "Retro 8-Bit Pixelate",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Retro 8-Bit Pixelate — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 46,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound185",
+  "name": "Chunky Mosaic Block",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Chunky Mosaic Block — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 46,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound186",
+  "name": "Horizontal Wave Tear",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Horizontal Wave Tear — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 104,
+   "tileHeight": 96
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound187",
+  "name": "Vertical Sync Roll",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Vertical Sync Roll — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound188",
+  "name": "Bad Reception Flicker",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Bad Reception Flicker — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    0
+    ],
+    [
+    0.15,
+    35
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.45,
+    20
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound189",
+  "name": "Chromatic Jitter Loop",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Chromatic Jitter Loop — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 8,
+   "greenBlurriness": 2,
+   "blueBlurriness": 8,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound190",
+  "name": "Camcorder 1998 Look",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Camcorder 1998 Look — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.10196078431372549,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.8784313725490196,
+    0.9098039215686274,
+    0.8470588235294118,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound191",
+  "name": "MiniDV Edge Noise",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "MiniDV Edge Noise — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.10196078431372549,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.8784313725490196,
+    0.9098039215686274,
+    0.8470588235294118,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound192",
+  "name": "Interlace Comb Lines",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Interlace Comb Lines — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 4
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.3,
+    100
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound193",
+  "name": "Dead Pixel Scatter",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Dead Pixel Scatter — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 46,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound194",
+  "name": "Digital Band Noise",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Digital Band Noise — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound195",
+  "name": "Tape Wrinkle Warp",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Tape Wrinkle Warp — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 104,
+   "tileHeight": 96
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound196",
+  "name": "Corrupt Frame Flash",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Corrupt Frame Flash — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound197",
+  "name": "Phosphor Glow Screen",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Phosphor Glow Screen — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound198",
+  "name": "Analog Ghost Smear",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Analog Ghost Smear — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 14
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound199",
+  "name": "Signal Loss Snow",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Signal Loss Snow — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 160,
+   "transform": {
+    "scale": 220
+   }
+   },
+   "expr": {
+   "evolution": "time*90"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound200",
+  "name": "Glitch Bar Pulse",
+  "category": "Rebound / 08 Glitch & Retro",
+  "description": "Glitch Bar Pulse — a retro/glitch look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound201",
+  "name": "Optics Fisheye Punch",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Optics Fisheye Punch — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 1
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    110,
+    110
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound202",
+  "name": "Subtle Barrel Curve",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Subtle Barrel Curve — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 20,
+   "zoom": 1
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    105,
+    105
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound203",
+  "name": "Pincushion Lens Pull",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Pincushion Lens Pull — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 2
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    86,
+    86
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound204",
+  "name": "Liquid Ripple Wave",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Liquid Ripple Wave — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.turbulent",
+   "set": {
+   "complexity": 6,
+   "contrast": 130,
+   "transform": {
+    "scale": 160
+   }
+   },
+   "expr": {
+   "evolution": "time*50",
+   "transform": {
+    "offset": "[thisComp.width/2 + Math.sin(time*0.8)*thisComp.width*0.05, thisComp.height/2]"
+   }
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound205",
+  "name": "Center Pond Ring",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Center Pond Ring — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.turbulent",
+   "set": {
+   "complexity": 6,
+   "contrast": 130,
+   "transform": {
+    "scale": 160
+   }
+   },
+   "expr": {
+   "evolution": "time*50",
+   "transform": {
+    "offset": "[thisComp.width/2 + Math.sin(time*0.8)*thisComp.width*0.05, thisComp.height/2]"
+   }
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound206",
+  "name": "Bulge Beat Pulse",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Bulge Beat Pulse — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 1
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    110,
+    110
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound207",
+  "name": "Pinch Implosion",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Pinch Implosion — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 2
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    86,
+    86
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound208",
+  "name": "Turbulent Heat Haze",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Turbulent Heat Haze — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 120,
+   "transform": {
+    "scale": 240
+   }
+   },
+   "expr": {
+   "evolution": "time*35"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound209",
+  "name": "Slow Liquid Melt",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Slow Liquid Melt — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.turbulent",
+   "set": {
+   "complexity": 6,
+   "contrast": 130,
+   "transform": {
+    "scale": 160
+   }
+   },
+   "expr": {
+   "evolution": "time*50",
+   "transform": {
+    "offset": "[thisComp.width/2 + Math.sin(time*0.8)*thisComp.width*0.05, thisComp.height/2]"
+   }
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound210",
+  "name": "Swirl Vortex Tight",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Swirl Vortex Tight — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/rotation": [
+   [
+    0,
+    0
+   ],
+   [
+    1.2,
+    45
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound211",
+  "name": "Gentle Spiral Twist",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Gentle Spiral Twist — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/rotation": [
+   [
+    0,
+    0
+   ],
+   [
+    1.2,
+    22.5
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound212",
+  "name": "Mirror Kaleidoscope",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Mirror Kaleidoscope — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 55,
+   "tileHeight": 55
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound213",
+  "name": "Four-Way Prism Mirror",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Four-Way Prism Mirror — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 55,
+   "tileHeight": 55
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound214",
+  "name": "Motion Tile Edges",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Motion Tile Edges — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 104,
+   "tileHeight": 104
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound215",
+  "name": "Endless Repeat Tile",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Endless Repeat Tile — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 55,
+   "tileHeight": 55
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound216",
+  "name": "Spherize Lens Pop",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Spherize Lens Pop — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 1
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    110,
+    110
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound217",
+  "name": "Flag Wave Drift",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Flag Wave Drift — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.turbulent",
+   "set": {
+   "complexity": 6,
+   "contrast": 130,
+   "transform": {
+    "scale": 160
+   }
+   },
+   "expr": {
+   "evolution": "time*50",
+   "transform": {
+    "offset": "[thisComp.width/2 + Math.sin(time*0.8)*thisComp.width*0.05, thisComp.height/2]"
+   }
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound218",
+  "name": "Vertical Shear Skew",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Vertical Shear Skew — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    90,
+    100
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound219",
+  "name": "Horizontal Stretch Pull",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Horizontal Stretch Pull — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 40,
+   "zoom": 2
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    86,
+    86
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound220",
+  "name": "Corner Warp Perspective",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Corner Warp Perspective — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    108,
+    108
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound221",
+  "name": "Glass Block Refract",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Glass Block Refract — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 80,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound222",
+  "name": "Turbulent Shake Edge",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Turbulent Shake Edge — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 120,
+   "transform": {
+    "scale": 240
+   }
+   },
+   "expr": {
+   "evolution": "time*35"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound223",
+  "name": "Radial Twist Burst",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Radial Twist Burst — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/rotation": [
+   [
+    0,
+    0
+   ],
+   [
+    1.2,
+    45
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound224",
+  "name": "Micro Surface Wobble",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Micro Surface Wobble — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.turbulent",
+   "set": {
+   "complexity": 6,
+   "contrast": 130,
+   "transform": {
+    "scale": 160
+   }
+   },
+   "expr": {
+   "evolution": "time*50",
+   "transform": {
+    "offset": "[thisComp.width/2 + Math.sin(time*0.8)*thisComp.width*0.05, thisComp.height/2]"
+   }
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(2.2, 5); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound225",
+  "name": "Elastic Space Bend",
+  "category": "Rebound / 09 Distort & Warp",
+  "description": "Elastic Space Bend — a distort/warp look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    108,
+    108
+    ]
+   ],
+   [
+    0.5,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true,
+  "expr": {
+   "transform/position": "var w = wiggle(2.2, 10); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound226",
+  "name": "Warm Light Leak",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Warm Light Leak — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 13,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound227",
+  "name": "Cold Edge Leak",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Cold Edge Leak — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound228",
+  "name": "Anamorphic Blue Flare",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Anamorphic Blue Flare — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound229",
+  "name": "Golden Lens Flare",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Golden Lens Flare — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound230",
+  "name": "Sunset Film Burn",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Sunset Film Burn — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound231",
+  "name": "Club Strobe Flicker",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Club Strobe Flicker — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 16,
+   "intensity": 1.4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound232",
+  "name": "Rapid Pulse Dimmer",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Rapid Pulse Dimmer — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    30
+    ],
+    [
+    0.35,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound233",
+  "name": "Exposure Flash Pop",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Exposure Flash Pop — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    30
+    ],
+    [
+    0.35,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound234",
+  "name": "16mm Heavy Grain",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "16mm Heavy Grain — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 175,
+   "transform": {
+    "scale": 420
+   }
+   },
+   "expr": {
+   "evolution": "time*150"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound235",
+  "name": "35mm Fine Grain",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "35mm Fine Grain — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 110,
+   "transform": {
+    "scale": 420
+   }
+   },
+   "expr": {
+   "evolution": "time*150"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound236",
+  "name": "Digital ISO Noise",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Digital ISO Noise — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 110,
+   "transform": {
+    "scale": 420
+   }
+   },
+   "expr": {
+   "evolution": "time*150"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound237",
+  "name": "Dust & Scratches Lite",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Dust & Scratches Lite — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 110,
+   "transform": {
+    "scale": 420
+   }
+   },
+   "expr": {
+   "evolution": "time*150"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound238",
+  "name": "Heavy Vintage Scratch",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Heavy Vintage Scratch — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 175,
+   "transform": {
+    "scale": 420
+   }
+   },
+   "expr": {
+   "evolution": "time*150"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound239",
+  "name": "Cinema Soft Vignette",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Cinema Soft Vignette — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -5,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound240",
+  "name": "Deep Tunnel Vignette",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Deep Tunnel Vignette — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -18,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound241",
+  "name": "Rainbow Prism Edge",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Rainbow Prism Edge — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.colorama",
+   "set": {
+   "outputCycle/usePresetPalette": 2
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 16,
+   "intensity": 1.6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound242",
+  "name": "Center Spotlight",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Center Spotlight — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 13,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound243",
+  "name": "Diagonal Sun Shaft",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Diagonal Sun Shaft — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound244",
+  "name": "Flickering Projector",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Flickering Projector — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 16,
+   "intensity": 1.4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound245",
+  "name": "Soft Corner Haze",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Soft Corner Haze — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 8,
+   "intensity": 1.4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound246",
+  "name": "Neon Edge Sweep",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Neon Edge Sweep — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    0.5411764705882353,
+    0.23921568627450981,
+    1
+   ],
+   "positionsColors/color2": [
+    1,
+    0.8509803921568627,
+    0.6588235294117647,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.30196078431372547,
+    0,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound247",
+  "name": "Flashbulb Afterglow",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Flashbulb Afterglow — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    30
+    ],
+    [
+    0.35,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound248",
+  "name": "Smoky Overlay Tint",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Smoky Overlay Tint — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 100,
+   "transform": {
+    "scale": 300
+   }
+   },
+   "expr": {
+   "evolution": "time*25"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound249",
+  "name": "Dark Matte Border",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Dark Matte Border — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -18,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound250",
+  "name": "Shimmer Light Pulse",
+  "category": "Rebound / 10 Light, Grain & Overlays",
+  "description": "Shimmer Light Pulse — a light & grain overlay from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 8,
+   "intensity": 1.4
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound251",
+  "name": "Pop-In Overshoot",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Pop-In Overshoot — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    70,
+    70
+    ]
+   ],
+   [
+    0.35,
+    [
+    112,
+    112
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound252",
+  "name": "Smooth Scale In",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Smooth Scale In — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    124,
+    124
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound253",
+  "name": "Kinetic Slide Up",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Kinetic Slide Up — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 20
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/position": [
+   [
+    0,
+    [
+    0,
+    120
+    ]
+   ],
+   [
+    0.5,
+    [
+    0,
+    0
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound254",
+  "name": "Kinetic Slide Down",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Kinetic Slide Down — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 20
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/position": [
+   [
+    0,
+    [
+    0,
+    -120
+    ]
+   ],
+   [
+    0.5,
+    [
+    0,
+    0
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound255",
+  "name": "Kinetic Slide Left",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Kinetic Slide Left — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 20
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/position": [
+   [
+    0,
+    [
+    160,
+    0
+    ]
+   ],
+   [
+    0.5,
+    [
+    0,
+    0
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound256",
+  "name": "Kinetic Slide Right",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Kinetic Slide Right — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 20
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/position": [
+   [
+    0,
+    [
+    -160,
+    0
+    ]
+   ],
+   [
+    0.5,
+    [
+    0,
+    0
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound257",
+  "name": "Glitch Decode Reveal",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Glitch Decode Reveal — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 10
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 6,
+   "greenBlurriness": 0,
+   "blueBlurriness": 6,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound258",
+  "name": "Blur-In Cinematic",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Blur-In Cinematic — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    24
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound259",
+  "name": "Blur-Out Dissolve",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Blur-Out Dissolve — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    24
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/opacity": [
+   [
+    0,
+    100
+   ],
+   [
+    0.8,
+    0
+   ]
+   ],
+   "transform/position": [
+   [
+    0,
+    [
+    0,
+    0
+    ]
+   ],
+   [
+    0.8,
+    [
+    0,
+    -50
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound260",
+  "name": "Tracking Expand",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Tracking Expand — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    88,
+    100
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound261",
+  "name": "Tracking Contract",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Tracking Contract — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    112,
+    100
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound262",
+  "name": "Wave Bounce Letters",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Wave Bounce Letters — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    70,
+    70
+    ]
+   ],
+   [
+    0.35,
+    [
+    112,
+    112
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound263",
+  "name": "Neon Sign Flicker",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Neon Sign Flicker — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 20,
+   "intensity": 2.2
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    40
+    ],
+    [
+    0.2,
+    -10
+    ],
+    [
+    0.4,
+    30
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound264",
+  "name": "Typewriter Snap",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Typewriter Snap — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 10
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound265",
+  "name": "Drop-In Hard Slam",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Drop-In Hard Slam — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 32
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    138.4,
+    138.4
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound266",
+  "name": "Smooth Fade Float",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Smooth Fade Float — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/opacity": [
+   [
+    0,
+    0
+   ],
+   [
+    0.5,
+    100
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound267",
+  "name": "Tilt Spin Reveal",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Tilt Spin Reveal — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    124,
+    124
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound268",
+  "name": "RGB Echo Title",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "RGB Echo Title — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 6,
+   "greenBlurriness": 0,
+   "blueBlurriness": 6,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound269",
+  "name": "Glow Pulse Title",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Glow Pulse Title — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 20,
+   "intensity": 2.2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound270",
+  "name": "Shake Impact Text",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Shake Impact Text — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 90,
+   "length": 32
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound271",
+  "name": "Stretch Wipe Title",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Stretch Wipe Title — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 10
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    100
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound272",
+  "name": "Flash Cut Headline",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Flash Cut Headline — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    40
+    ],
+    [
+    0.2,
+    -10
+    ],
+    [
+    0.4,
+    30
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound273",
+  "name": "Flicker Strobe Text",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Flicker Strobe Text — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    40
+    ],
+    [
+    0.2,
+    -10
+    ],
+    [
+    0.4,
+    30
+    ],
+    [
+    0.6,
+    0
+    ]
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound274",
+  "name": "Zoom Punch Reveal",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Zoom Punch Reveal — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    124,
+    124
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound275",
+  "name": "Drift Out Title",
+  "category": "Rebound / 11 Text & Kinetic Titles",
+  "description": "Drift Out Title — a kinetic title move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/opacity": [
+   [
+    0,
+    100
+   ],
+   [
+    0.8,
+    0
+   ]
+   ],
+   "transform/position": [
+   [
+    0,
+    [
+    0,
+    0
+    ]
+   ],
+   [
+    0.8,
+    [
+    0,
+    -50
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound276",
+  "name": "Manga Halftone Ink",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Manga Halftone Ink — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 0,
+   "size": 26,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound277",
+  "name": "Fine Dot Screen",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Fine Dot Screen — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 0,
+   "size": 13,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound278",
+  "name": "Pencil Sketch Line",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Pencil Sketch Line — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 20,
+   "master/gamma": 0.55
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.12156862745098039,
+    0.12156862745098039,
+    0.12156862745098039,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9490196078431372,
+    0.9490196078431372,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound279",
+  "name": "Charcoal Hatch Look",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Charcoal Hatch Look — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 20,
+   "master/gamma": 0.55
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.12156862745098039,
+    0.12156862745098039,
+    0.12156862745098039,
+    1
+   ],
+   "white": [
+    0.9490196078431372,
+    0.9490196078431372,
+    0.9490196078431372,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound280",
+  "name": "Comic Posterize 4",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Comic Posterize 4 — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 16,
+   "master/gamma": 0.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound281",
+  "name": "Smooth Posterize 8",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Smooth Posterize 8 — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.55
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound282",
+  "name": "Thermal Infrared",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Thermal Infrared — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.colorama",
+   "set": {
+   "outputCycle/usePresetPalette": 5
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 16,
+   "intensity": 1.6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound283",
+  "name": "Predator Heat Map",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Predator Heat Map — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.colorama",
+   "set": {
+   "outputCycle/usePresetPalette": 5
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 16,
+   "intensity": 1.6
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound284",
+  "name": "Emboss Stone Relief",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Emboss Stone Relief — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 45,
+   "length": 4
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 8,
+   "master/gamma": 0.85
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound285",
+  "name": "Metallic Bevel Edge",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Metallic Bevel Edge — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 45,
+   "length": 4
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 8,
+   "master/gamma": 0.85
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound286",
+  "name": "Night Vision Green",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Night Vision Green — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0,
+    0.10196078431372549,
+    0.050980392156862744,
+    1
+   ],
+   "white": [
+    0.30196078431372547,
+    1,
+    0.615686274509804,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 120,
+   "transform": {
+    "scale": 380
+   }
+   },
+   "expr": {
+   "evolution": "time*110"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound287",
+  "name": "Tactical Amber Scope",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Tactical Amber Scope — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.2,
+    0.10196078431372549,
+    0,
+    1
+   ],
+   "white": [
+    1,
+    0.8235294117647058,
+    0.30196078431372547,
+    1
+   ],
+   "amount": 100
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 120,
+   "transform": {
+    "scale": 380
+   }
+   },
+   "expr": {
+   "evolution": "time*110"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound288",
+  "name": "Invert Flash Strobe",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Invert Flash Strobe — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "white": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound289",
+  "name": "Solarize Psychedelic",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Solarize Psychedelic — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "white": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound290",
+  "name": "Cel Shade Cartoon",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Cel Shade Cartoon — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 16,
+   "master/gamma": 0.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound291",
+  "name": "Neon Find Edges",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Neon Find Edges — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 16,
+   "master/gamma": 0.5
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 18,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound292",
+  "name": "White Chalk Outline",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "White Chalk Outline — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 16,
+   "master/gamma": 0.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound293",
+  "name": "Double Exposure Fade",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Double Exposure Fade — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 30
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound294",
+  "name": "Split-Screen Echo",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Split-Screen Echo — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 30
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound295",
+  "name": "Strobe Freeze Trail",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Strobe Freeze Trail — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 30
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound296",
+  "name": "Low-FPS Posterize Time",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Low-FPS Posterize Time — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 6,
+   "master/gamma": 0.55
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound297",
+  "name": "Film Gate Weave",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Film Gate Weave — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(3, 8); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound298",
+  "name": "Chromatic Outline",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Chromatic Outline — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 16,
+   "master/gamma": 0.5
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound299",
+  "name": "Brush Paint Smudge",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Brush Paint Smudge — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.bilateral",
+   "set": {
+   "radius": 12,
+   "threshold": 10
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound300",
+  "name": "Glass Mosaic Tiles",
+  "category": "Rebound / 12 Stylize & Creative FX",
+  "description": "Glass Mosaic Tiles — a stylized look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 90,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound301",
+  "name": "Deep Glow",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Deep Glow — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 40,
+   "radius": 34,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound302",
+  "name": "Deep Glow Chromatic",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Deep Glow Chromatic — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 40,
+   "radius": 34,
+   "intensity": 2.4
+   }
+  },
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 4,
+   "greenBlurriness": 0,
+   "blueBlurriness": 4,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound303",
+  "name": "Deep Glow Soft Halation",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Deep Glow Soft Halation — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 40,
+   "radius": 17,
+   "intensity": 2
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound304",
+  "name": "S_Shake",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_Shake — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 8
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(8, 26); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound305",
+  "name": "S_Shake Heavy Drop",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_Shake Heavy Drop — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 12.8
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(11, 64); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound306",
+  "name": "S_Shake Smooth Handheld",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_Shake Smooth Handheld — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 8
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(2.4, 14); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound307",
+  "name": "S_BlurMoCurves",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_BlurMoCurves — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 45,
+   "zoom": 0
+   }
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 24
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound308",
+  "name": "S_BlurMoCurves Whip Zoom",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_BlurMoCurves Whip Zoom — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 45,
+   "zoom": 1
+   }
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 24
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound309",
+  "name": "S_BlurMoCurves Rotate Swirl",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_BlurMoCurves Rotate Swirl — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 45,
+   "zoom": 0
+   }
+  },
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 45,
+   "length": 24
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound310",
+  "name": "Twixtor Smooth SlowMo",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Twixtor Smooth SlowMo — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 9
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound311",
+  "name": "Twixtor Velocity Warp",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Twixtor Velocity Warp — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 18
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound312",
+  "name": "RSMB Motion Blur",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "RSMB Motion Blur — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 18
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound313",
+  "name": "Turbulent Displace",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Turbulent Displace — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 140,
+   "transform": {
+    "scale": 200
+   }
+   },
+   "expr": {
+   "evolution": "time*45"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound314",
+  "name": "Optics Compensation",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Optics Compensation — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 30,
+   "zoom": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound315",
+  "name": "CC Lens Warp",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "CC Lens Warp — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 30,
+   "zoom": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound316",
+  "name": "CC Light Sweep",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "CC Light Sweep — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color2": [
+    0.7490196078431373,
+    0.9019607843137255,
+    1,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.9137254901960784,
+    0.7215686274509804,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 12,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound317",
+  "name": "CC Radial Fast Blur",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "CC Radial Fast Blur — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 55,
+   "zoom": 0
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound318",
+  "name": "S_Flicker Strobe",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_Flicker Strobe — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    0
+    ],
+    [
+    0.1,
+    30
+    ],
+    [
+    0.2,
+    -12
+    ],
+    [
+    0.35,
+    24
+    ],
+    [
+    0.5,
+    0
+    ]
+   ]
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound319",
+  "name": "S_Glow Atmospheric",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_Glow Atmospheric — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 22,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound320",
+  "name": "S_WarpChroma RGB",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_WarpChroma RGB — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 8,
+   "greenBlurriness": 0,
+   "blueBlurriness": 8,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound321",
+  "name": "S_DissolveBlur Transition",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "S_DissolveBlur Transition — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {},
+   "keys": {
+   "blurriness": [
+    [
+    0,
+    30
+    ],
+    [
+    0.7,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  }
+  ]
+ },
+ {
+  "id": "rebound322",
+  "name": "BCC Lens Blur Bokeh",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "BCC Lens Blur Bokeh — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 16,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound323",
+  "name": "Optical Flares Anamorphic",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Optical Flares Anamorphic — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.fourcolor",
+   "set": {
+   "positionsColors/color1": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color2": [
+    0.7490196078431373,
+    0.9019607843137255,
+    1,
+    1
+   ],
+   "positionsColors/color3": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionsColors/color4": [
+    1,
+    0.9137254901960784,
+    0.7215686274509804,
+    1
+   ],
+   "blend": 100
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 24,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound324",
+  "name": "Film Halation & Grain",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Film Halation & Grain — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  },
+  {
+   "effect": "ec.noise.fractal",
+   "set": {
+   "complexity": 6,
+   "contrast": 95,
+   "transform": {
+    "scale": 440
+   }
+   },
+   "expr": {
+   "evolution": "time*140"
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound325",
+  "name": "Echo Velocity Trail",
+  "category": "Rebound / 13 AE Pro & Plug-ins",
+  "description": "Echo Velocity Trail — an AE-pro style look from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 36
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound326",
+  "name": "Fluid Motion 60fps",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fluid Motion 60fps — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 14
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound327",
+  "name": "Fluid Motion 25% SlowMo",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fluid Motion 25% SlowMo — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 7
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 1
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "value"
+  }
+  }
+ },
+ {
+  "id": "rebound328",
+  "name": "Fluid Motion Velocity Drop",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fluid Motion Velocity Drop — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 22.4
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 3.2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound329",
+  "name": "Fluid Motion Frame Blend",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fluid Motion Frame Blend — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 14
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound330",
+  "name": "Fluid Motion Optical Warp",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fluid Motion Optical Warp — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 14
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound331",
+  "name": "Whip Pan Left-Right",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Whip Pan Left-Right — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 70
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/position": [
+   [
+    0,
+    [
+    200,
+    0
+    ]
+   ],
+   [
+    0.4,
+    [
+    0,
+    0
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound332",
+  "name": "Zoom Punch In",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Zoom Punch In — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 55,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    122,
+    122
+    ]
+   ],
+   [
+    0.35,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound333",
+  "name": "Zoom Pull Out",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Zoom Pull Out — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.ccradialfast",
+   "set": {
+   "amount": 55,
+   "zoom": 0
+   }
+  }
+  ],
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    122,
+    122
+    ]
+   ],
+   [
+    0.4,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound334",
+  "name": "Elastic Pop-In",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Elastic Pop-In — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    60,
+    60
+    ]
+   ],
+   [
+    0.3,
+    [
+    114,
+    114
+    ]
+   ],
+   [
+    0.55,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound335",
+  "name": "Smooth Camera Float",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Smooth Camera Float — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "expr": {
+   "transform/position": "[value[0]+(Math.sin(time*0.8)*30), value[1]+(Math.cos(time*0.6)*22)]"
+  }
+  }
+ },
+ {
+  "id": "rebound336",
+  "name": "3D Tilt Reveal",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "3D Tilt Reveal — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "layer": {
+  "keys": {
+   "transform/scale": [
+   [
+    0,
+    [
+    100,
+    82
+    ]
+   ],
+   [
+    0.6,
+    [
+    100,
+    100
+    ]
+   ]
+   ]
+  },
+  "ease": true
+  }
+ },
+ {
+  "id": "rebound337",
+  "name": "Heavy Beat Drop Shake",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Heavy Beat Drop Shake — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 19.2
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(10, 48); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound338",
+  "name": "Fast Emote-Cut Shake",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Fast Emote-Cut Shake — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 12
+   }
+  }
+  ],
+  "layer": {
+  "expr": {
+   "transform/position": "var w = wiggle(10, 30); [w[0], w[1]]"
+  }
+  }
+ },
+ {
+  "id": "rebound339",
+  "name": "Impact Flash Slam",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Impact Flash Slam — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {},
+   "keys": {
+   "master/exposure": [
+    [
+    0,
+    80
+    ],
+    [
+    0.35,
+    0
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 38.4,
+   "intensity": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound340",
+  "name": "Glitch Slice Transition",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Glitch Slice Transition — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.generate.cellpattern",
+   "set": {
+   "cellPattern": 1,
+   "size": 40,
+   "contrast": 130
+   },
+   "expr": {
+   "evolution": "time*30"
+   }
+  },
+  {
+   "effect": "ec.stylize.motiontile",
+   "set": {
+   "tileWidth": 103,
+   "tileHeight": 97
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound341",
+  "name": "Anamorphic Lens Flare",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Anamorphic Lens Flare — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 40
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 26,
+   "intensity": 2.2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound342",
+  "name": "CRT Scanline Retro",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "CRT Scanline Retro — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 4
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.3,
+    100
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.10196078431372549,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.8784313725490196,
+    0.9098039215686274,
+    0.8470588235294118,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound343",
+  "name": "VHS Tape Drift",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "VHS Tape Drift — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.transition.linearwipe",
+   "set": {
+   "angle": 0,
+   "feather": 4
+   },
+   "keys": {
+   "completion": [
+    [
+    0,
+    0
+    ],
+    [
+    0.3,
+    0
+    ],
+    [
+    0.3,
+    100
+    ]
+   ]
+   },
+   "ease": true
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.10196078431372549,
+    0.0784313725490196,
+    1
+   ],
+   "white": [
+    0.8784313725490196,
+    0.9098039215686274,
+    0.8470588235294118,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound344",
+  "name": "Prism RGB Split",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Prism RGB Split — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.channel",
+   "set": {
+   "redBlurriness": 9,
+   "greenBlurriness": 0,
+   "blueBlurriness": 9,
+   "repeatEdge": true
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound345",
+  "name": "Neon Edge Trace",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Neon Edge Trace — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 45,
+   "radius": 20,
+   "intensity": 2.4
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": 8,
+   "master/gamma": 0.85
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound346",
+  "name": "Vignette Cinema Glow",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Vignette Cinema Glow — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 55,
+   "radius": 18,
+   "intensity": 1.4
+   }
+  },
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -8,
+   "master/gamma": 1
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound347",
+  "name": "Motion Blur Trail",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Motion Blur Trail — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.directional",
+   "set": {
+   "direction": 0,
+   "length": 16
+   }
+  },
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 2
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound348",
+  "name": "Dreamy Bloom Haze",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Dreamy Bloom Haze — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.gaussian",
+   "set": {
+   "blurriness": 5
+   }
+  },
+  {
+   "effect": "ec.stylize.glow",
+   "set": {
+   "threshold": 50,
+   "radius": 26,
+   "intensity": 1.8
+   }
+  }
+  ]
+ },
+ {
+  "id": "rebound349",
+  "name": "Crisp 4K Sharpen",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Crisp 4K Sharpen — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.blur.cameralens",
+   "set": {
+   "blurRadius": 0.8,
+   "repeatEdge": true
+   },
+   "highlight/specularBrightness": 24
+  }
+  ]
+ },
+ {
+  "id": "rebound350",
+  "name": "Dark Moody LUT",
+  "category": "Rebound / 14. Fluid Motion & Animations",
+  "description": "Dark Moody LUT — a fluid-motion move from the Rebound Effects Pack (applies to the selected layer).",
+  "effects": [
+  {
+   "effect": "ec.color.exposure",
+   "set": {
+   "master/exposure": -10,
+   "master/gamma": 0.88
+   }
+  },
+  {
+   "effect": "ec.color.tint",
+   "set": {
+   "black": [
+    0.0784313725490196,
+    0.10196078431372549,
+    0.12549019607843137,
+    1
+   ],
+   "white": [
+    0.8470588235294118,
+    0.8862745098039215,
+    0.9098039215686274,
+    1
+   ],
+   "amount": 100
+   }
+  }
+  ]
+ }
+ ]
 }
