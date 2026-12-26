@@ -4386,7 +4386,7 @@ Task: [Describe the tool you want here]
       block: [0x02, 0x40], loop: [0x03, 0x40], iff: [0x04, 0x40], els: [0x05], end: [0x0b], br: (d) => [0x0c, ...uleb(d)],
       brIf: (d) => [0x0d, ...uleb(d)], ret: [0x0f], drop: [0x1a],
       iadd: [0x6a], isub: [0x6b], imul: [0x6c], idiv: [0x6d], irem: [0x70], iand: [0x71], shl: [0x74], shru: [0x76],
-      ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46],
+      ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46], igeu: [0x4f], ishru: [0x76],
       fadd: [0x92], fsub: [0x93], fmul: [0x94], fdiv: [0x95], fsqrt: [0x91], fmin: [0x96], fmax: [0x97],
       fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], sel: [0x1b], conv: [0xb6], iconvf32: [0xb2], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], dfmul: [0xa2], // f64→f32, i32→f32, i32→f64, f32→f64, i32←f64, f64.mul
       memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
@@ -4394,30 +4394,26 @@ Task: [Describe the tool you want here]
     const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
 
     if (fx === 'posterize') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
-      const $lv = L('lv', 1, 0x7d), $lv1 = L('lv1', 1, 0x7d), $v = L('v', 1, 0x7d);
+      const $i = L('i', 1, 0x7f), $end = L('end', 1, 0x7f);
+      const $lv = L('lv', 1, 0x7d), $lv1 = L('lv1', 1, 0x7d);
+      g(0); st($i);
+      g(0); g(1); g(2); o('imul'); ii(16); o('imul'); o('iadd'); st($end);
       g(3); fload(3, 0); o('conv'); ff32(2); o('fmax'); st($lv);
       g($lv); ff32(1); o('fsub'); st($lv1);
-      ii(0); st($i);
-      g(1); g(2); o('imul'); st($n);
       p(OP.block); p(OP.loop);
-      g($i); g($n); o('igt'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
-      for (let j = 0; j < 4; j++) {
-        g($b); ii(4 * j); o('iadd'); st($a);
-        g($a); fload32(2, 0); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); st($v);
-        g($a); g($v); fstore32(2, 0);
+      g($i); g($end); o('igeu'); p(OP.brIf(1));
+      for (const off of [0, 4, 8, 12]) {
+        g($i); fload32(2, off); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); fstore32(2, off);
       }
-      g($i); ii(1); o('iadd'); st($i);
+      g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'duotone') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
-      const $amt = L('amt', 1, 0x7d), $lum = L('lum', 1, 0x7d), $v = L('v', 1, 0x7d), $mix = L('mix', 1, 0x7d);
-      const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $bl = L('bl', 1, 0x7d);
+      const $i = L('i', 1, 0x7f), $end = L('end', 1, 0x7f);
+      const $amt = L('amt', 1, 0x7d), $lum = L('lum', 1, 0x7d);
+      const $r = L('r', 1, 0x7d), $g2 = L('g2', 1, 0x7d), $bl = L('bl', 1, 0x7d);
       const $a0 = L('a0', 1, 0x7d), $a1 = L('a1', 1, 0x7d), $a2 = L('a2', 1, 0x7d);
       const $b0 = L('b0', 1, 0x7d), $b1 = L('b1', 1, 0x7d), $b2 = L('b2', 1, 0x7d);
-      const $aj = L('aj', 1, 0x7d), $bj = L('bj', 1, 0x7d);
       // amount is an f64 in the params; demote to f32 and scale to 0..1
       g(3); fload(3, 0); o('conv'); ff32(100); o('fdiv'); st($amt);
       g(3); fload(3, 8); o('conv'); st($a0);
@@ -4426,36 +4422,23 @@ Task: [Describe the tool you want here]
       g(3); fload(3, 40); o('conv'); st($b0);
       g(3); fload(3, 48); o('conv'); st($b1);
       g(3); fload(3, 56); o('conv'); st($b2);
-      ii(0); st($i);
-      g(1); g(2); o('imul'); st($n);
+      g(0); st($i);
+      g(0); g(1); g(2); o('imul'); ii(16); o('imul'); o('iadd'); st($end);
       p(OP.block); p(OP.loop);
-      g($i); g($n); o('igt'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
-      g($b); fload32(2, 0); st($r);
-      g($b); fload32(2, 4); st($gr);
-      g($b); fload32(2, 8); st($bl);
-      g($r); ff32(0.2126); o('fmul'); g($gr); ff32(0.7152); o('fmul'); o('fadd'); g($bl); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
-      // per channel: A[j] at pp+8+8j, B[j] at pp+40+8j; mix = lum*(B-A)+A; v += (mix-v)*amount
-      const A = [$a0, $a1, $a2, null], B = [$b0, $b1, $b2, null];
-      for (let j = 0; j < 4; j++) {
-        g($b); ii(4 * j); o('iadd'); st($a);
-        g($a); fload32(2, 0); st($v);
-        if (j < 3) {
-          g(3); ii(8 + 8 * j); o('iadd'); fload(3, 0); o('conv'); st(A[j]);
-          g(3); ii(40 + 8 * j); o('iadd'); fload(3, 0); o('conv'); st(B[j]);
-          g($lum); g(B[j]); g(A[j]); o('fsub'); o('fmul'); g(A[j]); o('fadd'); st($mix);
-        } else {
-          g($lum); ii(0); o('fmul'); ii(0); o('fadd'); st($mix);
-        }
-        g($v); g($mix); g($v); o('fsub'); g($amt); o('fmul'); o('fadd'); st($v);
-        g($a); g($v); fstore32(2, 0);
-      }
-      g($i); ii(1); o('iadd'); st($i);
+      g($i); g($end); o('igeu'); p(OP.brIf(1));
+      g($i); fload32(2, 0); st($r);
+      g($i); fload32(2, 4); st($g2);
+      g($i); fload32(2, 8); st($bl);
+      g($r); ff32(0.2126); o('fmul'); g($g2); ff32(0.7152); o('fmul'); o('fadd'); g($bl); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
+      // rgb: mix = lum*(B - A) + A; v += (mix - v)*amount (alpha keeps itself)
+      g($i); fload32(2, 0); g($lum); g($b0); g($a0); o('fsub'); o('fmul'); g($a0); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 0);
+      g($i); fload32(2, 4); g($lum); g($b1); g($a1); o('fsub'); o('fmul'); g($a1); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 4);
+      g($i); fload32(2, 8); g($lum); g($b2); g($a2); o('fsub'); o('fmul'); g($a2); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 8);
+      g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'vignette') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f), $v = L('v', 1, 0x7d);
-      const $x = L('x', 1, 0x7f), $y = L('y', 1, 0x7f);
+      const $i = L('i', 1, 0x7f), $end = L('end', 1, 0x7f), $off = L('off', 1, 0x7f), $x = L('x', 1, 0x7f);
       const $amt = L('amt', 1, 0x7d), $cx = L('cx', 1, 0x7d), $cy = L('cy', 1, 0x7d), $md = L('md', 1, 0x7d);
       const $fx = L('fx', 1, 0x7d), $fy = L('fy', 1, 0x7d), $d = L('d', 1, 0x7d), $f = L('f', 1, 0x7d);
       // amount is an f64 in the params; demote to f32 and scale to 0..1
@@ -4464,45 +4447,40 @@ Task: [Describe the tool you want here]
       g(2); o('iconvf32'); ff32(0.5); o('fmul'); st($cy);
       // maxd = sqrt(cx*cx + cy*cy)
       g($cx); g($cx); o('fmul'); g($cy); g($cy); o('fmul'); o('fadd'); o('fsqrt'); st($md);
-      ii(0); st($i);
-      g(1); g(2); o('imul'); st($n);
+      g(0); st($i);
+      g(0); g(1); g(2); o('imul'); ii(16); o('imul'); o('iadd'); st($end);
       p(OP.block); p(OP.loop);
-      g($i); g($n); o('igt'); p(OP.brIf(1));
-      g($i); g(1); o('irem'); st($x);
-      g($i); g(1); o('idiv'); st($y);
-      // d = sqrt((x-cx)^2 + (y-cy)^2) / maxd
-      g($x); o('iconvf32'); g($cx); o('fsub'); st($fx);
-      g($y); o('iconvf32'); g($cy); o('fsub'); st($fy);
+      g($i); g($end); o('igeu'); p(OP.brIf(1));
+      // the pixel's x and y from the pointer offset (16 bytes a pixel)
+      g($i); g(0); o('isub'); ii(2); o('ishru'); st($off); // pixel index
+      g($off); g(1); o('irem'); o('iconvf32'); st($fx); // x as f32
+      g($off); g(1); o('idiv'); o('iconvf32'); st($fy); // y as f32
+      g($fx); g($cx); o('fsub'); st($fx);
+      g($fy); g($cy); o('fsub'); st($fy);
       g($fx); g($fx); o('fmul'); g($fy); g($fy); o('fmul'); o('fadd'); o('fsqrt'); g($md); o('fdiv'); st($d);
       // f = max(0, 1 - amount*d*d)
       g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
-      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
-      for (let j = 0; j < 3; j++) { // rgb only (alpha keeps itself)
-        g($b); ii(4 * j); o('iadd'); st($a);
-        g($a); fload32(2, 0); g($f); o('fmul'); st($v);
-        g($a); g($v); fstore32(2, 0);
+      for (const off of [0, 4, 8]) { // rgb only (alpha keeps itself)
+        g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
       }
-      g($i); ii(1); o('iadd'); st($i);
+      g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'strobe') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
-      const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f), $v = L('v', 1, 0x7d);
+      const $i = L('i', 1, 0x7f), $end = L('end', 1, 0x7f);
+      const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f);
       g(3); fload(3, 0); o('conv'); st($rate);
       // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3 — select, no branches
-      g(5); g(3); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
+      g(5); g($rate); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
       ff32(1); ff32(0.3); g($ti); ii(1); o('iand'); o('sel'); st($f);
-      ii(0); st($i);
-      g(1); g(2); o('imul'); st($n);
+      g(0); st($i);
+      g(0); g(1); g(2); o('imul'); ii(16); o('imul'); o('iadd'); st($end);
       p(OP.block); p(OP.loop);
-      g($i); g($n); o('igt'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
-      for (let j = 0; j < 3; j++) { // rgb only (alpha keeps itself)
-        g($b); ii(4 * j); o('iadd'); st($a);
-        g($a); fload32(2, 0); g($f); o('fmul'); st($v);
-        g($a); g($v); fstore32(2, 0);
+      g($i); g($end); o('igeu'); p(OP.brIf(1));
+      for (const off of [0, 4, 8]) { // rgb only (alpha keeps itself)
+        g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
       }
-      g($i); ii(1); o('iadd'); st($i);
+      g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else {
@@ -4516,8 +4494,7 @@ Task: [Describe the tool you want here]
     const t2 = [0x60, ...uleb(7), 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7c, 0x7c, ...uleb(1), 0x7f];
     const typeSection = sec(1, vec([[...t0], [...t1], [...t2]]));
     const fnSection = sec(3, vec([[0], [1], [1], [1], [2]])); // alloc=t0, 3x=t1, render=t2
-    const memSection = sec(5, vec([[0x00, ...uleb(16)]]));
-    const globSection = sec(6, vec([[0x7f, 0x01, 0x41, ...sleb(bumpStart), 0x0b]]));
+    const memSection = sec(5, vec([[0x00, ...uleb(2)]])); // 2 pages, like the engine's own test plug-in
     const enc = (s) => [...new TextEncoder().encode(s)];
     const exportSec = sec(7, [
       ...uleb(6),
@@ -4529,36 +4506,37 @@ Task: [Describe the tool you want here]
       ...uleb(9), ...enc('ec_render'), 0x00, 0x04,
     ]);
     const bodyOf = (localsList, code) => { const b = [...vec(localsList), ...code, 0x0b]; return [...uleb(b.length), ...b]; };
-    // ec_alloc(n): $p = bump; $end = $p + n; grow to fit; bump = $end; return $p
-    // (locals: $p = 1, $end = 2 — the bump is global 0)
-    const alloc = [];
-    alloc.push(0x23, ...uleb(0)); alloc.push(0x21, ...uleb(1));          // $p = bump
-    alloc.push(0x20, ...uleb(1)); alloc.push(0x20, ...uleb(0)); alloc.push(0x6a); alloc.push(0x21, ...uleb(2)); // $end = $p + n
-    alloc.push(0x02, 0x40);                                             // block $after
-    alloc.push(0x20, ...uleb(2));
-    alloc.push(0x3f, 0x00); alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x74); // memory.size << 16
-    alloc.push(0x4a);                                                   // $end > cur ?
-    alloc.push(0x0d); alloc.push(...uleb(0));                           // br_if $after
-    alloc.push(0x20, ...uleb(2));
-    alloc.push(0x3f, 0x00); alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x74);
-    alloc.push(0x6b);                                                   // $end - cur
-    alloc.push(0x41); alloc.push(...sleb(65535)); alloc.push(0x6a);     // +65535
-    alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x76);        // >> 16 pages
-    alloc.push(0x40, 0x00); alloc.push(0x1a);                           // memory.grow; drop
-    alloc.push(0x0b);                                                   // end block
-    alloc.push(0x20, ...uleb(2)); alloc.push(0x24, ...uleb(0));         // bump = $end
-    alloc.push(0x20, ...uleb(1));                                       // return $p
-    const allocBodyFull = bodyOf([[1, 0x7f], [1, 0x7f]], alloc);
+    // ec_alloc, word for word the engine's own test plug-in: grow memory so 65536 + n fits,
+    // then always hand back the frame slot at 65536 (page 1).
+    const alloc = [
+      0x20, 0x00,                              // local.get $n
+      0x41, ...sleb(131071),
+      0x6a,                                    // +131071
+      0x41, ...sleb(16),
+      0x76,                                    // >> 16 pages needed
+      0x3f, 0x00,                              // memory.size
+      0x6b,                                    // - current pages
+      0x22, ...uleb(1),                        // local.tee $need
+      0x41, 0x00,
+      0x4a,                                    // need > 0 ?
+      0x04, 0x40,                              // if
+      0x20, ...uleb(1),                        // local.get $need
+      0x40, 0x00,                              // memory.grow
+      0x1a,                                    // drop
+      0x0b,                                    // end if
+      0x41, ...sleb(65536),                    // the frame slot
+    ];
+    const allocBody = bodyOf([[1, 0x7f]], alloc);
     const apiBody = bodyOf([], [0x41, ...sleb(1)]);
-    const ptrBody = bodyOf([], [0x41, ...sleb(0)]);
+    const ptrBody = bodyOf([], [0x41, ...sleb(16)]);
     const lenBody = bodyOf([], [0x41, ...sleb(manifestBytes.length)]);
     const renderBody = bodyOf(locals, body);
-    const codeSection = sec(10, vec([[...allocBodyFull], [...apiBody], [...ptrBody], [...lenBody], [...renderBody]]));
-    const dataSection = sec(11, vec([[0x00, 0x41, ...sleb(0), 0x0b, ...uleb(manifestBytes.length), ...manifestBytes]]));
+    const codeSection = sec(10, vec([[...allocBody], [...apiBody], [...ptrBody], [...lenBody], [...renderBody]]));
+    const dataSection = sec(11, vec([[0x00, 0x41, ...sleb(16), 0x0b, ...uleb(manifestBytes.length), ...manifestBytes]]));
 
     return new Uint8Array([
       0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
-      ...typeSection, ...fnSection, ...memSection, ...globSection, ...exportSec, ...codeSection, ...dataSection,
+      ...typeSection, ...fnSection, ...memSection, ...exportSec, ...codeSection, ...dataSection,
     ]);
   }
 
