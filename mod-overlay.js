@@ -1947,6 +1947,8 @@
 
           <button id="ec-ext-rebound-btn" class="ec-ext-action-btn primary" style="padding: 9px; font-weight: 600;">📦 Install the Rebound Pack (AE Graph Flow Pro · Fluid Motion Velocity · Rebound Anim Rig)</button>
 
+          <div id="ec-rebound-release" style="display: none; margin-top: 8px;"></div>
+
           <div class="ec-upload-zone" id="ec-ext-dropzone">
             <div class="ec-upload-icon">📂</div>
             <div class="ec-upload-text">Tap or Drop File to Upload</div>
@@ -2466,6 +2468,33 @@ Task: [Describe the tool you want here]
     });
   }
 
+  // Rebound's update-notification system, pointed at Rebound's own releases: every time the
+  // 🧩 menu opens, it shows the latest EffectCraft Rebound release, with the APK link for
+  // Android — and, the day a web build ever appears there, the link to it.
+  async function checkReboundRelease() {
+    const el = document.getElementById('ec-rebound-release');
+    if (!el) return;
+    try {
+      const r = await fetch('https://api.github.com/repos/Artcraftandroid/effectcraft-rebound/releases/latest', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rel = await r.json();
+      const apk = (rel.assets || []).find((a) => a.name.endsWith('.apk'));
+      const page = rel.html_url || 'https://github.com/Artcraftandroid/effectcraft-rebound/releases/latest';
+      const webAsset = (rel.assets || []).find((a) => /\.(html|zip|wasm)$/i.test(a.name) && !a.name.endsWith('.apk'));
+      el.style.display = 'block';
+      el.innerHTML = '<div style="background:#102030; border:1px solid #2d8ceb66; border-radius:6px; padding:9px; color:#bcd8f5; font-size:11.5px; line-height:1.5;">'
+        + '<b style="color:#fff;">' + (rel.name || 'EffectCraft Rebound') + '</b> — latest Rebound release'
+        + (apk ? '<br>📱 <a href="' + page + '" target="_blank" rel="noopener" style="color:#7cc4ff;">' + apk.name + ' (' + Math.round(apk.size / 1048576) + ' MB) — install on an Android device</a>'
+          : '')
+        + '<br>This browser app is the same engine compiled for the web — the APK itself only runs on Android.'
+        + (webAsset ? '<br>🌐 <a href="' + page + '" target="_blank" rel="noopener" style="color:#7ee787;">A web build appeared in this release — open it</a>' : '')
+        + '</div>';
+    } catch (err) {
+      el.style.display = 'block';
+      el.innerHTML = '<div style="color:#8f929d; font-size:11px;">Rebound releases: could not check (' + (err.message || err) + ').</div>';
+    }
+  }
+
   function openExtensionsModal(show) {
     let modal = document.getElementById('ec-ext-modal-overlay');
     if (!modal) {
@@ -2477,6 +2506,7 @@ Task: [Describe the tool you want here]
       modal.classList.toggle('active', show);
       if (show) {
         switchExtTab(extModalState.activeTab);
+        checkReboundRelease();
       }
     }
   }
