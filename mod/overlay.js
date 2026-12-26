@@ -3911,10 +3911,13 @@ Task: [Describe the tool you want here]
     // Windows-style window chrome: drag the title bar to move, the corner grip to resize,
     // and the window's place and size are remembered (like Rebound's panel layouts).
     const savedPlace = (() => { try { return JSON.parse(localStorage.getItem('ecfm_win') || 'null'); } catch (_) { return null; } })();
-    if (savedPlace && [savedPlace.x, savedPlace.y, savedPlace.w, savedPlace.h].every(Number.isFinite)) {
+    // Only restore a place that fits this screen: a size saved on a bigger device must not
+    // push the window off a phone.
+    if (savedPlace && [savedPlace.x, savedPlace.y, savedPlace.w, savedPlace.h].every(Number.isFinite)
+      && savedPlace.w <= window.innerWidth && savedPlace.h <= window.innerHeight) {
       win.style.transform = 'none';
-      win.style.left = savedPlace.x + 'px';
-      win.style.top = savedPlace.y + 'px';
+      win.style.left = Math.min(Math.max(0, savedPlace.x), window.innerWidth - 80) + 'px';
+      win.style.top = Math.min(Math.max(0, savedPlace.y), window.innerHeight - 40) + 'px';
       win.style.width = savedPlace.w + 'px';
       win.style.height = savedPlace.h + 'px';
     }
