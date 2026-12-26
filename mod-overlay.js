@@ -3272,8 +3272,12 @@ Task: [Describe the tool you want here]
   async function refresh() {
     if (!listEl) return;
     window.__ecmodFilesRefresh = refresh;
+    let files = [];
     const ec = window.effectcraft;
-    filesCache = ec && ec.files ? await ec.files().catch(() => []) : [];
+    if (ec && ec.files) {
+      try { files = await ec.files(); } catch (_) { files = []; }
+    }
+    filesCache = Array.isArray(files) ? files : [];
     render();
   }
 
