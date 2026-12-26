@@ -304,38 +304,38 @@
     return origInputClick.call(this);
   };
 
-  // 3. Global download hook: prompt before render downloads, and route them to mobile Downloads.
+  // 3. Global download hook: Android renders go to the Downloads folder; everything else is
+  //    saved into the file table — the 📁 file manager lists it and ⬇ hands it to the Files
+  //    app whenever wanted. Anchors marked data-ec-skip download normally (the file manager's
+  //    own ⬇ uses that so it isn't re-saved into the table it lists).
   const origAnchorClick = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
+    if (this.dataset && this.dataset.ecSkip === '1') return origAnchorClick.call(this);
     if (this.hasAttribute('download') && this.href) {
       const filename = this.getAttribute('download') || 'effectcraft_export';
       const isRender = /\.(mp4|m4v|mov|webm|mkv|avi|zip)$/i.test(filename);
-      if (!isRender) {
-        // Project saves and other files keep their normal browser download.
-        return origAnchorClick.call(this);
-      }
-      if (!window.confirm('Do you wanna download this video?')) {
+      const href = this.href;
+      if (isRender && window.AndroidBridge && window.AndroidBridge.saveToDownloads) {
+        if (!window.confirm('Do you wanna download this video?')) return;
+        fetch(href).then(r => r.blob()).then(blob => {
+          const reader = new FileReader();
+          reader.onloadend = function () {
+            const base64Data = (reader.result || '').split(',')[1];
+            if (base64Data) window.AndroidBridge.saveToDownloads(base64Data, filename, blob.type || 'application/octet-stream');
+          };
+          reader.readAsDataURL(blob);
+        }).catch(err => console.error('[MobileDownload] Failed to read blob for download:', err));
         return;
       }
-      const href = this.href;
-      if (href.startsWith('blob:') || href.startsWith('data:')) {
-        if (!window.AndroidBridge || !window.AndroidBridge.saveToDownloads) {
-          // On the web, let the browser download the blob normally.
-          return origAnchorClick.call(this);
-        }
-        fetch(href)
-          .then(r => r.blob())
-          .then(blob => {
-            const reader = new FileReader();
-            reader.onloadend = function () {
-              const base64Data = (reader.result || '').split(',')[1];
-              if (base64Data && window.AndroidBridge && window.AndroidBridge.saveToDownloads) {
-                window.AndroidBridge.saveToDownloads(base64Data, filename, blob.type || 'application/octet-stream');
-              }
-            };
-            reader.readAsDataURL(blob);
+      if (window.effectcraft && window.effectcraft.addFile && (href.startsWith('blob:') || href.startsWith('data:') || href.startsWith(window.location.origin))) {
+        const self = this;
+        fetch(href).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+          .then(blob => window.effectcraft.addFile(blob, filename))
+          .then(() => {
+            if (window.__ecmodFilesToast) window.__ecmodFilesToast('Saved ' + filename + ' to Files — get it from the 📁 file manager.');
+            if (window.__ecmodFilesRefresh) window.__ecmodFilesRefresh();
           })
-          .catch(err => console.error('[MobileDownload] Failed to read blob for download:', err));
+          .catch(() => origAnchorClick.call(self));
         return;
       }
     }
@@ -1139,6 +1139,7 @@
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'EffectCraft_crash_log.txt';
+        a.dataset.ecSkip = '1';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2858,10 +2859,8 @@ Task: [Describe the tool you want here]
 
     var dx = e.clientX - p.lastX;
     var dy = e.clientY - p.lastY;
-    if (Math.abs(dx) + Math.abs(dy) > 0.3) {
-      moveCursor(dx, dy);
-      p.moved += Math.abs(dx) + Math.abs(dy);
-    }
+    moveCursor(dx, dy);
+    p.moved += Math.abs(dx) + Math.abs(dy);
     p.lastX = e.clientX;
     p.lastY = e.clientY;
     els.status.textContent = state.tapDrag ? 'GRAB' : 'TRACK';
@@ -3144,6 +3143,7 @@ Task: [Describe the tool you want here]
   window.__ecmodFiles = true;
 
   function toast(msg, err) {
+    window.__ecmodFilesToast = toast;
     let host = document.getElementById('ecfm-toasts');
     if (!host) {
       host = document.createElement('div');
@@ -3183,6 +3183,7 @@ Task: [Describe the tool you want here]
 
   async function refresh() {
     if (!list) return;
+    window.__ecmodFilesRefresh = refresh;
     const ec = window.effectcraft;
     const files = ec && ec.files ? await ec.files().catch(() => []) : [];
     list.textContent = '';
@@ -3238,6 +3239,7 @@ Task: [Describe the tool you want here]
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = name;
+          a.dataset.ecSkip = '1';
           document.body.appendChild(a);
           a.click();
           a.remove();
