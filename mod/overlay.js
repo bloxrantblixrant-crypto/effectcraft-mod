@@ -4461,7 +4461,7 @@ Task: [Describe the tool you want here]
       // f = max(0, 1 - amount*d*d)
       g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
       for (const off of [0, 4, 8]) { // rgb only (alpha keeps itself)
-        g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
+        g($i); g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
       }
       g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
