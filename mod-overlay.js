@@ -3262,6 +3262,9 @@ Task: [Describe the tool you want here]
   let searchEl = null;
   let filesCache = [];
   let pluginsCache = [];
+  let packCache = [];        // the engine's 350-preset Rebound Pack (anim.builtinPresets)
+  let scriptsCache = [];     // the engine's script library (file.scripts.list)
+  let recentProjects = [];   // the app's recent projects (file.recoveryInfo)
   let impBtn = null;
   let impInput = null;
   let ghost = null;
@@ -3398,8 +3401,26 @@ Task: [Describe the tool you want here]
     filesCache = Array.isArray(files) ? files : [];
     // The engine's registered plug-ins (what Effect ▸ [Category] shows) for the Plug-ins folder.
     pluginsCache = [];
+    packCache = [];
+    scriptsCache = [];
+    recentProjects = [];
     if (ec && ec.execute) {
       try { const r = await ec.execute('effect.plugins.list', {}); pluginsCache = (r && r.plugins) || []; } catch (_) {}
+      // The 350-preset Rebound Pack, straight out of the engine's preset library.
+      try {
+        const p = await ec.execute('anim.builtinPresets', {});
+        packCache = (Array.isArray(p) ? p : []).filter((x) => (x.category || '').startsWith('Rebound'));
+      } catch (_) {}
+      // The engine's script library (Ease Presets and friends), for the Scripts folder.
+      try {
+        const s = await ec.execute('file.scripts.list', {});
+        scriptsCache = (Array.isArray(s) ? s : []).map((x) => (typeof x === 'string' ? x : (x.name || x.file || ''))).filter(Boolean);
+      } catch (_) {}
+      // The app's recent projects, for the Projects folder.
+      try {
+        const ri = await ec.execute('file.recoveryInfo', {});
+        recentProjects = (ri && Array.isArray(ri.recentProjects)) ? ri.recentProjects : [];
+      } catch (_) {}
     }
     render();
   }
@@ -3449,11 +3470,18 @@ Task: [Describe the tool you want here]
       }
       return list;
     }
-    // Your saved projects (.ecproj): opening one opens the project.
+    // Your saved projects (.ecproj) and the app's recent projects: opening one opens it.
     if (cwd === 'projects:') {
       for (const f of filesCache) {
         const row = fileRow(f);
         if (/\.(ecproj|ecprojx)$/i.test(row.name)) list.push(row);
+      }
+      for (const p of recentProjects) {
+        if (typeof p !== 'string' || !p) continue;
+        const nm = p.split('/').pop() || p;
+        if (!list.some((x) => x.name === nm)) {
+          list.push({ path: p, name: nm, dir: false, recentProject: true, type: { badge: 'PRJ', group: 'projects' }, size: undefined });
+        }
       }
       return list;
     }
@@ -3465,19 +3493,27 @@ Task: [Describe the tool you want here]
       }
       return list;
     }
-    // Presets: the .ffx and .ecpreset files you imported; they apply to the selected layer.
+    // Presets: the imported .ffx/.ecpreset files, and the engine's 350-preset Rebound Pack —
+    // every entry applies to the selected layer.
     if (cwd === 'presets:') {
       for (const f of filesCache) {
         const row = fileRow(f);
         if (row.type.badge === 'FFX' || /\.ecpreset$/i.test(row.name)) list.push(row);
       }
+      for (const p of packCache) {
+        list.push({ path: 'preset:' + p.id, name: p.name, dir: false, packPreset: p, type: { badge: 'FFX', group: 'presets' }, size: undefined, desc: p.description });
+      }
       return list;
     }
-    // Scripts: every extension you downloaded (Scripts and ScriptUI Panels).
+    // Scripts: every extension you downloaded, plus the engine's own script library.
     if (cwd === 'scripts:') {
       for (const f of filesCache) {
         if (!String(f.path).startsWith('config/Scripts/')) continue;
         list.push(fileRow(f));
+      }
+      for (const nm of scriptsCache) {
+        if (list.some((x) => x.name === nm)) continue;
+        list.push({ path: 'script:' + nm, name: nm, dir: false, engineScript: true, type: { badge: 'JSX', group: 'scripts' }, size: undefined });
       }
       return list;
     }
@@ -3550,7 +3586,7 @@ Task: [Describe the tool you want here]
       row.className = 'ecfm-row';
       row.innerHTML = '<span class="ecfm-grip" title="Drag onto the editor">::</span>'
         + '<span class="' + (isImg ? 'ecfm-thumb' : 'ecfm-badge ecfm-badge-' + (e.dir ? 'DIR' : e.type.badge)) + '">' + (isImg ? '' : (e.dir ? 'DIR' : e.type.badge)) + '</span>'
-        + '<span class="ecfm-name" title="' + String(e.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '\u2605 ' : '') + e.name + '</span>'
+        + '<span class="ecfm-name" title="' + (e.desc ? String(e.desc).replace(/"/g, '&quot;') : String(e.path).replace(/"/g, '&quot;')) + '">' + (isPinned ? '\u2605 ' : '') + e.name + '</span>'
         + '<span class="ecfm-typetext">' + (e.dir ? 'File folder' : (e.plugin ? 'Effect plug-in' : (TYPE_NAMES[e.type.badge] || 'File'))) + '</span>'
         + '<span class="ecfm-size">' + (e.dir || e.plugin ? '' : fmtSize(e.size)) + '</span>';
       // Rebound's async thumbnails: every image row shows its picture.
@@ -3578,8 +3614,10 @@ Task: [Describe the tool you want here]
       };
       if (e.dir) {
         actions.appendChild(mk('\u2192', 'Enter Folder', () => navigate(e.path.endsWith('/') ? e.path : e.path + '/')));
-      } else if (e.plugin) {
-        actions.appendChild(mk('\u25b6', 'Apply to the selected layer', () => routeOpen(e)));
+      } else if (e.plugin || e.packPreset || e.engineScript || e.recentProject) {
+        // Engine-side entries (plug-ins, pack presets, library scripts, recent projects):
+        // they open through the engine, so they get one Open action.
+        actions.appendChild(mk('\u25b6', e.packPreset ? 'Apply to the selected layer' : 'Open', () => routeOpen(e)));
       } else {
         actions.appendChild(mk(isPinned ? '\u2606' : '\u2605', isPinned ? 'Unpin' : 'Pin', () => {
           setPinned(isPinned ? pinned().filter((p) => p !== e.path) : pinned().concat([e.path]));
@@ -3587,7 +3625,7 @@ Task: [Describe the tool you want here]
         }));
         actions.appendChild(mk('\u2934', 'Open / import into the project', () => routeOpen(e)));
       }
-      if (!e.plugin) {
+      if (!e.plugin && !e.packPreset && !e.engineScript && !e.recentProject) {
         actions.appendChild(mk('\u2b07', 'Download to your device', async () => {
           try {
             const data = await window.effectcraft.readFile(e.path);
@@ -3602,7 +3640,7 @@ Task: [Describe the tool you want here]
           } catch (err) { toast('Download: ' + (err.message || err), true); }
         }));
       }
-      if (!e.dir && !e.plugin) {
+      if (!e.dir && !e.plugin && !e.packPreset && !e.engineScript && !e.recentProject) {
         actions.appendChild(mk('\ud83d\uddd1', 'Remove from browser storage', async () => {
           try {
             await window.effectcraft.removeStored(e.path);
@@ -3835,9 +3873,34 @@ Task: [Describe the tool you want here]
     if (f.dir) { navigate(f.path.endsWith('/') ? f.path : f.path + '/'); return; }
     const ec = window.effectcraft;
     if (!ec || !ec.execute) { toast('Storage access needed to browse device folders.', true); return; }
-    if (!f.plugin) rememberRecent(f.path);
+    if (!f.plugin && !f.packPreset && !f.engineScript && !f.recentProject) rememberRecent(f.path);
     const name = f.name;
     const t = f.type ? f.type.badge : typeOf(name).badge;
+    // A Rebound Pack preset: applies to the selected layer, exactly like the engine's own
+    // preset library does.
+    if (f.packPreset) {
+      try {
+        await ec.execute('anim.applyBuiltinPreset', { preset: f.packPreset.id });
+        toast(name + ' applied to the selected layer.');
+      } catch (err) { toast(name + ': ' + (err.message || err), true); }
+      return;
+    }
+    // An engine library script: run it.
+    if (f.engineScript) {
+      try {
+        await ec.execute('file.runScript', { name });
+        toast('Ran script ' + name + '.');
+      } catch (err) { toast(name + ': ' + (err.message || err), true); }
+      return;
+    }
+    // A recent project from the app's own list: open it.
+    if (f.recentProject) {
+      try {
+        await ec.execute('file.openRecent', { path: f.path });
+        toast('Opened project ' + name + '.');
+      } catch (err) { toast(name + ': ' + (err.message || err), true); }
+      return;
+    }
     // A registered plug-in row: open it by applying it to the selected layer, like the
     // Effect menu does.
     if (f.plugin) {
