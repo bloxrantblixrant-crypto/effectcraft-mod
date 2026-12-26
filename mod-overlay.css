@@ -1477,13 +1477,47 @@
   text-align: center;
 }
 
-.ecfm-badge-AE  { background: #7c3aed26; color: #c4b5fd; border: 1px solid #7c3aed4d; }
+.ecfm-badge-AE, .ecfm-badge-AEX { background: #7c3aed26; color: #c4b5fd; border: 1px solid #7c3aed4d; }
 .ecfm-badge-PRJ { background: #0ea5e926; color: #7dd3fc; border: 1px solid #0ea5e94d; }
 .ecfm-badge-FFX { background: #f59e0b26; color: #fcd34d; border: 1px solid #f59e0b4d; }
-.ecfm-badge-JS  { background: #20e07026; color: #4ade80; border: 1px solid #20e0704d; }
+.ecfm-badge-JS, .ecfm-badge-JSX { background: #20e07026; color: #4ade80; border: 1px solid #20e0704d; }
 .ecfm-badge-PLG { background: #e09f2026; color: #ffb833; border: 1px solid #e09f204d; }
+.ecfm-badge-ZXP { background: #d2992226; color: #e3b341; border: 1px solid #d299224d; }
+.ecfm-badge-DIR { background: #2d8ceb26; color: #79b8ff; border: 1px solid #2d8ceb4d; }
 .ecfm-badge-IMG, .ecfm-badge-AUD, .ecfm-badge-VID { background: #ec489926; color: #f9a8d4; border: 1px solid #ec48994d; }
 .ecfm-badge-·   { background: #33415526; color: #94a3b8; border: 1px solid #3341554d; }
+
+/* The :: grip of each row: drag it onto the editor to route the file like a double-click. */
+.ecfm-grip {
+  cursor: grab;
+  touch-action: none;
+  color: #6b7280;
+  font: 700 10px/1 system-ui, sans-serif;
+  padding: 4px 5px;
+  border-radius: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ecfm-grip:active { color: #d1d5db; background: rgb(255 255 255 / 0.08); }
+
+/* The drag ghost that follows the pointer while a file is carried onto the editor. */
+.ecfm-ghost {
+  position: fixed;
+  z-index: 2147483400;
+  pointer-events: none;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid #55a6f8;
+  border-radius: 10px;
+  padding: 5px 11px;
+  font: 11.5px/1 system-ui, sans-serif;
+  max-width: 60vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+}
 
 .ecfm-footer {
   padding: 5px 10px;

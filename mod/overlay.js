@@ -1669,92 +1669,126 @@
     return 'EffectCraft diagnostics\n' + new Date().toISOString() + '\n' + lines.join('\n');
   }
 
-  // The Rebound APK's bundled extensions and plug-ins, unpacked in the browser and installed
-  // through the same auto-detect path as an upload (a zip reader in ~60 lines: the APK is a
-  // zip; its deflated entries inflate with DecompressionStream).
-  const REBOUND_APK = 'https://github.com/Artcraftandroid/effectcraft-rebound/releases/download/v0.27.1-rebound/effectcraft-0.27.0.apk';
-
-  async function inflateRaw(raw) {
-    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  }
-
-  async function unzipApk(buffer, filter) {
-    const u8 = new Uint8Array(buffer);
-    const dv = new DataView(buffer);
-    let eocd = -1;
-    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65536); i--) {
-      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  // The Rebound Pack: the three AE extensions that Rebound v0.27.1 bundles (their full source
+  // is embedded in the engine binary; extracted verbatim), installed through the same path as
+  // an upload into config/Scripts and config/Scripts/ScriptUI Panels.
+  const REBOUND_BUNDLED = [
+    {
+      name: 'AE_Graph_Flow_Pro.jsx',
+      type: 'panel',
+      code: `// AE Graph & Smooth Curve Panel (EffectCraft Rebound v0.27.1)
+(function(){
+  var comp = app.project && app.project.activeItem;
+  if (!comp || !(comp instanceof CompItem)) { alert("Open a composition and select keyframes first."); return; }
+  function applyCurve(inInf, outInf) {
+    app.beginUndoGroup("Rebound AE Graph Curve");
+    var layers = comp.selectedLayers;
+    for (var i = 0; i < layers.length; i++) {
+      var props = layers[i].selectedProperties;
+      for (var p = 0; p < props.length; p++) {
+        var pr = props[p];
+        if (pr.selectedKeys && pr.selectedKeys.length > 0) {
+          for (var k = 0; k < pr.selectedKeys.length; k++) {
+            var idx = pr.selectedKeys[k];
+            var eIn = new KeyframeEase(0, inInf);
+            var eOut = new KeyframeEase(0, outInf);
+            try { pr.setTemporalEaseAtKey(idx, [eIn], [eOut]); } catch(e) {}
+          }
+        }
+      }
     }
-    if (eocd < 0) throw new Error('not a zip archive');
-    const count = dv.getUint16(eocd + 10, true);
-    let off = dv.getUint32(eocd + 16, true);
-    const out = [];
-    for (let n = 0; n < count; n++) {
-      if (dv.getUint32(off, true) !== 0x02014b50) break;
-      const method = dv.getUint16(off + 10, true);
-      const csize = dv.getUint32(off + 20, true);
-      const nameLen = dv.getUint16(off + 28, true);
-      const extraLen = dv.getUint16(off + 30, true);
-      const commentLen = dv.getUint16(off + 32, true);
-      const localOff = dv.getUint32(off + 42, true);
-      const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
-      off += 46 + nameLen + extraLen + commentLen;
-      if (!filter(name)) continue;
-      const lNameLen = dv.getUint16(localOff + 26, true);
-      const lExtraLen = dv.getUint16(localOff + 28, true);
-      const dataStart = localOff + 30 + lNameLen + lExtraLen;
-      const raw = u8.subarray(dataStart, dataStart + csize);
-      let data;
-      if (method === 0) data = raw;
-      else if (method === 8) data = await inflateRaw(raw);
-      else continue;
-      out.push({ name, data });
-    }
-    return out;
+    app.endUndoGroup();
   }
+  var w = new Window("palette", "AE Graph Flow Pro", undefined);
+  w.orientation = "column";
+  var presets = [
+    ["Easy Ease (75%)", 75, 75],
+    ["Expo Out (92% / 15%)", 92, 15],
+    ["Expo In-Out (88%)", 88, 88],
+    ["Whip Cut (98% / 20%)", 98, 20],
+    ["Smooth Float (60%)", 60, 60]
+  ];
+  for (var i = 0; i < presets.length; i++) {
+    (function(item){
+      var b = w.add("button", undefined, item[0]);
+      b.onClick = function(){ applyCurve(item[1], item[2]); };
+    })(presets[i]);
+  }
+  w.show();
+})();`,
+    },
+    {
+      name: 'Fluid_Motion_Velocity.jsx',
+      type: 'script',
+      code: `// Fluid Motion & Velocity Ramp Extension (EffectCraft Rebound v0.27.1)
+(function(){
+  var comp = app.project && app.project.activeItem;
+  if (!comp || !(comp instanceof CompItem) || comp.selectedLayers.length === 0) {
+    alert("Select a video layer to enable Fluid Motion (Pixel Motion).");
+    return;
+  }
+  app.beginUndoGroup("Rebound Fluid Motion");
+  for (var i = 0; i < comp.selectedLayers.length; i++) {
+    var l = comp.selectedLayers[i];
+    try { l.frameBlendingType = FrameBlendingType.PIXEL_MOTION; } catch(e) {}
+    try { l.timeRemapEnabled = true; } catch(e) {}
+    try { l.motionBlur = true; } catch(e) {}
+  }
+  app.endUndoGroup();
+  alert("Fluid Motion (Pixel Motion + Time Remap + Motion Blur) enabled on selected layers.");
+})();`,
+    },
+    {
+      name: 'Rebound_Anim_Rig.jsx',
+      type: 'panel',
+      code: `// Rebound Live Animation & S_Shake Rig (EffectCraft Rebound v0.27.1)
+(function(){
+  var comp = app.project && app.project.activeItem;
+  if (!comp || !(comp instanceof CompItem) || comp.selectedLayers.length === 0) {
+    alert("Select a layer to apply live Rebound animations.");
+    return;
+  }
+  var w = new Window("palette", "Rebound Anim Rig", undefined);
+  w.orientation = "column";
+  function addExpr(propName, expr) {
+    app.beginUndoGroup("Rebound Anim " + propName);
+    for (var i = 0; i < comp.selectedLayers.length; i++) {
+      var l = comp.selectedLayers[i];
+      var tr = l.property("ADBE Transform Group");
+      if (tr) {
+        var p = tr.property(propName);
+        if (p && p.canSetExpression) { p.expression = expr; }
+      }
+    }
+    app.endUndoGroup();
+  }
+  w.add("button", undefined, "S_Shake Live (wiggle 9,32)").onClick = function(){ addExpr("ADBE Position", "wiggle(9, 32)"); };
+  w.add("button", undefined, "Heavy Drop Shake (14,65)").onClick = function(){ addExpr("ADBE Position", "wiggle(14, 65)"); };
+  w.add("button", undefined, "Smooth Handheld (1.8,14)").onClick = function(){ addExpr("ADBE Position", "wiggle(1.8, 14)"); };
+  w.add("button", undefined, "Elastic Overshoot Scale").onClick = function(){
+    addExpr("ADBE Scale", "amp=0.08; freq=2.6; decay=5.0; n=0; if(numKeys>0){n=nearestKey(time).index; if(key(n).time>time){n--;}} if(n==0){value;}else{t=time-key(n).time; value+velocityAtTime(key(n).time-thisComp.frameDuration/10)*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);}");
+  };
+  w.add("button", undefined, "Beat Pulse Scale").onClick = function(){ addExpr("ADBE Scale", "s=100+Math.abs(Math.sin(time*Math.PI*2.2))*12; [s,s];"); };
+  w.show();
+})();`,
+    },
+  ];
 
   async function installReboundPack(statusEl) {
     const set = (html) => { statusEl.style.display = 'block'; statusEl.innerHTML = html; };
-    if (typeof DecompressionStream === 'undefined') {
-      set('<div style="color:#f85149; font-size:11.5px;">❌ This browser has no DecompressionStream — update Safari and try again.</div>');
-      return;
-    }
-    set('<div style="color: #55a6f8; font-size: 11px;">⏳ Downloading the Rebound APK (~119 MB) — this can take a while on a phone…</div>');
-    let buffer;
-    try {
-      const resp = await fetch(REBOUND_APK, { mode: 'cors' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      buffer = await resp.arrayBuffer();
-    } catch (err) {
-      set('<div style="color:#f85149; font-size:11.5px;">❌ The APK download failed (' + (err.message || err) + '). If this page is inside a frame, open it on its own and try again.</div>');
-      return;
-    }
-    set('<div style="color: #55a6f8; font-size: 11px;">⏳ Unpacking the extensions…</div>');
-    let entries;
-    try {
-      entries = await unzipApk(buffer, (n) => /\.(jsx|wasm|wat)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n));
-    } catch (err) {
-      set('<div style="color:#f85149; font-size:11.5px;">❌ Unpack failed: ' + (err.message || err) + '</div>');
-      return;
-    }
-    if (!entries.length) {
-      set('<div style="color:#8f929d; font-size:11.5px;">No .jsx / .wasm extensions were found in that APK.</div>');
-      return;
-    }
-    let okCount = 0;
+    set('<div style="color: #55a6f8; font-size: 11px;">⏳ Installing the Rebound Pack…</div>');
+    const names = [];
     const errs = [];
-    for (let i = 0; i < entries.length; i++) {
-      const base = entries[i].name.split('/').pop();
-      set('<div style="color: #55a6f8; font-size: 11px;">⏳ Installing ' + (i + 1) + '/' + entries.length + ': ' + base + '…</div>');
+    for (const item of REBOUND_BUNDLED) {
+      set('<div style="color: #55a6f8; font-size: 11px;">⏳ Installing ' + item.name + '…</div>');
       try {
-        await installExtensionOrPlugin(base, entries[i].data);
-        okCount++;
+        await installExtensionOrPlugin(item.name, item.code, item.type);
+        names.push(item.name);
       } catch (err) {
-        errs.push(base + ': ' + (err.message || err));
+        errs.push(item.name + ': ' + (err.message || err));
       }
     }
-    set('<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.45; margin-top: 8px;">📦 Installed ' + okCount + '/' + entries.length + ' items from the Rebound APK.' + (errs.length ? '<div style="color:#ffa657; margin-top: 6px;">' + errs.join('<br>') + '</div>' : '') + '</div>');
+    set('<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.45; margin-top: 8px;">📦 Installed ' + names.length + '/' + REBOUND_BUNDLED.length + ' bundled Rebound extensions' + (names.length ? ' (' + names.join(', ') + ')' : '') + ': find them in File ▸ Scripts / ScriptUI Panels.' + (errs.length ? '<div style="color:#ffa657; margin-top: 6px;">' + errs.join('<br>') + '</div>' : '') + '</div>');
     refreshExtensionsList();
   }
 
@@ -1904,7 +1938,7 @@
             No laptop or manual folder management required!
           </div>
 
-          <button id="ec-ext-rebound-btn" class="ec-ext-action-btn primary" style="padding: 9px; font-weight: 600;">📦 Install the Rebound Pack & Extensions (from the Android APK)</button>
+          <button id="ec-ext-rebound-btn" class="ec-ext-action-btn primary" style="padding: 9px; font-weight: 600;">📦 Install the Rebound Pack (AE Graph Flow Pro · Fluid Motion Velocity · Rebound Anim Rig)</button>
 
           <div class="ec-upload-zone" id="ec-ext-dropzone">
             <div class="ec-upload-icon">📂</div>
@@ -3166,20 +3200,24 @@ Task: [Describe the tool you want here]
   let saveName = null;
   let searchEl = null;
   let filesCache = [];
+  let ghost = null;
 
-  let mode = 'open';   // open | save | scripts | output
-  let filter = 'all';  // all | media | projects | presets | scripts | plugins
+  let mode = 'open';
+  let filter = 'all';
   let query = '';
+  let cwd = '';          // '' root · 'pinned:' · 'recent:' · 'group:<g>' · a real folder path
   let minimized = false;
   let maximized = false;
 
-  // The window titles of the Android port's Files window, one per mode.
+  // The Android port's exact window titles (from its engine binary), one per mode.
   const MODES = {
-    open: 'Rebound Files — Import / Open',
-    openProject: 'Rebound Files — Open Project',
-    save: 'Rebound Files — Save',
-    scripts: 'Rebound Files — Scripts & Panels',
-    output: 'Rebound Files — Save Script Output',
+    open: 'Rebound Files \u2013 Import / Open',
+    openProject: 'Rebound Files \u2013 Open Project',
+    folder: 'Rebound Files \u2013 Select Folder',
+    scripts: 'Rebound Files \u2013 Run / Install Script',
+    panels: 'Rebound Files \u2013 Scripts & Panels',
+    output: 'Rebound Files \u2013 Save Script Output',
+    save: 'Rebound Files \u2013 Save',
   };
 
   // Its filter chips.
@@ -3188,25 +3226,27 @@ Task: [Describe the tool you want here]
     ['presets', 'Presets'], ['scripts', 'Scripts'], ['plugins', 'Plugins'],
   ];
 
+  // Its type badges: AEX ZXP JSX FFX PRJ IMG AUD VID DIR.
   function typeOf(name) {
     const ext = (name.split('.').pop() || '').toLowerCase();
-    if (['aep', 'aepx', 'aegraphic'].includes(ext)) return { badge: 'AE', group: 'projects' };
-    if (['ecproj', 'ecpreset', 'prj'].includes(ext)) return { badge: 'PRJ', group: 'projects' };
+    if (['aep', 'aepx', 'aegraphic'].includes(ext)) return { badge: 'AEX', group: 'projects' };
+    if (ext === 'zxp') return { badge: 'ZXP', group: 'scripts' };
+    if (['jsx', 'jsxbin', 'js'].includes(ext)) return { badge: 'JSX', group: 'scripts' };
     if (ext === 'ffx') return { badge: 'FFX', group: 'presets' };
-    if (ext === 'jsx' || ext === 'js') return { badge: 'JS', group: 'scripts' };
+    if (['ecproj', 'ecpreset', 'prj'].includes(ext)) return { badge: 'PRJ', group: 'projects' };
     if (ext === 'wasm' || ext === 'wat') return { badge: 'PLG', group: 'plugins' };
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'exr', 'psd', 'ai', 'tga'].includes(ext)) return { badge: 'IMG', group: 'media' };
     if (['wav', 'mp3', 'aac', 'flac', 'ogg', 'm4a', 'opus'].includes(ext)) return { badge: 'AUD', group: 'media' };
     if (['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'].includes(ext)) return { badge: 'VID', group: 'media' };
-    return { badge: '·', group: 'all' };
+    return { badge: '\u00b7', group: 'all' };
   }
 
   function fmtSize(n) {
     if (!Number.isFinite(n)) return '';
-    if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' · GB';
-    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' · MB';
-    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + ' · KB';
-    return n + ' · B';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' \u00b7 GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' \u00b7 MB';
+    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + ' \u00b7 KB';
+    return n + ' \u00b7 B';
   }
 
   function pinned() {
@@ -3217,6 +3257,18 @@ Task: [Describe the tool you want here]
     try { localStorage.setItem('ecfm_pinned', JSON.stringify(paths)); } catch (_) {}
   }
 
+  function recent() {
+    try { return JSON.parse(localStorage.getItem('ecfm_recent') || '[]'); } catch (_) { return []; }
+  }
+
+  function rememberRecent(path) {
+    try {
+      const list = recent().filter((p) => p !== path);
+      list.unshift(path);
+      localStorage.setItem('ecfm_recent', JSON.stringify(list.slice(0, 10)));
+    } catch (_) {}
+  }
+
   async function refresh() {
     if (!listEl) return;
     window.__ecmodFilesRefresh = refresh;
@@ -3225,32 +3277,91 @@ Task: [Describe the tool you want here]
     render();
   }
 
+  // The pinned roots of the Android port (Pictures, Movies, Documents, Download, ScriptUI
+  // Panels), as the web build's smart folders.
+  function smartRoots() {
+    return [
+      { name: 'Recent', path: 'recent:' },
+      { name: 'Projects', path: 'group:projects' },
+      { name: 'Presets', path: 'group:presets' },
+      { name: 'Scripts', path: 'group:scripts' },
+      { name: 'Plug-ins', path: 'group:plugins' },
+    ];
+  }
+
+  function dirsHere() {
+    const dirs = new Map();
+    for (const f of filesCache) {
+      const p = String(f.path);
+      if (cwd && !p.startsWith(cwd)) continue;
+      const rest = cwd ? p.slice(cwd.length) : p;
+      const slash = rest.indexOf('/');
+      if (slash > 0) dirs.set((cwd ? cwd : '') + rest.slice(0, slash + 1), true);
+    }
+    return [...dirs.keys()];
+  }
+
+  function currentEntries() {
+    // Each entry: { path, name, dir, size, type }
+    const list = [];
+    const fileRow = (f) => ({ path: String(f.path), name: String(f.path).split('/').pop(), dir: false, size: f.size, type: typeOf(String(f.path).split('/').pop()) });
+    if (cwd === 'pinned:') {
+      for (const p of pinned()) {
+        const hit = filesCache.find((f) => String(f.path) === p);
+        if (hit) list.push(fileRow(hit));
+        else list.push({ path: p, name: p.replace(/\/$/, '').split('/').pop() || p, dir: true });
+      }
+      return list;
+    }
+    if (cwd === 'recent:') {
+      for (const p of recent()) {
+        const hit = filesCache.find((f) => String(f.path) === p);
+        if (hit) list.push(fileRow(hit));
+      }
+      return list;
+    }
+    if (cwd.startsWith('group:')) {
+      const g = cwd.slice(6);
+      for (const f of filesCache) {
+        const row = fileRow(f);
+        if (row.type.group === g) list.push(row);
+      }
+      return list;
+    }
+    if (!cwd) for (const r of smartRoots()) list.push({ path: r.path, name: r.name, dir: true });
+    for (const d of dirsHere()) list.push({ path: d, name: d.slice(cwd.length).replace(/\/$/, ''), dir: true });
+    for (const f of filesCache) {
+      const p = String(f.path);
+      if (cwd && !p.startsWith(cwd)) continue;
+      const rest = cwd ? p.slice(cwd.length) : p;
+      if (rest.includes('/')) continue;
+      list.push({ path: p, name: rest, dir: false, size: f.size, type: typeOf(rest) });
+    }
+    return list;
+  }
+
   function render() {
     if (!listEl) return;
-    const pins = pinned();
-    let files = filesCache.map((f) => ({ ...f, name: String(f.path).split('/').pop(), type: typeOf(String(f.path).split('/').pop()) }));
-    if (filter !== 'all') files = files.filter((f) => f.type.group === filter);
-    if (query) files = files.filter((f) => f.name.toLowerCase().includes(query));
-    files.sort((a, b) => {
-      const pa = pins.includes(a.path) ? 0 : 1;
-      const pb = pins.includes(b.path) ? 0 : 1;
-      return pa - pb || a.name.localeCompare(b.name);
-    });
+    let entries = currentEntries();
+    if (filter !== 'all') entries = entries.filter((e) => e.dir || (e.type && e.type.group === filter));
+    if (query) entries = entries.filter((e) => e.name.toLowerCase().includes(query));
     listEl.textContent = '';
-    if (!files.length) {
+    if (!entries.length) {
       const d = document.createElement('div');
       d.className = 'ecfm-empty';
-      d.textContent = query ? 'Nothing matches the search.' : 'This folder is empty — import files with ⬆, or drop them here.';
+      d.textContent = query ? 'No matching files in this folder.'
+        : (cwd === 'recent:' ? 'Your recent files will show here.' : 'This folder is empty \u2014 drop files here or use System Picker.');
       listEl.appendChild(d);
       return;
     }
-    for (const f of files) {
-      const isPinned = pins.includes(f.path);
+    for (const e of entries) {
+      const isPinned = pinned().includes(e.path);
       const row = document.createElement('div');
       row.className = 'ecfm-row';
-      row.innerHTML = '<span class="ecfm-badge ecfm-badge-' + f.type.badge + '">' + f.type.badge + '</span>'
-        + '<span class="ecfm-name" title="' + String(f.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '★ ' : '') + f.name + '</span>'
-        + '<span class="ecfm-size">' + fmtSize(f.size) + '</span>';
+      row.innerHTML = '<span class="ecfm-grip" title="Drag onto the editor">::</span>'
+        + '<span class="ecfm-badge ecfm-badge-' + (e.dir ? 'DIR' : e.type.badge) + '">' + (e.dir ? 'DIR' : e.type.badge) + '</span>'
+        + '<span class="ecfm-name" title="' + String(e.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '\u2605 ' : '') + e.name + '</span>'
+        + '<span class="ecfm-size">' + (e.dir ? 'folder' : fmtSize(e.size)) + '</span>';
       const actions = document.createElement('span');
       actions.className = 'ecfm-actions';
       const mk = (label, titleText, fn) => {
@@ -3258,75 +3369,226 @@ Task: [Describe the tool you want here]
         b.type = 'button';
         b.textContent = label;
         b.title = titleText;
-        b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); });
         return b;
       };
-
-      actions.appendChild(mk(isPinned ? '☆' : '★', isPinned ? 'Unpin' : 'Pin', () => {
-        setPinned(isPinned ? pins.filter((p) => p !== f.path) : pins.concat([f.path]));
-        render();
-      }));
-
-      const openIt = async () => {
-        const ec = window.effectcraft;
-        if (!ec) { toast('The app is still loading.', true); return; }
+      if (e.dir) {
+        actions.appendChild(mk('\u2192', 'Enter Folder', () => { cwd = e.path.endsWith('/') ? e.path : e.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); }));
+      } else {
+        actions.appendChild(mk(isPinned ? '\u2606' : '\u2605', isPinned ? 'Unpin' : 'Pin', () => {
+          setPinned(isPinned ? pinned().filter((p) => p !== e.path) : pinned().concat([e.path]));
+          render();
+        }));
+        actions.appendChild(mk('\u2934', 'Open / import into the project', () => routeOpen(e)));
+      }
+      actions.appendChild(mk('\u2b07', 'Download to your device', async () => {
         try {
-          if (f.type.group === 'projects' && f.name.endsWith('.ecproj')) {
-            await ec.execute('file.open', { path: f.path });
-            toast('Opened project ' + f.name + '.');
-          } else if (f.type.badge === 'JS') {
-            await ec.execute('window.scriptPanel', { name: f.name });
-            toast('Opened panel ' + f.name + '.');
-          } else if (f.type.badge === 'FFX') {
-            await ec.execute('layer.apply_preset', { path: f.path });
-            toast('Preset applied to the selected layer.');
-          } else if (f.type.badge === 'PLG') {
-            await ec.execute('effect.plugins.install', { path: f.path });
-            toast('Plug-in ' + f.name + ' registered.');
-          } else {
-            const data = await ec.readFile(f.path);
-            await ec.addFile(new Blob([data]), f.name);
-            toast('Imported ' + f.name + ' into the project.');
-          }
-        } catch (err) { toast((f.name || 'file') + ': ' + (err.message || err), true); }
-      };
-      row.addEventListener('dblclick', openIt);
-      let lastTap = 0;
-      row.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'touch') return;
-        const now = Date.now();
-        if (now - lastTap < 350) { e.preventDefault(); openIt(); lastTap = 0; } else lastTap = now;
-      });
-
-      if (mode !== 'save') actions.appendChild(mk('⤴', 'Open / import into the project', openIt));
-      actions.appendChild(mk('⬇', 'Download to your device', async () => {
-        try {
-          const data = await window.effectcraft.readFile(f.path);
+          const data = await window.effectcraft.readFile(e.path);
           const blob = new Blob([data]);
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = f.name;
+          a.download = e.name;
           a.dataset.ecSkip = '1';
           document.body.appendChild(a);
           a.click();
           a.remove();
         } catch (err) { toast('Download: ' + (err.message || err), true); }
       }));
-      actions.appendChild(mk('🗑', 'Remove from browser storage', async () => {
-        try {
-          await window.effectcraft.removeStored(f.path);
-          toast('Removed ' + f.name + '.');
-          refresh();
-        } catch (err) { toast('Remove: ' + (err.message || err), true); }
-      }));
+      if (!e.dir) {
+        actions.appendChild(mk('\ud83d\uddd1', 'Remove from browser storage', async () => {
+          try {
+            await window.effectcraft.removeStored(e.path);
+            toast('Removed ' + e.name + '.');
+            refresh();
+          } catch (err) { toast('Remove: ' + (err.message || err), true); }
+        }));
+      }
       row.appendChild(actions);
+
+      // Double-click opens (the Android port's way); a dir row enters the folder.
+      const openIt = () => { if (e.dir) { cwd = e.path.endsWith('/') ? e.path : e.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); } else routeOpen(e); };
+      row.addEventListener('dblclick', openIt);
+      let lastTap = 0;
+      row.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType !== 'touch' || ev.target.closest('.ecfm-grip') || ev.target.closest('.ecfm-actions')) return;
+        const now = Date.now();
+        if (now - lastTap < 350) { ev.preventDefault(); openIt(); lastTap = 0; } else lastTap = now;
+      });
+
+      // The drag ghost: grab the :: grip and drop the file onto the editor, and it routes
+      // exactly like a double-click (Rebound's "Drag file (or :: grip) onto editor").
+      const grip = row.querySelector('.ecfm-grip');
+      if (grip) {
+        let dragging = false;
+        let startX = 0, startY = 0;
+        grip.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          try { grip.setPointerCapture(ev.pointerId); } catch (_) {}
+          dragging = false;
+          startX = ev.clientX; startY = ev.clientY;
+          const onMove = (mv) => {
+            if (!dragging && Math.hypot(mv.clientX - startX, mv.clientY - startY) > 6) {
+              dragging = true;
+              startGhost(e.name, mv.clientX, mv.clientY);
+            }
+            moveGhost(mv.clientX, mv.clientY);
+          };
+          const onUp = (up) => {
+            grip.removeEventListener('pointermove', onMove);
+            grip.removeEventListener('pointerup', onUp);
+            grip.removeEventListener('pointercancel', onUp);
+            if (!dragging) return;
+            const overWin = win && win.contains(document.elementFromPoint(up.clientX, up.clientY));
+            stopGhost();
+            if (!overWin) { toast('Dropped onto editor'); routeOpen(e); }
+          };
+          grip.addEventListener('pointermove', onMove);
+          grip.addEventListener('pointerup', onUp);
+          grip.addEventListener('pointercancel', onUp);
+        });
+      }
       listEl.appendChild(row);
     }
   }
 
+  function resetChips() {
+    if (!win) return;
+    win.querySelectorAll('.ecfm-chip').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
+  }
+
+  function moveGhost(x, y) {
+    if (!ghost) return;
+    ghost.style.left = (x + 14) + 'px';
+    ghost.style.top = (y + 10) + 'px';
+  }
+
+  function startGhost(name, x, y) {
+    if (!ghost) {
+      ghost = document.createElement('div');
+      ghost.className = 'ecfm-ghost';
+      document.body.appendChild(ghost);
+    }
+    ghost.textContent = name;
+    moveGhost(x, y);
+  }
+
+  function stopGhost() {
+    if (!ghost) return;
+    ghost.remove();
+    ghost = null;
+  }
+
+  async function inflateRaw(raw) {
+    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function unzipZxp(data) {
+    const u8 = new Uint8Array(data);
+    const dv = new DataView(u8.buffer);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65536); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('not a ZXP (zip) archive');
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    const out = [];
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true);
+      const csize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const commentLen = dv.getUint16(off + 32, true);
+      const localOff = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+      off += 46 + nameLen + extraLen + commentLen;
+      if (!/\.(jsx|jsxbin)$/i.test(name) || /(^|\/)__MACOSX\//.test(name)) continue;
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const raw = u8.subarray(dataStart, dataStart + csize);
+      const data = method === 0 ? raw : (method === 8 ? await inflateRaw(raw) : null);
+      if (data) out.push({ name: name.split('/').pop(), data });
+    }
+    return out;
+  }
+
+  async function installZxp(path, name) {
+    const ec = window.effectcraft;
+    const data = await ec.readFile(path);
+    const entries = await unzipZxp(data);
+    if (!entries.length) throw new Error('no .jsx scripts inside the ZXP');
+    const installed = [];
+    for (const e of entries) {
+      await ec.addFile(new Blob([e.data]), e.name);
+      try { await ec.execute('file.installScript', { path: '/' + e.name }); } catch (_) { try { await ec.execute('file.installScript', { path: e.name }); } catch (_) {} }
+      installed.push(e.name);
+    }
+    toast('Installed ' + installed.length + ' script(s) from ZXP (' + installed.join(', ') + '): find in File \u25B8 Scripts.');
+  }
+
+  // The Android port's import routing, command for command: media clips, images and audio via
+  // file.import; .ecproj via file.open; .aep via file.importAep; .jsx/.jsxbin via file.runScript;
+  // .lottie/.json via file.importLottie; .ffx via layer.apply_preset; .wasm into the plug-ins.
+  async function importMedia(f) {
+    const ec = window.effectcraft;
+    const data = await ec.readFile(f.path);
+    await ec.addFile(new Blob([data]), f.name);
+    try {
+      await ec.execute('file.import', { paths: [f.name], addToComp: true });
+    } catch (_) {
+      try {
+        await ec.execute('file.import', { paths: ['/' + f.name], addToComp: true });
+      } catch (_2) { toast('Imported ' + f.name + ' into the project.'); return; }
+    }
+    toast('Imported ' + f.name + '.');
+  }
+
+  async function routeOpen(f) {
+    const ec = window.effectcraft;
+    if (!ec || !ec.execute) { toast('Storage access needed to browse device folders.', true); return; }
+    rememberRecent(f.path);
+    const name = f.name;
+    const t = f.type ? f.type.badge : typeOf(name).badge;
+    try {
+      if (t === 'PRJ' && /\.ecproj$/i.test(name)) {
+        await ec.execute('file.open', { path: f.path });
+        toast('Opened project ' + name + '.');
+      } else if (t === 'AEX') {
+        try { await ec.execute('file.importAep', { path: f.path, allowLosses: true }); }
+        catch (e1) { await ec.execute('file.importAep', { path: f.path }); }
+        toast('Imported ' + name + '.');
+      } else if (t === 'JSX') {
+        const data = await ec.readFile(f.path);
+        await ec.addFile(new Blob([data]), name);
+        try { await ec.execute('file.installScript', { path: '/' + name }); } catch (_) { try { await ec.execute('file.installScript', { path: name }); } catch (_) {} }
+        await ec.execute('file.runScript', { name });
+        toast('Ran script ' + name + '.');
+      } else if (t === 'FFX') {
+        await ec.execute('layer.apply_preset', { path: f.path });
+        toast(name + ' applied to the selected layer.');
+      } else if (/\.ecpreset$/i.test(name)) {
+        await ec.execute('anim.applyPreset', { path: f.path });
+        toast(name + ' applied.');
+      } else if (t === 'PLG') {
+        await ec.execute('effect.plugins.install', { path: f.path });
+        toast('Loaded 1 effect plug-in (' + name + ').');
+      } else if (t === 'ZXP') {
+        await installZxp(f.path, name);
+      } else if (/\.(lottie|json)$/i.test(name)) {
+        try { await ec.execute('file.importLottie', { path: f.path }); toast('Imported ' + name + '.'); }
+        catch (_) { await importMedia(f); }
+      } else {
+        await importMedia(f);
+      }
+    } catch (err) { toast(name + ': ' + (err.message || err), true); }
+  }
+
   function importFiles(fileList) {
     const ec = window.effectcraft;
-    if (!ec || !ec.addFile) { toast('The app is still loading — try again in a moment.', true); return; }
+    if (!ec || !ec.addFile) { toast('The app is still loading \u2014 try again in a moment.', true); return; }
     if (!fileList || !fileList.length) return;
     let pending = fileList.length;
     [...fileList].forEach((file) => {
@@ -3368,18 +3630,21 @@ Task: [Describe the tool you want here]
       tb.appendChild(b);
       return b;
     };
-    vec('–', 'Minimize (roll up to the title bar)', () => {
+    vec('\u2013', 'Minimize (roll up to the title bar)', () => {
       minimized = !minimized;
       win.classList.toggle('ecfm-min', minimized);
+      if (minimized) titleEl.textContent = 'Rebound File Manager';
+      else titleEl.textContent = MODES[mode] || MODES.open;
     });
-    vec('❐', 'Maximize / restore', () => {
+    vec('\u2750', 'Maximize / restore', () => {
       maximized = !maximized;
       win.classList.toggle('ecfm-max', maximized);
     });
-    vec('✕', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
+    vec('\u2715', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
     win.appendChild(tb);
 
-    // Toolbar: import, the system picker, up, refresh.
+    // Toolbar: the Android port's exact buttons \u2014 Up Refresh Pin Pinned System Picker Close,
+    // plus the mode's own action.
     const toolbar = document.createElement('div');
     toolbar.className = 'ecfm-toolbar';
     const input = document.createElement('input');
@@ -3387,6 +3652,7 @@ Task: [Describe the tool you want here]
     input.multiple = true;
     input.style.display = 'none';
     win.appendChild(input);
+    input.addEventListener('change', () => { importFiles(input.files); input.value = ''; });
     const tbBtn = (label, titleText, fn) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -3396,14 +3662,29 @@ Task: [Describe the tool you want here]
       toolbar.appendChild(b);
       return b;
     };
-    tbBtn('⬆ Import / Open', 'Import files into the project', () => input.click());
-    input.addEventListener('change', () => { importFiles(input.files); input.value = ''; });
+    const ACTION = { open: 'Import / Open', openProject: 'Open Project', scripts: 'Run / Install Script', folder: 'Use This Folder', panels: 'Import / Open' };
+    if (ACTION[mode]) tbBtn(ACTION[mode], 'Pick with the system file picker', () => input.click());
+    tbBtn('Up', 'Up one folder (back to the roots)', () => {
+      if (cwd && cwd !== 'pinned:' && !cwd.startsWith('group:')) {
+        const parent = cwd.replace(/\/$/, '').split('/');
+        parent.pop();
+        cwd = parent.length ? parent.join('/') + '/' : '';
+      } else cwd = '';
+      if (filter !== 'all') { filter = 'all'; resetChips(); }
+      render();
+    });
+    tbBtn('\u21bb', 'Refresh', refresh);
+    tbBtn('Pin', 'Pin the current folder to Pinned', () => {
+      if (!cwd || cwd === 'pinned:' || cwd.startsWith('group:') || cwd === 'recent:') { toast('Open a folder to pin it.', true); return; }
+      if (!pinned().includes(cwd)) setPinned(pinned().concat([cwd]));
+      toast('Pinned ' + cwd);
+    });
+    tbBtn('Pinned', 'The pinned roots', () => { cwd = 'pinned:'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); });
     tbBtn('System Picker', 'Pick with the system file picker', () => input.click());
-    tbBtn('⬆ Up', 'Back to all files', () => { filter = 'all'; query = ''; searchEl.value = ''; render(); });
-    tbBtn('↻ Refresh', 'Refresh', refresh);
+    tbBtn('\u2715 Close', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
     win.appendChild(toolbar);
 
-    // Filter chips: All · Media · Projects · Presets · Scripts · Plugins.
+    // Filter chips: All \u00b7 Media \u00b7 Projects \u00b7 Presets \u00b7 Scripts \u00b7 Plugins.
     const chips = document.createElement('div');
     chips.className = 'ecfm-chips';
     for (const [id, label] of FILTERS) {
@@ -3414,7 +3695,7 @@ Task: [Describe the tool you want here]
       c.dataset.filter = id;
       c.addEventListener('click', () => {
         filter = id;
-        chips.querySelectorAll('.ecfm-chip').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
+        resetChips();
         render();
       });
       chips.appendChild(c);
@@ -3456,10 +3737,10 @@ Task: [Describe the tool you want here]
     listEl.className = 'ecfm-list';
     win.appendChild(listEl);
 
-    // The footer hint of the Android port.
+    // The footer hint of the Android port, word for word.
     const footer = document.createElement('div');
     footer.className = 'ecfm-footer';
-    footer.textContent = 'Double-click to open · Drag file onto editor';
+    footer.textContent = 'Double-click to open \u00b7 Drag file (or :: grip) onto editor';
     win.appendChild(footer);
 
     ['dragenter', 'dragover'].forEach((ev) => win.addEventListener(ev, (e) => { e.preventDefault(); win.classList.add('ecfm-drag'); }));
@@ -3479,6 +3760,7 @@ Task: [Describe the tool you want here]
     titleEl.textContent = MODES[mode] || MODES.open;
     saveRow.style.display = (mode === 'save' || mode === 'output') ? 'flex' : 'none';
     if (saveAsName) saveName.value = saveAsName;
+    if (mode === 'panels') cwd = 'config/Scripts/ScriptUI Panels/';
     win.classList.remove('ecfm-min');
     minimized = false;
     win.classList.add('open');
