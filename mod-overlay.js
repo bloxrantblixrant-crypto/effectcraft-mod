@@ -3226,11 +3226,14 @@ Task: [Describe the tool you want here]
         pill.removeEventListener('pointerup', onUp);
         pill.removeEventListener('pointercancel', onUp);
         if (moved) { try { localStorage.setItem('ecfm_pill', JSON.stringify({ x: px, y: py })); } catch (_) {} }
-        else window.openFileManager();
+        else pill.dataset.tap = '1';
       };
       pill.addEventListener('pointermove', onMove);
       pill.addEventListener('pointerup', onUp);
       pill.addEventListener('pointercancel', onUp);
+    });
+    pill.addEventListener('click', () => {
+      if (pill.dataset.tap) { delete pill.dataset.tap; window.openFileManager(); }
     });
     document.body.appendChild(pill);
     return pill;
