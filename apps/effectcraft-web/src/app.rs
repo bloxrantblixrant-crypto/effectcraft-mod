@@ -374,9 +374,34 @@ fn install_hooks(app: &mut EffectcraftApp) {
     app.hooks.audio_devices = Some(Box::new(|| vec!["Browser default output".into()]));
 }
 
+/// Rebound's crash report: a captured panic is written into browser storage as the
+/// "EffectCraft Crash & Diagnostic Report", and the mod's diagnostics download it as
+/// `EffectCraft_crash_log.txt` — the Android port's system, on the web shell.
+fn install_panic_report() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let mut report = String::new();
+        report.push_str("========================================\n");
+        report.push_str("EffectCraft Crash & Diagnostic Report\n");
+        report.push_str("========================================\n");
+        report.push_str("platform: web\n");
+        report.push_str(&format!("time: {}\n", js_sys::Date::new_0().to_iso_string()));
+        report.push_str("engine: EffectCraft (the web build of the same engine Rebound ships)\n");
+        report.push_str("--- LAST CAPTURED CRASH / PANIC ---\n");
+        report.push_str(&format!("{info}\n"));
+        if let Some(window) = web_sys::window()
+          && let Ok(Some(storage)) = window.local_storage()
+          && let Err(e) = storage.set_item("ec_last_panic_report", &report) {
+            log::warn!("crash report: {e:?}");
+        }
+        default_hook(info);
+    }));
+}
+
 /// Entry point (called by the page's bootstrap script once the wasm module is instantiated).
 #[wasm_bindgen]
 pub async fn start(canvas_id: String) -> Result<(), JsValue> {
+    install_panic_report();
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     // Match System follows `?lang=` in the address, then the browser's languages; a language
     // chosen in Settings still wins.

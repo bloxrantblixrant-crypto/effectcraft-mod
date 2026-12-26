@@ -1635,10 +1635,12 @@
     }
   }
 
-  // The 1-tap self-diagnostics of the Android port: engine, scripts, storage and the page's
-  // own load facts, as lines. The log download saves exactly these lines.
+  // The 1-tap self-diagnostics of the Android port: engine, scripts, storage, the page's own
+  // load facts, and the panic report the web shell captures in Rust. The log download saves
+  // exactly these lines, in the Android port's EffectCraft_crash_log.txt format.
   async function runDiagnostics(el) {
     const lines = [];
+    let crash = '';
     let ok = true;
     try {
       const info = (window.effectcraft && window.effectcraft.info) ? await window.effectcraft.info() : {};
@@ -1664,9 +1666,14 @@
         lines.push('✅ Browser storage: ' + (stored.backend || '?') + ', ' + ((stored.files || []).length) + ' file(s)');
       }
     } catch (e) { lines.push('ℹ️ browser storage: ' + (e.message || e)); }
+    try {
+      const report = localStorage.getItem('ec_last_panic_report');
+      if (report) { crash = report; lines.push('💥 A crash was captured — its report is included in the downloaded log.'); }
+      else lines.push('✅ No fatal panic recorded since last clean start.');
+    } catch (_) {}
     lines.push('UA: ' + navigator.userAgent);
     el.innerHTML = '<div style="background: ' + (ok ? '#193822' : '#3f191b') + '; border: 1px solid ' + (ok ? '#238636' : '#da3633') + '; border-radius: 6px; padding: 10px; color: ' + (ok ? '#7ee787' : '#f85149') + '; font-size: 11.5px; line-height: 1.5; margin-top: 8px; white-space: pre-wrap;">' + lines.join('\n') + '</div>';
-    return 'EffectCraft diagnostics\n' + new Date().toISOString() + '\n' + lines.join('\n');
+    return 'EffectCraft Crash & Diagnostic Report\n' + new Date().toISOString() + '\n' + lines.join('\n') + (crash ? '\n\n--- LAST CAPTURED CRASH / PANIC ---\n' + crash : '');
   }
 
   // The Rebound Pack: the three AE extensions that Rebound v0.27.1 bundles (their full source
