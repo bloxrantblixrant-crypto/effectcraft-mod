@@ -38,6 +38,17 @@
     #device-lost button:last-child:hover { background: #4aa0f5; }
     #device-lost button:disabled { opacity: 0.6; cursor: default; }
   </style>
+  <script>
+    // A service worker installed by an older visit keeps serving the old app forever: this
+    // page never registers one, so every stale worker is unregistered before anything loads.
+    try {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        });
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <canvas id="effectcraft_canvas"></canvas>
@@ -119,6 +130,6 @@
       throw e;
     }
   </script>
-  <script src="mod-overlay.js"></script>
+  <script src="mod-overlay.js?v=3"></script>
 </body>
 </html>

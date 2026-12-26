@@ -53,11 +53,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The page's Mod overlay rides along on the built site; the built service worker is
-          # disabled so every publish reaches the browser on the first reload.
+          # disabled, every stale worker from an older visit is unregistered in <head>, and the
+          # overlay script is cache-busted so publishes always reach the browser.
           cp mod/overlay.js target/web/dist/mod-overlay.js
           cp mod/style.css target/web/dist/mod-overlay.css
           sed -i 's#navigator.serviceWorker.register("sw.js")#Promise.resolve(null)#' target/web/dist/index.html
-          sed -i 's#</body>#  <script src="mod-overlay.js"></script>\n</body>#' target/web/dist/index.html
+          sed -i 's#<head>#<head><script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});}}catch(e){}</script>#' target/web/dist/index.html
+          sed -i "s#</body>#  <script src=\"mod-overlay.js?v=$(date +%s)\"></script>\n</body>#" target/web/dist/index.html
           cp -R target/web/dist/. .
           # The whole built site: its snippets/ folder and the overlay are part of it.
           git add -A .
