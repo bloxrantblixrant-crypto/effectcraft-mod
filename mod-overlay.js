@@ -4277,6 +4277,373 @@ Task: [Describe the tool you want here]
   };
 })();
 
+// =====================================================================
+// 6. Rebound's bundled .wasm plug-ins: real effect plug-ins in the engine's
+//    WebAssembly ABI (api 1: memory, ec_alloc, ec_api_version, ec_manifest_ptr,
+//    ec_manifest_len, ec_render(px, w, h, params, count, time, scale)), built
+//    byte-for-byte here and installed into the engine so the Plug-ins folder
+//    has the same native-style plug-ins the Android port's folder holds.
+// =====================================================================
+(function () {
+  'use strict';
+  if (window.__ecmodWasmPlugins) return;
+  window.__ecmodWasmPlugins = true;
+
+  // ---- A tiny WebAssembly encoder -----------------------------------
+  function uleb(v) {
+    const out = [];
+    v >>>= 0;
+    do { let x = v & 0x7f; v >>>= 7; if (v) x |= 0x80; out.push(x); } while (v);
+    return out;
+  }
+  function sleb(v) {
+    const out = [];
+    v |= 0;
+    for (;;) {
+      const x = v & 0x7f;
+      v >>= 7;
+      if ((v === 0 && !(x & 0x40)) || (v === -1 && (x & 0x40))) { out.push(x); break; }
+      out.push(x | 0x80);
+    }
+    return out;
+  }
+  function f32b(v) { const d = new DataView(new ArrayBuffer(4)); d.setFloat32(0, v, true); return [...Array(4)].map((_, i) => d.getUint8(i)); }
+  function f64b(v) { const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v, true); return [...Array(8)].map((_, i) => d.getUint8(i)); }
+  function sec(id, payload) { return [id, ...uleb(payload.length), ...payload]; }
+  function vec(items) { return [...uleb(items.length), ...items.flat()]; }
+  // Flat parameter kinds (API 1): how many f64s each kind flattens to.
+  const WIDTH = { slider: 1, angle: 1, checkbox: 1, popup: 1, point: 2, color: 4 };
+
+  // ---- The plug-ins (manifest + per-pixel shader bodies) -------------
+  const PLUGINS = [
+    {
+      file: 'Rebound Posterize.wasm',
+      manifest: {
+        api: 1, id: 'io.rebound.posterize', name: 'Rebound Posterize', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
+        description: 'Posterizes the picture to a number of levels per channel, the Android port\u2019s first native-style WebAssembly plug-in.',
+        params: [{ id: 'levels', name: 'Levels', kind: { type: 'slider', default: 8, min: 2, max: 32, sliderMin: 2, sliderMax: 32, decimals: 0 } }],
+      },
+    },
+    {
+      file: 'Rebound Duotone.wasm',
+      manifest: {
+        api: 1, id: 'io.rebound.duotone', name: 'Rebound Duotone', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
+        description: 'Maps the luminance of every pixel onto two colours, blended with the original by Amount.',
+        params: [
+          { id: 'amount', name: 'Amount', kind: { type: 'slider', default: 100, min: 0, max: 100 } },
+          { id: 'shadow', name: 'Shadow Colour', kind: { type: 'color', default: [0.04, 0.05, 0.15, 1] } },
+          { id: 'highlight', name: 'Highlight Colour', kind: { type: 'color', default: [1, 0.85, 0.45, 1] } },
+        ],
+      },
+    },
+    {
+      file: 'Rebound Vignette.wasm',
+      manifest: {
+        api: 1, id: 'io.rebound.vignette', name: 'Rebound Vignette', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
+        description: 'Darkens the frame towards its corners, driven by the distance from the centre.',
+        params: [{ id: 'amount', name: 'Amount', kind: { type: 'slider', default: 60, min: 0, max: 100 } }],
+      },
+    },
+    {
+      file: 'Rebound Strobe.wasm',
+      manifest: {
+        api: 1, id: 'io.rebound.strobe', name: 'Rebound Strobe', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
+        description: 'Flickers the frame at a rate in steps per second \u2014 the club-strobe look that runs on the timeline.',
+        params: [{ id: 'rate', name: 'Rate', kind: { type: 'slider', default: 8, min: 1, max: 60, sliderMin: 1, sliderMax: 60, decimals: 0 } }],
+      },
+    },
+  ];
+
+  // ---- The module builder -------------------------------------------
+  // Shared prologue of every ec_render: n = w*h; then the effect's pixel loop.
+  function buildWasm(manifest) {
+    const manifestBytes = [...new TextEncoder().encode(JSON.stringify(manifest))];
+    const bumpStart = (manifestBytes.length + 7) & ~7;
+
+    // Per-effect pixel-loop opcode bodies. Params are f64s at $pp; pixels are RGBA f32 at $px.
+    const fx = manifest.id.split('.').pop();
+
+    // locals: (name, count, type) — indexes assigned in order after the 7 params.
+    const locals = [];
+    let nloc = 7;
+    const L = (name, count, t) => { const i = nloc; nloc += count; locals.push([count, t]); return i; };
+    const fnLocals = [];
+
+    let body = [];
+    const p = (b) => { body.push(...b); };
+    // instruction helpers
+    const g = (i) => p([0x20, ...uleb(i)]);
+    const st = (i) => p([0x21, ...uleb(i)]);
+    const te = (i) => p([0x22, ...uleb(i)]);
+    const ii = (v) => p([0x41, ...sleb(v)]);
+    const ff32 = (v) => p([0x43, ...f32b(v)]);
+    const ff64 = (v) => p([0x44, ...f64b(v)]);
+    const fload = (align, off) => p([0x2b, align, ...sleb(off)]);
+    const fload32 = (align, off) => p([0x2a, align, ...sleb(off)]);
+    const fstore = (align, off) => p([0x39, align, ...sleb(off)]);
+    const fstore32 = (align, off) => p([0x38, align, ...sleb(off)]);
+    const OP = {
+      block: [0x02, 0x40], loop: [0x03, 0x40], iff: [0x04, 0x40], els: [0x05], end: [0x0b], br: (d) => [0x0c, ...uleb(d)],
+      brIf: (d) => [0x0d, ...uleb(d)], ret: [0x0f], drop: [0x1a],
+      iadd: [0x6a], isub: [0x6b], imul: [0x6c], idiv: [0x6d], irem: [0x70], iand: [0x71], shl: [0x74], shru: [0x76],
+      ilt: [0x48], igt: [0x4a], ile: [0x4c], ige: [0x4e], ieq: [0x46],
+      fadd: [0x92], fsub: [0x93], fmul: [0x94], fdiv: [0x95], fsqrt: [0x91], fmin: [0x96], fmax: [0x97],
+      fabs: [0x8b], ffloor: [0x8d], dfloor: [0x89], conv: [0xb8], iconv64: [0xb7], fromf32: [0xbb], trunc: [0xaa], // f32<-f64, f64<-i32, f64<-f32, i32<-f64
+      memSize: [0x3f, 0x00], memGrow: [0x40, 0x00],
+    };
+    const o = (k) => p(OP[k]);
+
+    if (fx === 'posterize') {
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $lv = L('lv', 1, 0x7d), $lv1 = L('lv1', 1, 0x7d), $v = L('v', 1, 0x7d);
+      g(3); fload(3, 0); o('conv'); ff32(2); o('fmax'); st($lv);
+      g($lv); ff32(1); o('fsub'); st($lv1);
+      ii(0); st($i);
+      g(1); g(2); o('imul'); st($n);
+      p(OP.block);
+      p(OP.loop);
+      g($i); g($n); o('igt'); p(OP.brIf(1)); // br $done when i >= n
+      ii(0); st($j);
+      p(OP.block);
+      p(OP.loop);
+      g($j); ii(4); o('ige'); p(OP.brIf(1));
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g($a); fload32(2, 0); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); st($v);
+      g($a); g($v); fstore32(2, 0);
+      g($j); ii(1); o('iadd'); st($j);
+      p(OP.br(0));
+      p(OP.end);
+      g($i); ii(1); o('iadd'); st($i);
+      p(OP.br(0));
+      p(OP.end);
+    } else if (fx === 'duotone') {
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $amt = L('amt', 1, 0x7d);
+      const $lum = L('lum', 1, 0x7d), $v = L('v', 1, 0x7d), $mix = L('mix', 1, 0x7d);
+      const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $b = L('b', 1, 0x7d);
+      const $a0 = L('a0', 1, 0x7d), $a1 = L('a1', 1, 0x7d), $a2 = L('a2', 1, 0x7d);
+      const $b0 = L('b0', 1, 0x7d), $b1 = L('b1', 1, 0x7d), $b2 = L('b2', 1, 0x7d);
+      // preload amount + colours (A at pp+8..40, B at pp+40..72 as f64)
+      g(3); fload(3, 0); ff32(100); o('fdiv'); st($amt);
+      g(3); fload(3, 8); o('conv'); st($a0);
+      g(3); fload(3, 16); o('conv'); st($a1);
+      g(3); fload(3, 24); o('conv'); st($a2);
+      g(3); fload(3, 40); o('conv'); st($b0);
+      g(3); fload(3, 48); o('conv'); st($b1);
+      g(3); fload(3, 56); o('conv'); st($b2);
+      ii(0); st($i);
+      g(1); g(2); o('imul'); st($n);
+      p(OP.block); p(OP.loop);
+      g($i); g($n); o('igt'); p(OP.brIf(1));
+      // lum
+      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 0); st($r);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 4); st($gr);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 8); st($b);
+      g($r); ff32(0.2126); o('fmul'); g($gr); ff32(0.7152); o('fmul'); o('fadd'); g($b); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
+      ii(0); st($j);
+      p(OP.block); p(OP.loop);
+      g($j); ii(4); o('ige'); p(OP.brIf(1));
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g($a); fload32(2, 0); st($v);
+      // mix = lum*(B - A) + A  — select the colours for this channel (alpha keeps itself)
+      g($j); ii(0); o('ieq');
+      p(OP.iff);
+        g($b0); g($a0);
+      p(OP.els);
+        g($j); ii(1); o('ieq');
+        p(OP.iff);
+          g($b1); g($a1);
+        p(OP.els);
+          g($j); ii(2); o('ieq');
+          p(OP.iff);
+            g($b2); g($a2);
+          p(OP.els);
+            g($j); ii(3); o('ieq');
+            p(OP.iff);
+              g($v); g($v);
+            p(OP.els);
+              ii(0); ii(0);
+            p(OP.end);
+          p(OP.end);
+        p(OP.end);
+      p(OP.end);
+      g($lum); o('fmul'); o('fadd'); st($mix);
+      // v = v + (mix - v)*amt
+      g($v); g($mix); g($v); o('fsub'); g($amt); o('fmul'); o('fadd'); st($v);
+      g($a); g($v); fstore32(2, 0);
+      g($j); ii(1); o('iadd'); st($j);
+      p(OP.br(0));
+      p(OP.end);
+      g($i); ii(1); o('iadd'); st($i);
+      p(OP.br(0));
+      p(OP.end);
+    } else if (fx === 'vignette') {
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f), $v = L('v', 1, 0x7d);
+      const $x = L('x', 1, 0x7f), $y = L('y', 1, 0x7f);
+      const $amt = L('amt', 1, 0x7d), $cx = L('cx', 1, 0x7d), $cy = L('cy', 1, 0x7d), $md = L('md', 1, 0x7d);
+      const $fx = L('fx', 1, 0x7d), $fy = L('fy', 1, 0x7d), $d = L('d', 1, 0x7d), $f = L('f', 1, 0x7d);
+      g(3); fload(3, 0); ff32(100); o('fdiv'); st($amt);
+      g(1); o('fromf32'); ff32(0.5); o('fmul'); o('conv'); st($cx);
+      g(2); o('fromf32'); ff32(0.5); o('fmul'); o('conv'); st($cy);
+      // maxd = sqrt(cx*cx + cy*cy)
+      g($cx); g($cx); o('fmul'); g($cy); g($cy); o('fmul'); o('fadd'); o('fsqrt'); st($md);
+      ii(0); st($i);
+      g(1); g(2); o('imul'); st($n);
+      p(OP.block); p(OP.loop);
+      g($i); g($n); o('igt'); p(OP.brIf(1));
+      g($i); g(1); o('irem'); st($x);
+      g($i); g(1); o('idiv'); st($y);
+      // d = sqrt((x-cx)^2 + (y-cy)^2) / maxd
+      g($x); o('iconv64'); g($cx); o('fromf32'); o('fsub'); o('conv'); st($fx);
+      g($y); o('iconv64'); g($cy); o('fromf32'); o('fsub'); o('conv'); st($fy);
+      g($fx); g($fx); o('fmul'); g($fy); g($fy); o('fmul'); o('fadd'); o('fsqrt'); g($md); o('fdiv'); st($d);
+      // f = max(0, 1 - amount*d*d)
+      g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
+      ii(0); st($j);
+      p(OP.block); p(OP.loop);
+      g($j); ii(3); o('ige'); p(OP.brIf(1)); // rgb only (skip alpha)
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g($a); fload32(2, 0); g($f); o('fmul'); st($v);
+      g($a); g($v); fstore32(2, 0);
+      g($j); ii(1); o('iadd'); st($j);
+      p(OP.br(0));
+      p(OP.end);
+      g($i); ii(1); o('iadd'); st($i);
+      p(OP.br(0));
+      p(OP.end);
+    } else if (fx === 'strobe') {
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f);
+      g(3); fload(3, 0); o('conv'); st($rate);
+      // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3
+      g(5); g(3); o('fromf32'); o('fmul'); o('dfloor'); o('trunc'); st($ti);
+      g($ti); ii(1); o('iand'); o('ieq'); ii(0); o('ieq'); // (ti&1)==0
+      p(OP.if);
+      ff32(0.3); st($f);
+      p(OP.else);
+      ff32(1); st($f);
+      p(OP.end);
+      ii(0); st($i);
+      g(1); g(2); o('imul'); st($n);
+      p(OP.block); p(OP.loop);
+      g($i); g($n); o('igt'); p(OP.brIf(1));
+      ii(0); st($j);
+      p(OP.block); p(OP.loop);
+      g($j); ii(3); o('ige'); p(OP.brIf(1));
+      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); te($a);
+      g($a); fload32(2, 0); g($f); o('fmul'); st($v);
+      g($a); g($v); fstore32(2, 0);
+      g($j); ii(1); o('iadd'); st($j);
+      p(OP.br(0));
+      p(OP.end);
+      g($i); ii(1); o('iadd'); st($i);
+      p(OP.br(0));
+      p(OP.end);
+    } else {
+      throw new Error('unknown plug-in effect ' + fx);
+    }
+    ii(0); // return 0
+    p(OP.ret);
+
+    // ---- assemble the module ----
+    const t0 = [0x60, ...uleb(1), 0x7f, ...uleb(1), 0x7f];
+    const t1 = [0x60, ...uleb(0), ...uleb(1), 0x7f];
+    const t2 = [0x60, ...uleb(5), 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, ...uleb(2), 0x7c, 0x7c, ...uleb(1), 0x7f];
+    const typeSection = sec(1, vec([[...t0], [...t1], [...t2]]));
+    const fnSection = sec(3, vec([[0], [1], [1], [1], [2]])); // alloc=t0, 3x=t1, render=t2
+    const memSection = sec(5, vec([[0x00, ...uleb(16)]]));
+    const globSection = sec(6, vec([[0x7f, 0x01, 0x41, ...sleb(bumpStart), 0x0b]]));
+    const exports = [
+      ...uleb(6),
+      ...uleb(6), ...new TextEncoder().encode('memory'), [0x02, 0x00],
+      ...uleb(8), ...new TextEncoder().encode('ec_alloc'), [0x00, 0],
+      ...uleb(14), ...new TextEncoder().encode('ec_api_version'), [0x00, 1],
+      ...uleb(16), ...new TextEncoder().encode('ec_manifest_ptr'), [0x00, 2],
+      ...uleb(16), ...new TextEncoder().encode('ec_manifest_len'), [0x00, 3],
+      ...uleb(9), ...new TextEncoder().encode('ec_render'), [0x00, 4],
+    ];
+    const exportSec = sec(7, exports);
+    const bodyOf = (localsList, code) => { const b = [...vec(localsList), ...code, 0x0b]; return [...uleb(b.length), ...b]; };
+    // ec_alloc(n): $p = bump; $end = $p + n; grow to fit; bump = $end; return $p
+    // (locals: $p = 1, $end = 2 — the bump is global 0)
+    const alloc = [];
+    alloc.push(0x23, ...uleb(0)); alloc.push(0x21, ...uleb(1));          // $p = bump
+    alloc.push(0x20, ...uleb(1)); alloc.push(0x20, ...uleb(0)); alloc.push(0x6a); alloc.push(0x21, ...uleb(2)); // $end = $p + n
+    alloc.push(0x02, 0x40);                                             // block $after
+    alloc.push(0x20, ...uleb(2));
+    alloc.push(0x3f, 0x00); alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x74); // memory.size << 16
+    alloc.push(0x4a);                                                   // $end > cur ?
+    alloc.push(0x0d); alloc.push(...uleb(0));                           // br_if $after
+    alloc.push(0x20, ...uleb(2));
+    alloc.push(0x3f, 0x00); alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x74);
+    alloc.push(0x6b);                                                   // $end - cur
+    alloc.push(0x41); alloc.push(...sleb(65535)); alloc.push(0x6a);     // +65535
+    alloc.push(0x41); alloc.push(...sleb(16)); alloc.push(0x76);        // >> 16 pages
+    alloc.push(0x40, 0x00); alloc.push(0x1a);                           // memory.grow; drop
+    alloc.push(0x0b);                                                   // end block
+    alloc.push(0x20, ...uleb(2)); alloc.push(0x24, ...uleb(0));         // bump = $end
+    alloc.push(0x20, ...uleb(1));                                       // return $p
+    const allocBodyFull = bodyOf([[1, 0x7f], [1, 0x7f]], alloc);
+    const apiBody = bodyOf([], [0x41, ...sleb(1)]);
+    const ptrBody = bodyOf([], [0x41, ...sleb(0)]);
+    const lenBody = bodyOf([], [0x41, ...sleb(manifestBytes.length)]);
+    const renderBody = bodyOf(locals, body);
+    const codeSection = sec(10, vec([[...allocBodyFull], [...apiBody], [...ptrBody], [...lenBody], [...renderBody]]));
+    const dataSection = sec(11, vec([[0x00, 0x41, ...sleb(0), 0x0b, ...uleb(manifestBytes.length), ...manifestBytes]]));
+
+    return new Uint8Array([
+      0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+      ...typeSection, ...fnSection, ...memSection, ...globSection, ...exportSec, ...codeSection, ...dataSection,
+    ]);
+  }
+
+  // ---- Install: write each module into storage and register it --------
+  async function installReboundPlugins(force) {
+    const ec = window.effectcraft;
+    if (!ec || !ec.execute || !ec.addFile) return false;
+    if (!force) {
+      try {
+        const r = await ec.execute('effect.plugins.list', {});
+        if (r && Array.isArray(r.plugins) && r.plugins.some((p) => (p.id || '').startsWith('io.rebound.'))) return true;
+      } catch (_) { return false; }
+    }
+    let ok = 0;
+    const errs = [];
+    for (const p of PLUGINS) {
+      try {
+        const bytes = buildWasm(p.manifest);
+        if (!WebAssembly.validate(bytes)) throw new Error('the module failed validation');
+        await ec.addFile(new Blob([bytes], { type: 'application/wasm' }), p.file);
+        try { await ec.execute('effect.plugins.install', { path: '/' + p.file }); ok++; }
+        catch (_) {
+          try { await ec.execute('effect.plugins.install', { path: p.file }); ok++; }
+          catch (e2) { errs.push(p.file + ': ' + (e2.message || e2)); }
+        }
+      } catch (e) { errs.push(p.file + ': ' + (e.message || e)); }
+    }
+    if (ok) {
+      try { localStorage.setItem('ec_wasm_plugins', String(ok)); } catch (_) {}
+      if (window.__ecmodFilesRefresh) window.__ecmodFilesRefresh();
+    }
+    return ok > 0;
+  }
+
+  // Install once per browser, as soon as the engine is up.
+  let tries = 0;
+  const timer = setInterval(async () => {
+    tries++;
+    try {
+      const done = localStorage.getItem('ec_wasm_plugins');
+      if (done) { clearInterval(timer); return; }
+      if (await installReboundPlugins(false)) clearInterval(timer);
+    } catch (_) {}
+    if (tries > 40) clearInterval(timer);
+  }, 4000);
+
+  window.installReboundPlugins = installReboundPlugins;
+  window.__ecBuildPlugin = (name) => buildWasm(PLUGINS.find((p) => p.manifest.name === name || p.file === name || p.manifest.id.split('.').pop() === name).manifest);
+})();
+
 // iOS gets flat, instant overlays (cheaper to paint than shadows and animations).
 if (/iPhone|iPad|iPod/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
