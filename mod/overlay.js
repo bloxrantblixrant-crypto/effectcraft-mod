@@ -4403,7 +4403,7 @@ Task: [Describe the tool you want here]
       p(OP.block); p(OP.loop);
       g($i); g($end); o('igeu'); p(OP.brIf(1));
       for (const off of [0, 4, 8, 12]) {
-        g($i); fload32(2, off); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); fstore32(2, off);
+        g($i); g($i); fload32(2, off); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); fstore32(2, off);
       }
       g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
@@ -4431,9 +4431,9 @@ Task: [Describe the tool you want here]
       g($i); fload32(2, 8); st($bl);
       g($r); ff32(0.2126); o('fmul'); g($g2); ff32(0.7152); o('fmul'); o('fadd'); g($bl); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
       // rgb: mix = lum*(B - A) + A; v += (mix - v)*amount (alpha keeps itself)
-      g($i); fload32(2, 0); g($lum); g($b0); g($a0); o('fsub'); o('fmul'); g($a0); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 0);
-      g($i); fload32(2, 4); g($lum); g($b1); g($a1); o('fsub'); o('fmul'); g($a1); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 4);
-      g($i); fload32(2, 8); g($lum); g($b2); g($a2); o('fsub'); o('fmul'); g($a2); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, 8);
+      for (const ch of [[0, $b0, $a0], [4, $b1, $a1], [8, $b2, $a2]]) {
+        g($i); g($i); fload32(2, ch[0]); g($lum); g(ch[1]); g(ch[2]); o('fsub'); o('fmul'); g(ch[2]); o('fadd'); o('fsub'); g($amt); o('fmul'); fstore32(2, ch[0]);
+      }
       g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
@@ -4478,7 +4478,7 @@ Task: [Describe the tool you want here]
       p(OP.block); p(OP.loop);
       g($i); g($end); o('igeu'); p(OP.brIf(1));
       for (const off of [0, 4, 8]) { // rgb only (alpha keeps itself)
-        g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
+        g($i); g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
       }
       g($i); ii(16); o('iadd'); st($i);
       p(OP.br(0));
