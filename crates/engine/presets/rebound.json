@@ -1,0 +1,5 @@
+{
+  "format": "effectcraft.animationPresets/1",
+  "notes": "The Rebound Effects Pack, generated from tools/rebound-pack/catalog.txt by tools/rebound-pack/gen.mjs. This placeholder ships empty so local builds compile; the web build regenerates the full 350-preset pack into this file before compiling.",
+  "presets": []
+}

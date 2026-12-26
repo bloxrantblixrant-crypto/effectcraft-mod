@@ -36,6 +36,10 @@ jobs:
           wasm-bindgen --version
       - name: Install binaryen (wasm-opt shrinks the wasm far below the publisher's size limit)
         run: sudo apt-get update && sudo apt-get install -y binaryen
+      - name: Generate the Rebound Effects Pack (350 presets from the Android port's catalog)
+        run: |
+          node tools/rebound-pack/gen.mjs > crates/engine/presets/rebound.json
+          node -e "const fs=require('fs');const j=JSON.parse(fs.readFileSync('crates/engine/presets/rebound.json','utf8'));if(!j.presets||j.presets.length!==350){throw new Error('rebound.json has '+((j.presets||[]).length)+' presets, expected 350')};console.log('Rebound pack:',j.presets.length,'presets')"
       - name: Build the web app
         run: cargo xtask web
       - name: Shrink the wasm further with binaryen's size pass

@@ -3193,6 +3193,49 @@ Task: [Describe the tool you want here]
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
   }
 
+  // The Android port's floating FILES pill (its rebound_fm_fab): tap to toggle the Files
+  // window, drag to move it, and the position is remembered.
+  function buildPill() {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'ecfm-fab';
+    pill.textContent = 'FILES';
+    pill.title = 'Rebound File Manager';
+    let px = null, py = null;
+    try { const s = JSON.parse(localStorage.getItem('ecfm_pill') || 'null'); if (s && Number.isFinite(s.x) && Number.isFinite(s.y)) { px = s.x; py = s.y; } } catch (_) {}
+    if (px == null) { pill.style.right = '14px'; pill.style.top = 'calc(50% - 64px)'; }
+    else { pill.style.left = px + 'px'; pill.style.top = py + 'px'; }
+    let moved = false, sx = 0, sy = 0;
+    pill.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      moved = false; sx = e.clientX; sy = e.clientY;
+      try { pill.setPointerCapture(e.pointerId); } catch (_) {}
+      const r = pill.getBoundingClientRect();
+      const ox = e.clientX - r.left, oy = e.clientY - r.top;
+      const onMove = (mv) => {
+        if (!moved && Math.hypot(mv.clientX - sx, mv.clientY - sy) < 8) return;
+        moved = true;
+        px = Math.min(Math.max(0, mv.clientX - ox), window.innerWidth - r.width);
+        py = Math.min(Math.max(0, mv.clientY - oy), window.innerHeight - r.height);
+        pill.style.right = 'auto';
+        pill.style.left = px + 'px';
+        pill.style.top = py + 'px';
+      };
+      const onUp = () => {
+        pill.removeEventListener('pointermove', onMove);
+        pill.removeEventListener('pointerup', onUp);
+        pill.removeEventListener('pointercancel', onUp);
+        if (moved) { try { localStorage.setItem('ecfm_pill', JSON.stringify({ x: px, y: py })); } catch (_) {} }
+        else window.openFileManager();
+      };
+      pill.addEventListener('pointermove', onMove);
+      pill.addEventListener('pointerup', onUp);
+      pill.addEventListener('pointercancel', onUp);
+    });
+    document.body.appendChild(pill);
+    return pill;
+  }
+
   let win = null;
   let titleEl = null;
   let listEl = null;
@@ -3772,6 +3815,9 @@ Task: [Describe the tool you want here]
     win.classList.add('open');
     refresh();
   };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildPill);
+  else buildPill();
 })();
 
 // iOS gets flat, instant overlays (cheaper to paint than shadows and animations).

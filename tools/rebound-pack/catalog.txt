@@ -1,0 +1,380 @@
+EffectCraft Rebound 300-Effect Pack (350 entries)
+======================================================
+
+[Rebound / 01 Shakes & Impacts] (25)
+  001. Micro Camera Shake  — hints: shake, wiggle, transform, blur
+  002. Soft Handheld Drift  — hints: wiggle, drift, transform
+  003. Hard Bass Hit  — hints: scale, transform, radial, blur
+  004. Heavy Drop Shake  — hints: shake, tile, directional, blur
+  005. Fast Emote Cut Shake  — hints: tile, transform, motion, blur
+  006. X-Axis Twitch  — hints: twitch, offset, tile, blur
+  007. Y-Axis Slam  — hints: offset, tile, directional, blur
+  008. Z-Zoom Punch  — hints: zoom, radial, scale, blur
+  009. Rotational Jolt  — hints: rotate, swirl, transform, blur
+  010. Diagonal Snap Shake  — hints: tile, directional, transform
+  011. Earthquake Rumble  — hints: noise, displacement, turbulent
+  012. Beat Bounce Pulse  — hints: scale, tile, bounce
+  013. Camera Thump  — hints: optics, bulge, radial
+  014. Elastic Recoil Shake  — hints: spring, transform, tile
+  015. High-Frequency Jitter  — hints: jitter, transform, noise
+  016. Slow Sway Float  — hints: wave, transform, drift
+  017. Impact Flash Shake  — hints: exposure, flash, transform
+  018. Directional Kick  — hints: directional, offset, blur
+  019. Rapid Stutter Jolt  — hints: posterize, time, transform
+  020. Whip Recoil  — hints: directional, blur, tile
+  021. Sub-Bass Quake  — hints: turbulent, displace, blur
+  022. Double Hit Pulse  — hints: bulge, exposure, transform
+  023. Snappy Tilt Shake  — hints: perspective, rotate, tile
+  024. Edge Bounce Hit  — hints: mirror, tile, scale
+  025. Aggressive Chaos Shake  — hints: turbulent, rgb, directional
+
+[Rebound / 02 Glows & Halation] (25)
+  026. Deep Soft Glow  — hints: glow, bloom, gaussian
+  027. Deep Intense Glow  — hints: glow, exposure, blur
+  028. Anime White Bloom  — hints: glow, levels, blur
+  029. Warm 35mm Halation  — hints: glow, channel, blur, color
+  030. Red Film Halation  — hints: glow, red, tint, blur
+  031. Neon Cyan Aura  — hints: glow, tint, hue, color
+  032. Neon Magenta Aura  — hints: glow, tint, hue, vibrance
+  033. Neon Gold Aura  — hints: glow, tint, warm, color
+  034. Electric Violet Glow  — hints: glow, hue, colorize
+  035. Emerald Toxic Glow  — hints: glow, green, tint
+  036. Crimson Heat Glow  — hints: glow, red, contrast
+  037. Orton Dream Bloom  — hints: gaussian, blur, contrast
+  038. Specular Highlight Pop  — hints: glow, threshold, levels
+  039. Soft Edge Glow  — hints: edge, glow, blur
+  040. Ethereal Mist Haze  — hints: fast, box, blur, curves
+  041. Rim Light Bloom  — hints: find_edges, glow, blur
+  042. Dual-Tone Glow  — hints: tritone, glow, gradient
+  043. Subtle Skin Glow  — hints: bilateral, blur, glow
+  044. Overexposed Flash Bloom  — hints: exposure, glow, blur
+  045. Cool Ice Glow  — hints: temperature, glow, tint
+  046. Solar Flare Bloom  — hints: flare, glow, radial
+  047. Neon Tube Core  — hints: stroke, glow, blur
+  048. Chromatic Glow Halo  — hints: channel, shift, glow
+  049. Darkroom Halo  — hints: vignette, glow, grain
+  050. Ultra Soft Radiance  — hints: gaussian, glow, soft
+
+[Rebound / 03 Transitions - Motion] (25)
+  051. Whip Pan Left  — hints: linearwipe, directional, blur, wipe
+  052. Whip Pan Right  — hints: linearwipe, directional, blur, wipe
+  053. Whip Pan Up  — hints: linearwipe, directional, blur, push
+  054. Whip Pan Down  — hints: linearwipe, directional, blur, push
+  055. Hyper Zoom In  — hints: radial, zoom, blur
+  056. Hyper Zoom Out  — hints: radial, zoom, tile
+  057. Crash Zoom Punch  — hints: radial, optics, blur
+  058. Slow Push Zoom  — hints: zoom, radial, blur
+  059. Spin Swirl CW  — hints: twirl, swirl, radial
+  060. Spin Swirl CCW  — hints: twirl, swirl, rotate
+  061. Fast Rotation Whip  — hints: radial, rotate, blur
+  062. Slide Push Left  — hints: linearwipe, slide, wipe
+  063. Slide Push Right  — hints: linearwipe, slide, wipe
+  064. Slide Push Up  — hints: linearwipe, slide, wipe
+  065. Slide Push Down  — hints: linearwipe, slide, wipe
+  066. Bounce Cut Drop  — hints: tile, directional, blur
+  067. Pendulum Swing  — hints: rotate, perspective, tile
+  068. Elastic Pull Back  — hints: optics, radial, blur
+  069. Diagonal Sweep TL-BR  — hints: linearwipe, wipe, directional
+  070. Diagonal Sweep TR-BL  — hints: linearwipe, wipe, directional
+  071. Tile Flip Horizontal  — hints: card, flip, perspective
+  072. Tile Flip Vertical  — hints: card, flip, perspective
+  073. Warp Slide Skew  — hints: corner, skew, blur
+  074. Speed Ramp In  — hints: time, directional, blur
+  075. Snap Zoom Bounce  — hints: zoom, bulge, tile
+
+[Rebound / 04 Transitions - Light & FX] (25)
+  076. White Flash Cut  — hints: exposure, glow, fade
+  077. Black Dip Cut  — hints: exposure, levels, fade
+  078. Warm Exposure Burn  — hints: exposure, tint, glow
+  079. Cool Flash Pop  — hints: exposure, tint, glow
+  080. Glitch Tear Cut  — hints: block, displacement, mosaic
+  081. RGB Split Snap  — hints: channel, shift, chromatic
+  082. Smooth Blur Dissolve  — hints: gaussian, blur, dissolve
+  083. Directional Blur Cut  — hints: directional, blur, linearwipe
+  084. Radial Spin Cut  — hints: radial, blur, wipe
+  085. Luma Fade Reveal  — hints: gradient, wipe, luma
+  086. Prism Sweep Wipe  — hints: gradient, wipe, chromatic
+  087. Club Strobe Cut  — hints: strobe, exposure, glow
+  088. Film Burn Amber  — hints: ramp, glow, exposure
+  089. Film Burn Magenta  — hints: ramp, tint, glow
+  090. Overdrive Flash  — hints: levels, glow, exposure
+  091. Ink Bleed Wipe  — hints: turbulent, displace, wipe
+  092. Invert Flash Cut  — hints: invert, exposure, glow
+  093. Scanline Drop Cut  — hints: venetian, blind, wipe
+  094. Static Burst Cut  — hints: noise, fractal, wipe
+  095. Ripple Dissolve  — hints: ripple, wave, dissolve
+  096. Swirl Vortex Cut  — hints: twirl, radial, wipe
+  097. Optics Warp Wipe  — hints: optics, fisheye, wipe
+  098. Light Leak Sweep  — hints: flare, gradient, glow
+  099. Glow Surge Cut  — hints: glow, exposure, radial
+  100. Shutter Flicker Cut  — hints: strobe, exposure, blur
+
+[Rebound / 05 Blurs & Optics] (25)
+  101. Directional Speed Blur  — hints: directional, motion, blur
+  102. Radial Zoom Blur  — hints: radial, zoom, blur
+  103. Radial Spin Blur  — hints: radial, spin, blur
+  104. Soft Tilt-Shift  — hints: tilt, camera, lens, blur
+  105. Mini World Focus  — hints: lens, blur, saturation
+  106. Chromatic Prism Edge  — hints: channel, shift, chromatic
+  107. Subtle RGB Fringe  — hints: channel, offset, color
+  108. Anamorphic Streak H  — hints: directional, glow, blur
+  109. Anamorphic Streak V  — hints: directional, glow, blur
+  110. Rack Focus Pulse  — hints: camera, lens, gaussian
+  111. Dream Soft Focus  — hints: gaussian, compound, blur
+  112. Ghost Trail Echo  — hints: echo, time, blur
+  113. Long Motion Smear  — hints: directional, echo, blur
+  114. Vignette Soft Blur  — hints: radial, blur, vignette
+  115. Frosted Glass Defocus  — hints: noise, gaussian, blur
+  116. Bilateral Clean Smooth  — hints: bilateral, surface, blur
+  117. Fast Box Haze  — hints: box, fast, blur
+  118. Edge-Only Sharpen  — hints: sharpen, unsharp, mask
+  119. Crisp Unsharp Pop  — hints: unsharp, mask, contrast
+  120. High-Pass Micro Detail  — hints: high_pass, sharpen, detail
+  121. Soft Lens Breath  — hints: lens, gaussian, blur
+  122. Bokeh Highlight Soft  — hints: lens, blur, glow
+  123. Speed Line Blur  — hints: directional, turbulent, blur
+  124. Double Vision Blur  — hints: offset, channel, blur
+  125. Optical Blur Pulse  — hints: radial, gaussian, blur
+
+[Rebound / 06 Color - Cinema & Film] (25)
+  126. Teal & Orange Cinema  — hints: color, balance, curves, lut
+  127. Kodak 2383 Warm  — hints: curves, levels, grain, lut
+  128. Fuji Night Cool  — hints: balance, tint, temperature
+  129. Bleach Bypass Dark  — hints: saturation, contrast, curves
+  130. Moody Matte Shadow  — hints: levels, curves, exposure
+  131. Golden Hour Glow  — hints: temperature, vibrance, glow
+  132. Noir High Contrast  — hints: black_white, contrast, levels
+  133. Vintage 90s Fade  — hints: curves, grain, tint
+  134. Muted Nordic Cold  — hints: hue, saturation, temperature
+  135. Velvet Dark Crush  — hints: levels, gamma, contrast
+  136. Blockbuster Contrast  — hints: curves, vibrance, sharpen
+  137. Desert Amber Grade  — hints: colorize, balance, tint
+  138. Rainy Slate Blue  — hints: tint, contrast, saturation
+  139. Classic Sepia Wash  — hints: sepia, tritone, tint
+  140. Faded Polaroid  — hints: curves, tint, vignette
+  141. Warm Tungsten Indoor  — hints: temperature, gamma, balance
+  142. Silver Gelatin Mono  — hints: black_white, grain, levels
+  143. Earthy Olive Film  — hints: hue, balance, levels
+  144. Deep Burgundy Shadow  — hints: tritone, curves, balance
+  145. Indie Pastel Film  — hints: curves, gamma, vibrance
+  146. Crisp Commercial Clean  — hints: exposure, vibrance, sharpen
+  147. Low-Key Thriller  — hints: exposure, levels, vignette
+  148. Sunset Drama Grade  — hints: gradient, balance, tint
+  149. Retro 70s Ochre  — hints: balance, noise, curves
+  150. Rich Print Contrast  — hints: curves, contrast, saturation
+
+[Rebound / 07 Color - Anime & Stylized] (25)
+  151. Anime Pop Vibrant  — hints: vibrance, saturation, curves
+  152. Pastel Dream Soft  — hints: curves, tint, glow
+  153. Cyberpunk Neon  — hints: hue, balance, glow
+  154. Vaporwave Pink Teal  — hints: tritone, gradient, hue
+  155. Crimson Rage Tint  — hints: tint, contrast, balance
+  156. Cold Ice Blue  — hints: temperature, tint, hue
+  157. Emerald Matrix  — hints: colorize, tint, levels
+  158. Sunset Coral Punch  — hints: vibrance, balance, tint
+  159. Duotone Electric  — hints: tritone, tint, contrast
+  160. High-Key Crisp  — hints: exposure, levels, brightness
+  161. Midnight Purple  — hints: balance, tint, vignette
+  162. Toxic Lime Contrast  — hints: hue, levels, saturation
+  163. Cherry Blossom Tint  — hints: tint, curves, glow
+  164. Blood Moon Red  — hints: levels, tint, vignette
+  165. Golden Aura Grade  — hints: balance, glow, vibrance
+  166. Arctic Desaturate  — hints: saturation, temperature, contrast
+  167. Synthwave Grid Glow  — hints: hue, glow, vignette
+  168. Manga Ink B&W  — hints: threshold, black_white, contrast
+  169. Neon Yellow Accent  — hints: selective, hue, saturation
+  170. Deep Ocean Teal  — hints: balance, tint, contrast
+  171. Rose Gold Matte  — hints: tint, curves, levels
+  172. Ember Ash Contrast  — hints: saturation, tint, levels
+  173. Ultraviolet Dream  — hints: hue, glow, contrast
+  174. Candy Saturation  — hints: vibrance, hue, curves
+  175. Shadowed Violet  — hints: curves, balance, vignette
+
+[Rebound / 08 Glitch & Retro] (25)
+  176. RGB Channel Split  — hints: channel, shift, offset
+  177. Subtle Chromatic Shift  — hints: channel, shift, blur
+  178. VHS Tracking Drift  — hints: wave, noise, offset
+  179. VHS Color Bleed  — hints: channel, blur, saturation
+  180. CRT Scanline Tube  — hints: venetian, blind, optics
+  181. Fine Monitor Lines  — hints: grid, venetian, line
+  182. Datamosh Block Slice  — hints: displacement, mosaic, block
+  183. Signal Drop Static  — hints: noise, fractal, levels
+  184. Retro 8-Bit Pixelate  — hints: mosaic, posterize, pixel
+  185. Chunky Mosaic Block  — hints: mosaic, cell, sharpen
+  186. Horizontal Wave Tear  — hints: wave, warp, displace
+  187. Vertical Sync Roll  — hints: offset, tile, venetian
+  188. Bad Reception Flicker  — hints: noise, exposure, strobe
+  189. Chromatic Jitter Loop  — hints: channel, offset, noise
+  190. Camcorder 1998 Look  — hints: noise, blur, balance
+  191. MiniDV Edge Noise  — hints: noise, sharpen, channel
+  192. Interlace Comb Lines  — hints: venetian, blur, grid
+  193. Dead Pixel Scatter  — hints: dust, noise, scatter
+  194. Digital Band Noise  — hints: fractal, noise, threshold
+  195. Tape Wrinkle Warp  — hints: turbulent, displace, wave
+  196. Corrupt Frame Flash  — hints: posterize, invert, mosaic
+  197. Phosphor Glow Screen  — hints: glow, venetian, tint
+  198. Analog Ghost Smear  — hints: echo, channel, blur
+  199. Signal Loss Snow  — hints: noise, black_white, contrast
+  200. Glitch Bar Pulse  — hints: mosaic, offset, channel
+
+[Rebound / 09 Distort & Warp] (25)
+  201. Optics Fisheye Punch  — hints: optics, compensation, lens
+  202. Subtle Barrel Curve  — hints: optics, bulge, lens
+  203. Pincushion Lens Pull  — hints: optics, pinch, lens
+  204. Liquid Ripple Wave  — hints: ripple, wave, warp
+  205. Center Pond Ring  — hints: ripple, polar, wave
+  206. Bulge Beat Pulse  — hints: bulge, sphere, optics
+  207. Pinch Implosion  — hints: pinch, optics, bulge
+  208. Turbulent Heat Haze  — hints: turbulent, displace, blur
+  209. Slow Liquid Melt  — hints: turbulent, liquify, wave
+  210. Swirl Vortex Tight  — hints: twirl, swirl, polar
+  211. Gentle Spiral Twist  — hints: twirl, warp, ripple
+  212. Mirror Kaleidoscope  — hints: kaleida, mirror, tile
+  213. Four-Way Prism Mirror  — hints: mirror, kaleida, offset
+  214. Motion Tile Edges  — hints: tile, mirror, offset
+  215. Endless Repeat Tile  — hints: tile, repe, offset
+  216. Spherize Lens Pop  — hints: sphere, bulge, optics
+  217. Flag Wave Drift  — hints: wave, warp, ripple
+  218. Vertical Shear Skew  — hints: skew, corner, perspective
+  219. Horizontal Stretch Pull  — hints: offset, tile, warp
+  220. Corner Warp Perspective  — hints: corner, pin, perspective
+  221. Glass Block Refract  — hints: displacement, mosaic, glass
+  222. Turbulent Shake Edge  — hints: turbulent, displace, tile
+  223. Radial Twist Burst  — hints: polar, twirl, radial
+  224. Micro Surface Wobble  — hints: ripple, turbulent, noise
+  225. Elastic Space Bend  — hints: mesh, warp, optics
+
+[Rebound / 10 Light, Grain & Overlays] (25)
+  226. Warm Light Leak  — hints: ramp, gradient, glow
+  227. Cold Edge Leak  — hints: ramp, tint, gradient
+  228. Anamorphic Blue Flare  — hints: flare, glow, directional
+  229. Golden Lens Flare  — hints: flare, tint, glow
+  230. Sunset Film Burn  — hints: ramp, exposure, tint
+  231. Club Strobe Flicker  — hints: strobe, exposure, glow
+  232. Rapid Pulse Dimmer  — hints: exposure, brightness, levels
+  233. Exposure Flash Pop  — hints: exposure, gamma, levels
+  234. 16mm Heavy Grain  — hints: grain, noise, black_white
+  235. 35mm Fine Grain  — hints: grain, noise, curves
+  236. Digital ISO Noise  — hints: noise, grain, sharpen
+  237. Dust & Scratches Lite  — hints: dust, scratches, noise
+  238. Heavy Vintage Scratch  — hints: scratches, fractal, grain
+  239. Cinema Soft Vignette  — hints: vignette, exposure, curves
+  240. Deep Tunnel Vignette  — hints: vignette, radial, levels
+  241. Rainbow Prism Edge  — hints: four_color, gradient, glow
+  242. Center Spotlight  — hints: light, radial, vignette
+  243. Diagonal Sun Shaft  — hints: light, rays, radial
+  244. Flickering Projector  — hints: strobe, grain, vignette
+  245. Soft Corner Haze  — hints: ramp, blur, glow
+  246. Neon Edge Sweep  — hints: gradient, glow, hue
+  247. Flashbulb Afterglow  — hints: exposure, glow, blur
+  248. Smoky Overlay Tint  — hints: fractal, noise, blur
+  249. Dark Matte Border  — hints: crop, vignette, matte
+  250. Shimmer Light Pulse  — hints: glow, rays, exposure
+
+[Rebound / 11 Text & Kinetic Titles] (25)
+  251. Pop-In Overshoot  — hints: glow, blur, sharpen
+  252. Smooth Scale In  — hints: gaussian, blur, glow
+  253. Kinetic Slide Up  — hints: directional, blur, glow
+  254. Kinetic Slide Down  — hints: directional, blur, glow
+  255. Kinetic Slide Left  — hints: directional, blur, linearwipe
+  256. Kinetic Slide Right  — hints: directional, blur, linearwipe
+  257. Glitch Decode Reveal  — hints: channel, mosaic, noise
+  258. Blur-In Cinematic  — hints: gaussian, blur, glow
+  259. Blur-Out Dissolve  — hints: gaussian, blur, exposure
+  260. Tracking Expand  — hints: gaussian, glow, sharpen
+  261. Tracking Contract  — hints: gaussian, sharpen, levels
+  262. Wave Bounce Letters  — hints: wave, warp, glow
+  263. Neon Sign Flicker  — hints: glow, strobe, exposure
+  264. Typewriter Snap  — hints: linearwipe, wipe, sharpen
+  265. Drop-In Hard Slam  — hints: directional, blur, exposure
+  266. Smooth Fade Float  — hints: gaussian, glow, blur
+  267. Tilt Spin Reveal  — hints: radial, blur, perspective
+  268. RGB Echo Title  — hints: echo, channel, shift
+  269. Glow Pulse Title  — hints: glow, exposure, blur
+  270. Shake Impact Text  — hints: directional, glow, blur
+  271. Stretch Wipe Title  — hints: linearwipe, directional, blur
+  272. Flash Cut Headline  — hints: exposure, glow, contrast
+  273. Flicker Strobe Text  — hints: strobe, glow, exposure
+  274. Zoom Punch Reveal  — hints: radial, zoom, blur
+  275. Drift Out Title  — hints: gaussian, blur, exposure
+
+[Rebound / 12 Stylize & Creative FX] (25)
+  276. Manga Halftone Ink  — hints: halftone, threshold, mosaic
+  277. Fine Dot Screen  — hints: halftone, grid, black_white
+  278. Pencil Sketch Line  — hints: find_edges, invert, black_white
+  279. Charcoal Hatch Look  — hints: roughen, edges, noise
+  280. Comic Posterize 4  — hints: posterize, cartoon, find_edges
+  281. Smooth Posterize 8  — hints: posterize, bilateral, vibrance
+  282. Thermal Infrared  — hints: colorama, gradient, tritone
+  283. Predator Heat Map  — hints: tritone, hue, glow
+  284. Emboss Stone Relief  — hints: emboss, bevel, contrast
+  285. Metallic Bevel Edge  — hints: emboss, sharpen, contrast
+  286. Night Vision Green  — hints: tint, noise, vignette
+  287. Tactical Amber Scope  — hints: tint, grid, vignette
+  288. Invert Flash Strobe  — hints: invert, strobe, exposure
+  289. Solarize Psychedelic  — hints: curves, hue, invert
+  290. Cel Shade Cartoon  — hints: cartoon, posterize, find_edges
+  291. Neon Find Edges  — hints: find_edges, glow, hue
+  292. White Chalk Outline  — hints: find_edges, levels, blur
+  293. Double Exposure Fade  — hints: echo, levels, glow
+  294. Split-Screen Echo  — hints: offset, echo, tile
+  295. Strobe Freeze Trail  — hints: echo, posterize, time
+  296. Low-FPS Posterize Time  — hints: posterize, time, echo
+  297. Film Gate Weave  — hints: grain, noise, vignette
+  298. Chromatic Outline  — hints: find_edges, channel, glow
+  299. Brush Paint Smudge  — hints: oil, paint, bilateral
+  300. Glass Mosaic Tiles  — hints: mosaic, emboss, glass
+
+[Rebound / 13 AE Pro & Plug-ins] (25)
+  301. Deep Glow  — hints: glow, bloom, blur, exposure
+  302. Deep Glow Chromatic  — hints: glow, chromatic, blur, color
+  303. Deep Glow Soft Halation  — hints: glow, halation, blur, threshold
+  304. S_Shake  — hints: shake, wiggle, tile, blur
+  305. S_Shake Heavy Drop  — hints: shake, tile, directional, motion
+  306. S_Shake Smooth Handheld  — hints: wiggle, transform, tile, blur
+  307. S_BlurMoCurves  — hints: blur, zoom, tile, directional
+  308. S_BlurMoCurves Whip Zoom  — hints: zoom, radial, tile, motion
+  309. S_BlurMoCurves Rotate Swirl  — hints: rotate, radial, tile, blur
+  310. Twixtor Smooth SlowMo  — hints: time, blend, motion, blur
+  311. Twixtor Velocity Warp  — hints: time, echo, motion, speed
+  312. RSMB Motion Blur  — hints: motion, directional, blur, time
+  313. Turbulent Displace  — hints: turbulent, displace, noise, distort
+  314. Optics Compensation  — hints: optics, lens, distort, warp
+  315. CC Lens Warp  — hints: lens, bulge, sphere, distort
+  316. CC Light Sweep  — hints: sweep, light, glow, shine
+  317. CC Radial Fast Blur  — hints: radial, zoom, blur, fast
+  318. S_Flicker Strobe  — hints: flicker, exposure, strobe, brightness
+  319. S_Glow Atmospheric  — hints: glow, light, blur, bloom
+  320. S_WarpChroma RGB  — hints: chromatic, warp, rgb, distort
+  321. S_DissolveBlur Transition  — hints: blur, dissolve, fade, transition
+  322. BCC Lens Blur Bokeh  — hints: lens, bokeh, blur, optics
+  323. Optical Flares Anamorphic  — hints: flare, light, glow, streak
+  324. Film Halation & Grain  — hints: grain, noise, glow, color
+  325. Echo Velocity Trail  — hints: echo, time, trail, blur
+
+[Rebound / 14. Fluid Motion & Animations] (25)
+  326. Fluid Motion 60fps  — hints: time, echo, blur, directional
+  327. Fluid Motion 25% SlowMo  — hints: time, echo, blur, gaussian
+  328. Fluid Motion Velocity Drop  — hints: time, echo, optics, blur
+  329. Fluid Motion Frame Blend  — hints: time, echo, blur
+  330. Fluid Motion Optical Warp  — hints: tile, optics, time, echo
+  331. Whip Pan Left-Right  — hints: tile, offset, blur, directional
+  332. Zoom Punch In  — hints: tile, optics, blur, radial
+  333. Zoom Pull Out  — hints: tile, optics, blur, radial
+  334. Elastic Pop-In  — hints: tile, optics, distort
+  335. Smooth Camera Float  — hints: tile, offset, distort
+  336. 3D Tilt Reveal  — hints: tile, optics, blur, directional
+  337. Heavy Beat Drop Shake  — hints: tile, offset, blur, exposure
+  338. Fast Emote-Cut Shake  — hints: tile, offset, blur, directional
+  339. Impact Flash Slam  — hints: exposure, glow, blur, radial
+  340. Glitch Slice Transition  — hints: shift, offset, grain
+  341. Anamorphic Lens Flare  — hints: glow, blur, directional, exposure
+  342. CRT Scanline Retro  — hints: shift, grain, contrast
+  343. VHS Tape Drift  — hints: shift, offset, grain
+  344. Prism RGB Split  — hints: shift, optics, channel
+  345. Neon Edge Trace  — hints: glow, exposure, contrast
+  346. Vignette Cinema Glow  — hints: glow, contrast, color
+  347. Motion Blur Trail  — hints: time, echo, blur, directional
+  348. Dreamy Bloom Haze  — hints: glow, blur, gaussian
+  349. Crisp 4K Sharpen  — hints: sharpen, contrast, blur
+  350. Dark Moody LUT  — hints: exposure, contrast, color

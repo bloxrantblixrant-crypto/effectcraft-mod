@@ -31,13 +31,17 @@ pub const BACKGROUNDS_JSON: &str = include_str!("../../presets/backgrounds.json"
 /// transform and opacity, no effects.
 pub const BEHAVIORS_JSON: &str = include_str!("../../presets/behaviors.json");
 
+/// The Rebound Effects Pack (`presets/rebound.json`): the Android port's 350-preset pack,
+/// regenerated from its catalog by `tools/rebound-pack/gen.mjs` (the build runs it first).
+pub const REBOUND_JSON: &str = include_str!("../../presets/rebound.json");
+
 /// Keys per animated property, so a hostile inline preset can't allocate without bound.
 const MAX_KEYS: usize = 256;
 /// Longest expression text an inline preset may carry.
 const MAX_EXPR: usize = 4096;
 
 fn presets() -> Vec<Value> {
-    [TRANSITIONS_JSON, BACKGROUNDS_JSON, BEHAVIORS_JSON]
+    [TRANSITIONS_JSON, BACKGROUNDS_JSON, BEHAVIORS_JSON, REBOUND_JSON]
         .iter()
         .flat_map(|src| serde_json::from_str::<Value>(src).ok().and_then(|v| v.get("presets").and_then(Value::as_array).cloned()).unwrap_or_default())
         .collect()
