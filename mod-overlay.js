@@ -38,6 +38,7 @@
     ['⌨️', 'Pocket Laptop Keyboard', () => window.toggleVirtualKeyboard && window.toggleVirtualKeyboard()],
     ['🖱️', 'Virtual mouse & touchpad', () => window.toggleVirtualMouse && window.toggleVirtualMouse()],
     ['⚙️', 'Mobile Display & DPI', () => window.openDpiModal && window.openDpiModal(true)],
+    ['📁', 'Files — import .ffx presets, sounds, videos, images', () => window.openFileManager && window.openFileManager()],
   ];
 
   let pos = null;
@@ -205,6 +206,13 @@
     modalOpen: false,
   };
 
+  // Whether the page runs in Safari on iPhone/iPad (iPadOS 13+ reports a Mac UA with touch).
+  function is_ios() {
+    const ua = navigator.userAgent.toLowerCase();
+    return ua.includes('iphone') || ua.includes('ipod') || ua.includes('ipad')
+      || (ua.includes('macintosh') && navigator.maxTouchPoints > 1);
+  }
+
   let savedDpi = false;
   try {
     const sw = localStorage.getItem('ec_mobile_min_width');
@@ -236,6 +244,14 @@
       if (window.AndroidBridge && window.AndroidBridge.saveDpiSettings) {
         window.AndroidBridge.saveDpiSettings(dpiState.minWidth, dpiState.zoom);
       }
+    } catch (_) {}
+    // Safari on iPhone: cap the canvas backing store at 2×, where a 3× one is what grinds a
+    // phone (the saved display zoom still scales, capped with it).
+    try {
+      window.__ecmBaseDpr = window.__ecmBaseDpr || window.devicePixelRatio || 1;
+      var cap = is_ios() ? 2 : 8;
+      var dpr = Math.min(window.__ecmBaseDpr * dpiState.zoom, cap);
+      Object.defineProperty(window, "devicePixelRatio", { get: function () { return dpr; }, configurable: true });
     } catch (_) {}
     updateDpiModalUI();
   }
@@ -3115,6 +3131,203 @@ Task: [Describe the tool you want here]
   } else {
     build();
   }
+})();
+
+// =====================================================================
+// 5. File manager: the app's file table as an Explorer-style window. Import anything
+//    (.ffx presets, sounds, videos, images) by button or drag & drop; .ffx presets apply
+//    to the selected layer; everything lands in the project through the app's own import.
+// =====================================================================
+(function () {
+  'use strict';
+  if (window.__ecmodFiles) return;
+  window.__ecmodFiles = true;
+
+  function toast(msg, err) {
+    let host = document.getElementById('ecfm-toasts');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'ecfm-toasts';
+      host.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2147483000;pointer-events:none;';
+      document.body.appendChild(host);
+    }
+    const t = document.createElement('div');
+    t.style.cssText = 'max-width:78vw;padding:8px 14px;border-radius:8px;background:' + (err ? '#5a2320' : '#232428') + ';border:1px solid ' + (err ? '#a04a42' : '#383a42') + ';color:#e4e4e7;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap;opacity:0;transition:opacity .2s;';
+    t.textContent = msg;
+    host.appendChild(t);
+    requestAnimationFrame(() => { t.style.opacity = '1'; });
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+  }
+
+  let win = null;
+  let list = null;
+
+  function iconFor(name) {
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'ecproj') return '🎬';
+    if (['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'].includes(ext)) return '🎞️';
+    if (['wav', 'mp3', 'aac', 'flac', 'ogg', 'm4a', 'opus'].includes(ext)) return '🎵';
+    if (ext === 'ffx') return '✨';
+    if (ext === 'jsx' || ext === 'js') return '🧩';
+    if (ext === 'wasm' || ext === 'wat') return '🔌';
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'exr', 'psd', 'ai', 'tga'].includes(ext)) return '🖼️';
+    return '📄';
+  }
+
+  function fmtSize(n) {
+    if (!Number.isFinite(n)) return '';
+    if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n > 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+
+  async function refresh() {
+    if (!list) return;
+    const ec = window.effectcraft;
+    const files = ec && ec.files ? await ec.files().catch(() => []) : [];
+    list.textContent = '';
+    if (!files.length) {
+      const d = document.createElement('div');
+      d.className = 'ecfm-empty';
+      d.textContent = 'This folder is empty — import files with ⬆, or drop them here.';
+      list.appendChild(d);
+      return;
+    }
+    for (const f of files) {
+      const name = f.path.split('/').pop();
+      const row = document.createElement('div');
+      row.className = 'ecfm-row';
+      row.innerHTML = '<span class="ecfm-ico">' + iconFor(name) + '</span>'
+        + '<span class="ecfm-name" title="' + String(f.path).replace(/"/g, '&quot;') + '">' + name + '</span>'
+        + '<span class="ecfm-size">' + fmtSize(f.size) + '</span>';
+      const actions = document.createElement('span');
+      actions.className = 'ecfm-actions';
+
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.textContent = '⤴';
+      open.title = 'Open / import into the project';
+      open.addEventListener('click', async () => {
+        try {
+          const data = await ec.readFile(f.path);
+          await ec.addFile(new Blob([data]), name);
+          toast('Imported ' + name + '.');
+          refresh();
+        } catch (err) { toast('Open: ' + (err.message || err), true); }
+      });
+
+      const apply = document.createElement('button');
+      apply.type = 'button';
+      apply.textContent = '✨';
+      apply.title = 'Apply as an animation preset (.ffx) to the selected layer';
+      apply.addEventListener('click', async () => {
+        try {
+          await ec.execute('layer.apply_preset', { path: f.path });
+          toast('Preset applied to the selected layer.');
+        } catch (err) { toast('Apply preset: ' + (err.message || err), true); }
+      });
+
+      const dl = document.createElement('button');
+      dl.type = 'button';
+      dl.textContent = '⬇';
+      dl.title = 'Download to your device';
+      dl.addEventListener('click', async () => {
+        try {
+          const data = await ec.readFile(f.path);
+          const blob = new Blob([data]);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (err) { toast('Download: ' + (err.message || err), true); }
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '🗑';
+      del.title = 'Remove from browser storage';
+      del.addEventListener('click', async () => {
+        try {
+          await ec.removeStored(f.path);
+          toast('Removed ' + name + '.');
+          refresh();
+        } catch (err) { toast('Remove: ' + (err.message || err), true); }
+      });
+
+      actions.append(open, dl, del);
+      if (/\.ffx$/i.test(name)) actions.prepend(apply);
+      row.appendChild(actions);
+      list.appendChild(row);
+    }
+  }
+
+  function importFiles(fileList) {
+    const ec = window.effectcraft;
+    if (!ec || !ec.addFile) { toast('The app is still loading — try again in a moment.', true); return; }
+    if (!fileList || !fileList.length) return;
+    let pending = fileList.length;
+    [...fileList].forEach((file) => {
+      ec.addFile(file)
+        .catch((err) => toast((file.name || 'file') + ': ' + (err.message || err), true))
+        .finally(() => {
+          if (--pending === 0) { toast('Imported.'); refresh(); }
+        });
+    });
+  }
+
+  function build() {
+    win = document.createElement('div');
+    win.id = 'ec-fm-window';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'ecfm-toolbar';
+    const title = document.createElement('span');
+    title.className = 'ecfm-title';
+    title.textContent = '📁 Files';
+    toolbar.appendChild(title);
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.style.display = 'none';
+    win.appendChild(input);
+    const mk = (label, titleText, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.title = titleText;
+      b.addEventListener('click', fn);
+      toolbar.appendChild(b);
+      return b;
+    };
+    mk('⬆ Import', 'Import files into the project', () => input.click());
+    input.addEventListener('change', () => {
+      importFiles(input.files);
+      input.value = '';
+    });
+    mk('↻', 'Refresh', refresh);
+    mk('✕', 'Close', () => win.classList.remove('open'));
+    win.appendChild(toolbar);
+
+    list = document.createElement('div');
+    list.className = 'ecfm-list';
+    win.appendChild(list);
+
+    ['dragenter', 'dragover'].forEach((ev) => win.addEventListener(ev, (e) => { e.preventDefault(); win.classList.add('ecfm-drag'); }));
+    ['dragleave', 'drop'].forEach((ev) => win.addEventListener(ev, () => win.classList.remove('ecfm-drag')));
+    win.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importFiles(e.dataTransfer.files);
+    });
+
+    document.body.appendChild(win);
+  }
+
+  window.openFileManager = function () {
+    if (!win) build();
+    win.classList.add('open');
+    refresh();
+  };
 })();
 
 // iOS gets flat, instant overlays (cheaper to paint than shadows and animations).

@@ -193,6 +193,11 @@ pub fn session() -> Session {
         importer: Some(Arc::new(files::WebImporter { pool })),
         expr: Some(Arc::new(effectcraft_expr::Expressions)),
         expr_check: Some(effectcraft_expr::check_syntax),
+        // WebAssembly effect plug-ins render here too: the loader hook reads the plug-in's
+        // bytes (from the file table, through the services), so Effect ▸ plug-ins and
+        // `effect.plugins.install {path}` are not desktop-only.
+        plugin_loader: effectcraft_plugin::wasm_available().then_some(effectcraft_plugin::loader as effectcraft_engine::PluginLoader),
+        plugin_previewer: effectcraft_plugin::wasm_available().then_some(effectcraft_plugin::preview as effectcraft_engine::PluginPreviewer),
         exporter: Some(Arc::new(worker::WebExporter)),
         config: Some(Arc::new(persist::config())),
         offload: (!query_flag("noworkers")).then(|| {

@@ -1279,3 +1279,91 @@
 .ec-mod-frame .ec-mod-ico {
   font-size: 16px;
 }
+
+/* ================= File manager (the 📁 tool) ================= */
+#ec-fm-window {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 94vw);
+  height: min(480px, 80dvh);
+  display: none;
+  flex-direction: column;
+  z-index: 1000001;
+  border: 1px solid #3d414e;
+  border-radius: 10px;
+  background: #202228;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+  color: #e4e4e7;
+  font: 13px/1.4 var(--kb-font);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#ec-fm-window.open { display: flex; }
+
+#ec-fm-window.ecfm-drag { outline: 2px dashed #2d8ceb; outline-offset: -6px; }
+
+.ecfm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #18191f;
+  border-bottom: 1px solid #2e303a;
+}
+
+.ecfm-title { flex: 1; font-weight: 600; color: #ffffff; }
+
+.ecfm-toolbar button {
+  background: #343845;
+  border: 1px solid #484e5e;
+  color: #cfd2dc;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ecfm-list { flex: 1; overflow-y: auto; padding: 6px; }
+
+.ecfm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #272a33;
+  border: 1px solid #383c48;
+  margin-bottom: 4px;
+}
+
+.ecfm-ico { font-size: 16px; }
+
+.ecfm-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.ecfm-size { color: #8f929d; font-size: 10px; white-space: nowrap; }
+
+.ecfm-actions { display: flex; gap: 4px; }
+
+.ecfm-actions button {
+  background: #343845;
+  border: 1px solid #484e5e;
+  color: #cfd2dc;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ecfm-empty { color: #8f929d; text-align: center; padding: 24px 12px; font-size: 11.5px; }

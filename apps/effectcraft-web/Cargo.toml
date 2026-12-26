@@ -17,6 +17,9 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 craft-zip = { workspace = true }
 effectcraft-engine = { workspace = true }
+# The WebAssembly plug-in runtime (wasmi) and its loader hook: `wasm_available()` then reports
+# true on the web too, so Effect ▸ plug-ins and `effect.plugins.install` work here.
+effectcraft-plugin = { workspace = true, features = ["wasm"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
