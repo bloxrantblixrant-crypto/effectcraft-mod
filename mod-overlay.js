@@ -3913,13 +3913,16 @@ Task: [Describe the tool you want here]
     const savedPlace = (() => { try { return JSON.parse(localStorage.getItem('ecfm_win') || 'null'); } catch (_) { return null; } })();
     // Only restore a place that fits this screen: a size saved on a bigger device must not
     // push the window off a phone.
-    if (savedPlace && [savedPlace.x, savedPlace.y, savedPlace.w, savedPlace.h].every(Number.isFinite)
-      && savedPlace.w <= window.innerWidth && savedPlace.h <= window.innerHeight) {
+    } else {
+      // Phone-safe default: measured against the real viewport (the CSS vw units can be wider
+      // than the screen on scaled pages).
+      const w = Math.min(560, window.innerWidth * 0.94);
+      const h = Math.min(480, window.innerHeight * 0.8);
       win.style.transform = 'none';
-      win.style.left = Math.min(Math.max(0, savedPlace.x), window.innerWidth - 80) + 'px';
-      win.style.top = Math.min(Math.max(0, savedPlace.y), window.innerHeight - 40) + 'px';
-      win.style.width = savedPlace.w + 'px';
-      win.style.height = savedPlace.h + 'px';
+      win.style.left = Math.max(0, (window.innerWidth - w) / 2) + 'px';
+      win.style.top = Math.max(0, (window.innerHeight - h) / 2) + 'px';
+      win.style.width = w + 'px';
+      win.style.height = h + 'px';
     }
     const savePlace = () => {
       const r = win.getBoundingClientRect();
