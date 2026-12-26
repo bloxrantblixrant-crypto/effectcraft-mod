@@ -3354,7 +3354,8 @@ Task: [Describe the tool you want here]
       const d = document.createElement('div');
       d.className = 'ecfm-empty';
       d.textContent = query ? 'No matching files in this folder.'
-        : (cwd === 'recent:' ? 'Your recent files will show here.' : 'This folder is empty \u2014 drop files here or use System Picker.');
+        : (cwd === 'recent:' ? 'Your recent files will show here.'
+          : (cwd === 'pinned:' ? 'Pinned folders and files show here.' : 'This folder is empty \u2014 drop files here or use System Picker.'));
       listEl.appendChild(d);
       return;
     }
@@ -3551,6 +3552,7 @@ Task: [Describe the tool you want here]
   }
 
   async function routeOpen(f) {
+    if (f.dir) { cwd = f.path.endsWith('/') ? f.path : f.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); return; }
     const ec = window.effectcraft;
     if (!ec || !ec.execute) { toast('Storage access needed to browse device folders.', true); return; }
     rememberRecent(f.path);
