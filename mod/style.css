@@ -1734,3 +1734,99 @@
   max-height: none;
   border-radius: 0;
 }
+
+/* =========================================================================
+   Rebound File Manager — the engine's egui dark theme.
+   The Android port's window is egui with its default dark style (window fill
+   from_gray(27), panels from_gray(24), selection from_rgb(28,62,122)); the
+   theme here matches those exact values.
+   ========================================================================= */
+#ec-fm-window {
+  background: #1b1b1b;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.55);
+}
+
+#ec-fm-window .ecfm-titlebar { background: #181818; border-bottom: 1px solid #2c2c2c; }
+#ec-fm-window .ecfm-title { color: #d6d6d6; }
+
+/* Rebound's identity: the monochrome R badge, top-left. */
+.ecfm-rbadge {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e2e2;
+  color: #181818;
+  font: 800 10px/1 system-ui, sans-serif;
+  border-radius: 3px;
+}
+
+.ecfm-vec { background: #232323; color: #b4b4b4; border: none; }
+.ecfm-vec:active { background: #2f2f2f; color: #ffffff; }
+.ecfm-vec:last-child:active { background: #6a2320; color: #f2b8b5; }
+
+.ecfm-toolbar { border-bottom: 1px solid #2c2c2c; }
+.ecfm-toolbar button {
+  background: #232323;
+  border: 1px solid #2f2f2f;
+  color: #c8c8c8;
+  border-radius: 4px;
+}
+
+.ecfm-toolbar button:active { background: #2f2f2f; color: #ffffff; }
+
+.ecfm-chip { background: #232323; border: 1px solid #2f2f2f; color: #b4b4b4; border-radius: 4px; }
+.ecfm-chip.active { background: #1c3e7a; border-color: #2f5db3; color: #ffffff; }
+
+.ecfm-row { background: #202020; border: 1px solid #2c2c2c; border-radius: 4px; }
+#ec-fm-window .ecfm-row:active { background: #2a2a2a; }
+#ec-fm-window .ecfm-name { color: #d6d6d6; }
+#ec-fm-window .ecfm-typetext, #ec-fm-window .ecfm-size,
+#ec-fm-window .ecfm-items, #ec-fm-window .ecfm-hint, .ecfm-empty { color: #8a8a8a; }
+
+.ecfm-search, .ecfm-save-name {
+  background: #141414;
+  border: 1px solid #3a3a3a;
+  color: #e2e2e2;
+  border-radius: 4px;
+}
+
+.ecfm-search:focus, .ecfm-save-name:focus { border-color: #2f5db3; }
+
+.ecfm-crumbs { background: #141414; border: 1px solid #3a3a3a; }
+.ecfm-crumb { color: #b4b4b4; }
+.ecfm-crumb.here { background: #1c3e7a; color: #ffffff; }
+.ecfm-back { background: #232323; border: 1px solid #2f2f2f; color: #b4b4b4; }
+.ecfm-back:active { background: #2f2f2f; color: #ffffff; }
+
+.ecfm-save-btn { background: #1c3e7a; border: 1px solid #2f5db3; color: #ffffff; }
+
+.ecfm-actions button { background: #232323; border: 1px solid #2f2f2f; color: #b4b4b4; }
+.ecfm-actions button:active { background: #2f2f2f; color: #ffffff; }
+
+.ecfm-cols { border-bottom: 1px solid #2c2c2c; }
+.ecfm-col { color: #8a8a8a; }
+.ecfm-col.on { color: #d6d6d6; }
+
+.ecfm-statusbar { border-top: 1px solid #2c2c2c; }
+
+.ecfm-grip { color: #6f6f6f; }
+.ecfm-grip:active { color: #c8c8c8; background: rgb(255 255 255 / 0.06); }
+.ecfm-resize { color: #6f6f6f; }
+.ecfm-resize:active { color: #c8c8c8; }
+
+/* The FILES pill takes the same theme: dark, monochrome, no blue. */
+#ecfm-fab {
+  background: #232323;
+  border: 1px solid #4a4a4a;
+  color: #e2e2e2;
+  letter-spacing: 0.1em;
+}
+
+#ecfm-fab:active { background: #2f2f2f; }
+
+.ecfm-ghost { background: #1c3e7a; border-color: #2f5db3; }

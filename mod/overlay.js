@@ -3939,9 +3939,10 @@ Task: [Describe the tool you want here]
     // Desktop-style title bar with the vector chrome of the Android port.
     const tb = document.createElement('div');
     tb.className = 'ecfm-titlebar';
+    // Rebound's identity: the monochrome R badge, top-left of the title bar.
     const tbIcon = document.createElement('span');
-    tbIcon.className = 'ecfm-tbicon';
-    tbIcon.textContent = '\ud83d\udcc1';
+    tbIcon.className = 'ecfm-rbadge';
+    tbIcon.textContent = 'R';
     tb.appendChild(tbIcon);
     titleEl = document.createElement('span');
     titleEl.className = 'ecfm-title';
