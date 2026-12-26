@@ -1550,11 +1550,14 @@
 
 /* Minimize rolls the window up to its title bar; maximize fills the viewport. */
 #ec-fm-window.ecfm-min .ecfm-toolbar,
+#ec-fm-window.ecfm-min .ecfm-addrbar,
 #ec-fm-window.ecfm-min .ecfm-chips,
 #ec-fm-window.ecfm-min .ecfm-search-row,
 #ec-fm-window.ecfm-min .ecfm-save-row,
+#ec-fm-window.ecfm-min .ecfm-cols,
 #ec-fm-window.ecfm-min .ecfm-list,
-#ec-fm-window.ecfm-min .ecfm-footer {
+#ec-fm-window.ecfm-min .ecfm-statusbar,
+#ec-fm-window.ecfm-min .ecfm-resize {
   display: none;
 }
 
@@ -1562,6 +1565,149 @@
   height: auto;
   min-height: 0;
 }
+
+/* The Windows address bar: Back, the clickable path crumbs, and the Search box. */
+.ecfm-addrbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #2e303a;
+}
+
+.ecfm-back {
+  width: 26px;
+  height: 24px;
+  flex: none;
+  border: 1px solid #3c404f;
+  border-radius: 4px;
+  background: #2b2e38;
+  color: #cfd2dc;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ecfm-back:active { background: #3c404f; color: #fff; }
+
+.ecfm-crumbs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #18191f;
+  border: 1px solid #373a46;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.ecfm-crumb {
+  background: none;
+  border: none;
+  color: #cfd2dc;
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.ecfm-crumb:active { background: rgb(255 255 255 / 0.1); }
+.ecfm-crumb.here { color: #ffffff; background: rgb(255 255 255 / 0.08); }
+
+.ecfm-crumbs-sep { color: #6b7280; font-size: 10px; flex: none; }
+
+.ecfm-addrbar .ecfm-search {
+  width: 132px;
+  flex: none;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* The Windows Details-view column headers. */
+.ecfm-cols {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border-bottom: 1px solid #2e303a;
+}
+
+.ecfm-col {
+  background: none;
+  border: none;
+  color: #9aa0ad;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.ecfm-col-name { flex: 1; text-align: left; }
+.ecfm-col-type { width: 96px; text-align: left; }
+.ecfm-col-size { width: 64px; text-align: right; }
+.ecfm-col.on { color: #e4e4e7; }
+
+.ecfm-typetext {
+  width: 96px;
+  flex: none;
+  color: #8f929d;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .ecfm-typetext, .ecfm-col-type { display: none; }
+}
+
+#ec-fm-window .ecfm-size { width: 64px; flex: none; text-align: right; }
+
+/* The Windows status bar: item count on the left, the hint on the right. */
+.ecfm-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  border-top: 1px solid #2e303a;
+  color: #8f929d;
+  font-size: 10px;
+}
+
+.ecfm-items { flex: none; }
+
+.ecfm-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Drag the window by its title bar. */
+.ecfm-titlebar { touch-action: none; }
+.ecfm-tbicon { font-size: 12px; flex: none; }
+
+/* The corner resize grip. */
+.ecfm-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  color: #6b7280;
+  font: 12px/20px system-ui, sans-serif;
+  text-align: right;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding-right: 2px;
+}
+
+.ecfm-resize:active { color: #d1d5db; }
 
 #ec-fm-window.ecfm-max {
   left: 0 !important;

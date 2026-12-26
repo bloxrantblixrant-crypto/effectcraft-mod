@@ -3252,6 +3252,46 @@ Task: [Describe the tool you want here]
   let minimized = false;
   let maximized = false;
 
+  // Windows Explorer chrome: a navigation history, sortable columns and the crumbs bar.
+  const TYPE_NAMES = { DIR: 'File folder', AEX: 'AE Project', ZXP: 'ZXP Package', JSX: 'Script', FFX: 'Preset', PRJ: 'Project', PLG: 'Effect plug-in', IMG: 'Image', AUD: 'Audio', VID: 'Video', '\u00b7': 'File' };
+  const GROUP_NAMES = { projects: 'Projects', presets: 'Presets', scripts: 'Scripts', plugins: 'Plug-ins' };
+  let sortKey = 'name';
+  let sortDir = 1;
+  let hist = [];
+  let histIdx = -1;
+  let crumbsEl = null;
+  let itemsEl = null;
+  let heads = null;
+  try { const s = JSON.parse(localStorage.getItem('ecfm_sort') || 'null'); if (s && ['name', 'type', 'size'].includes(s.key)) { sortKey = s.key; sortDir = s.dir === -1 ? -1 : 1; } } catch (_) {}
+
+  function crumbName(c) {
+    if (!c) return 'Rebound';
+    if (c === 'pinned:') return 'Pinned';
+    if (c === 'recent:') return 'Recent';
+    if (c.startsWith('group:')) return GROUP_NAMES[c.slice(6)] || c.slice(6);
+    return c.replace(/\/$/, '').split('/').pop() || c;
+  }
+
+  function navigate(next) {
+    if (next !== cwd) {
+      hist = hist.slice(0, histIdx + 1);
+      hist.push(cwd);
+      histIdx = hist.length - 1;
+      cwd = next;
+    }
+    if (filter !== 'all') { filter = 'all'; resetChips(); }
+    render();
+    refresh();
+  }
+
+  function goBack() {
+    if (histIdx < 0) return;
+    cwd = hist[histIdx--];
+    if (filter !== 'all') { filter = 'all'; resetChips(); }
+    render();
+    refresh();
+  }
+
   // The Android port's exact window titles (from its engine binary), one per mode.
   const MODES = {
     open: 'Rebound Files \u2013 Import / Open',
@@ -3392,6 +3432,14 @@ Task: [Describe the tool you want here]
     let entries = currentEntries();
     if (filter !== 'all') entries = entries.filter((e) => e.dir || (e.type && e.type.group === filter));
     if (query) entries = entries.filter((e) => e.name.toLowerCase().includes(query));
+    // Windows Details view: folders first, then the chosen column's order.
+    const dirFirst = (a, b) => (b.dir ? 1 : 0) - (a.dir ? 1 : 0);
+    if (sortKey === 'name') entries.sort((a, b) => dirFirst(a, b) || sortDir * a.name.localeCompare(b.name));
+    else if (sortKey === 'type') entries.sort((a, b) => dirFirst(a, b) || sortDir * (a.dir ? '' : a.type.badge).localeCompare(b.dir ? '' : b.type.badge) || a.name.localeCompare(b.name));
+    else entries.sort((a, b) => dirFirst(a, b) || sortDir * ((a.size || 0) - (b.size || 0)) || a.name.localeCompare(b.name));
+    renderCrumbs();
+    renderHeads();
+    if (itemsEl) itemsEl.textContent = entries.length + ' item' + (entries.length === 1 ? '' : 's');
     listEl.textContent = '';
     if (!entries.length) {
       const d = document.createElement('div');
@@ -3409,7 +3457,8 @@ Task: [Describe the tool you want here]
       row.innerHTML = '<span class="ecfm-grip" title="Drag onto the editor">::</span>'
         + '<span class="ecfm-badge ecfm-badge-' + (e.dir ? 'DIR' : e.type.badge) + '">' + (e.dir ? 'DIR' : e.type.badge) + '</span>'
         + '<span class="ecfm-name" title="' + String(e.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '\u2605 ' : '') + e.name + '</span>'
-        + '<span class="ecfm-size">' + (e.dir ? 'folder' : fmtSize(e.size)) + '</span>';
+        + '<span class="ecfm-typetext">' + (e.dir ? 'File folder' : (TYPE_NAMES[e.type.badge] || 'File')) + '</span>'
+        + '<span class="ecfm-size">' + (e.dir ? '' : fmtSize(e.size)) + '</span>';
       const actions = document.createElement('span');
       actions.className = 'ecfm-actions';
       const mk = (label, titleText, fn) => {
@@ -3421,7 +3470,7 @@ Task: [Describe the tool you want here]
         return b;
       };
       if (e.dir) {
-        actions.appendChild(mk('\u2192', 'Enter Folder', () => { cwd = e.path.endsWith('/') ? e.path : e.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); }));
+        actions.appendChild(mk('\u2192', 'Enter Folder', () => navigate(e.path.endsWith('/') ? e.path : e.path + '/')));
       } else {
         actions.appendChild(mk(isPinned ? '\u2606' : '\u2605', isPinned ? 'Unpin' : 'Pin', () => {
           setPinned(isPinned ? pinned().filter((p) => p !== e.path) : pinned().concat([e.path]));
@@ -3454,7 +3503,7 @@ Task: [Describe the tool you want here]
       row.appendChild(actions);
 
       // Double-click opens (the Android port's way); a dir row enters the folder.
-      const openIt = () => { if (e.dir) { cwd = e.path.endsWith('/') ? e.path : e.path + '/'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); } else routeOpen(e); };
+      const openIt = () => { if (e.dir) navigate(e.path.endsWith('/') ? e.path : e.path + '/'); else routeOpen(e); };
       row.addEventListener('dblclick', openIt);
       let lastTap = 0;
       row.addEventListener('pointerdown', (ev) => {
@@ -3502,6 +3551,45 @@ Task: [Describe the tool you want here]
   function resetChips() {
     if (!win) return;
     win.querySelectorAll('.ecfm-chip').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
+  }
+
+  // The Windows address bar: clickable path crumbs.
+  function renderCrumbs() {
+    if (!crumbsEl) return;
+    crumbsEl.textContent = '';
+    const segs = [];
+    if (cwd === 'pinned:' || cwd === 'recent:' || cwd.startsWith('group:')) { segs.push(''); segs.push(cwd); }
+    else if (cwd) {
+      segs.push('');
+      let acc = '';
+      for (const part of cwd.replace(/\/$/, '').split('/')) { acc += part + '/'; segs.push(acc); }
+    } else segs.push('');
+    segs.forEach((seg, i) => {
+      if (i) {
+        const sep = document.createElement('span');
+        sep.className = 'ecfm-crumbs-sep';
+        sep.textContent = '\u203a';
+        crumbsEl.appendChild(sep);
+      }
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'ecfm-crumb';
+      c.textContent = crumbName(seg);
+      if (seg === cwd) c.classList.add('here');
+      c.addEventListener('click', () => navigate(seg));
+      crumbsEl.appendChild(c);
+    });
+  }
+
+  // The sortable Name / Type / Size column headers, with the sort arrow.
+  function renderHeads() {
+    if (!heads) return;
+    heads.querySelectorAll('.ecfm-col').forEach((c) => {
+      const on = c.dataset.key === sortKey;
+      c.classList.toggle('on', on);
+      const label = c.dataset.key === 'name' ? 'Name' : c.dataset.key === 'type' ? 'Type' : 'Size';
+      c.textContent = on ? label + (sortDir > 0 ? ' \u25b4' : ' \u25be') : label;
+    });
   }
 
   function moveGhost(x, y) {
@@ -3662,9 +3750,28 @@ Task: [Describe the tool you want here]
     win = document.createElement('div');
     win.id = 'ec-fm-window';
 
+    // Windows-style window chrome: drag the title bar to move, the corner grip to resize,
+    // and the window's place and size are remembered (like Rebound's panel layouts).
+    const savedPlace = (() => { try { return JSON.parse(localStorage.getItem('ecfm_win') || 'null'); } catch (_) { return null; } })();
+    if (savedPlace && [savedPlace.x, savedPlace.y, savedPlace.w, savedPlace.h].every(Number.isFinite)) {
+      win.style.transform = 'none';
+      win.style.left = savedPlace.x + 'px';
+      win.style.top = savedPlace.y + 'px';
+      win.style.width = savedPlace.w + 'px';
+      win.style.height = savedPlace.h + 'px';
+    }
+    const savePlace = () => {
+      const r = win.getBoundingClientRect();
+      try { localStorage.setItem('ecfm_win', JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) })); } catch (_) {}
+    };
+
     // Desktop-style title bar with the vector chrome of the Android port.
     const tb = document.createElement('div');
     tb.className = 'ecfm-titlebar';
+    const tbIcon = document.createElement('span');
+    tbIcon.className = 'ecfm-tbicon';
+    tbIcon.textContent = '\ud83d\udcc1';
+    tb.appendChild(tbIcon);
     titleEl = document.createElement('span');
     titleEl.className = 'ecfm-title';
     titleEl.textContent = MODES[mode];
@@ -3691,6 +3798,50 @@ Task: [Describe the tool you want here]
     });
     vec('\u2715', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
     win.appendChild(tb);
+    tb.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || maximized || minimized) return;
+      e.preventDefault();
+      const r = win.getBoundingClientRect();
+      const ox = e.clientX - r.left, oy = e.clientY - r.top;
+      win.style.transform = 'none';
+      win.style.left = r.left + 'px';
+      win.style.top = r.top + 'px';
+      try { tb.setPointerCapture(e.pointerId); } catch (_) {}
+      const onMove = (mv) => {
+        win.style.left = Math.min(Math.max(80 - r.width, mv.clientX - ox), window.innerWidth - 80) + 'px';
+        win.style.top = Math.min(Math.max(0, mv.clientY - oy), window.innerHeight - 40) + 'px';
+      };
+      const onUp = () => {
+        tb.removeEventListener('pointermove', onMove);
+        tb.removeEventListener('pointerup', onUp);
+        tb.removeEventListener('pointercancel', onUp);
+        savePlace();
+      };
+      tb.addEventListener('pointermove', onMove);
+      tb.addEventListener('pointerup', onUp);
+      tb.addEventListener('pointercancel', onUp);
+    });
+
+    // The Windows address bar: Back, the clickable path crumbs, and the Search box.
+    const addr = document.createElement('div');
+    addr.className = 'ecfm-addrbar';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'ecfm-back';
+    back.textContent = '\u25c4';
+    back.title = 'Back';
+    back.addEventListener('click', goBack);
+    addr.appendChild(back);
+    crumbsEl = document.createElement('div');
+    crumbsEl.className = 'ecfm-crumbs';
+    addr.appendChild(crumbsEl);
+    searchEl = document.createElement('input');
+    searchEl.type = 'search';
+    searchEl.className = 'ecfm-search';
+    searchEl.placeholder = 'Search...';
+    searchEl.addEventListener('input', () => { query = searchEl.value.trim().toLowerCase(); render(); });
+    addr.appendChild(searchEl);
+    win.appendChild(addr);
 
     // Toolbar: the Android port's exact buttons \u2014 Up Refresh Pin Pinned System Picker Close,
     // plus the mode's own action.
@@ -3714,13 +3865,12 @@ Task: [Describe the tool you want here]
     const ACTION = { open: 'Import / Open', openProject: 'Open Project', scripts: 'Run / Install Script', folder: 'Use This Folder', panels: 'Import / Open' };
     if (ACTION[mode]) tbBtn(ACTION[mode], 'Pick with the system file picker', () => input.click());
     tbBtn('Up', 'Up one folder (back to the roots)', () => {
-      if (cwd && cwd !== 'pinned:' && !cwd.startsWith('group:')) {
+      if (!cwd || cwd === 'pinned:' || cwd.startsWith('group:') || cwd === 'recent:') navigate('');
+      else {
         const parent = cwd.replace(/\/$/, '').split('/');
         parent.pop();
-        cwd = parent.length ? parent.join('/') + '/' : '';
-      } else cwd = '';
-      if (filter !== 'all') { filter = 'all'; resetChips(); }
-      render();
+        navigate(parent.length ? parent.join('/') + '/' : '');
+      }
     });
     tbBtn('\u21bb', 'Refresh', refresh);
     tbBtn('Pin', 'Pin the current folder to Pinned', () => {
@@ -3728,7 +3878,7 @@ Task: [Describe the tool you want here]
       if (!pinned().includes(cwd)) setPinned(pinned().concat([cwd]));
       toast('Pinned ' + cwd);
     });
-    tbBtn('Pinned', 'The pinned roots', () => { cwd = 'pinned:'; if (filter !== 'all') { filter = 'all'; resetChips(); } render(); });
+    tbBtn('Pinned', 'The pinned roots', () => navigate('pinned:'));
     tbBtn('System Picker', 'Pick with the system file picker', () => input.click());
     tbBtn('\u2715 Close', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
     win.appendChild(toolbar);
@@ -3751,17 +3901,6 @@ Task: [Describe the tool you want here]
     }
     win.appendChild(chips);
 
-    // Search.
-    const searchRow = document.createElement('div');
-    searchRow.className = 'ecfm-search-row';
-    searchEl = document.createElement('input');
-    searchEl.type = 'search';
-    searchEl.className = 'ecfm-search';
-    searchEl.placeholder = 'Search...';
-    searchEl.addEventListener('input', () => { query = searchEl.value.trim().toLowerCase(); render(); });
-    searchRow.appendChild(searchEl);
-    win.appendChild(searchRow);
-
     // Save row (Save modes).
     saveRow = document.createElement('div');
     saveRow.className = 'ecfm-save-row';
@@ -3781,16 +3920,70 @@ Task: [Describe the tool you want here]
     saveRow.appendChild(saveBtn);
     win.appendChild(saveRow);
 
+    // The Windows Details-view column headers: click to sort by name, type or size.
+    heads = document.createElement('div');
+    heads.className = 'ecfm-cols';
+    for (const [key, label] of [['name', 'Name'], ['type', 'Type'], ['size', 'Size']]) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'ecfm-col ecfm-col-' + key;
+      c.dataset.key = key;
+      c.textContent = label;
+      c.addEventListener('click', () => {
+        if (sortKey === key) sortDir = -sortDir;
+        else { sortKey = key; sortDir = 1; }
+        try { localStorage.setItem('ecfm_sort', JSON.stringify({ key: sortKey, dir: sortDir })); } catch (_) {}
+        renderHeads();
+        render();
+      });
+      heads.appendChild(c);
+    }
+    win.appendChild(heads);
+
     // The file list.
     listEl = document.createElement('div');
     listEl.className = 'ecfm-list';
     win.appendChild(listEl);
 
-    // The footer hint of the Android port, word for word.
-    const footer = document.createElement('div');
-    footer.className = 'ecfm-footer';
-    footer.textContent = 'Double-click to open \u00b7 Drag file (or :: grip) onto editor';
-    win.appendChild(footer);
+    // The Windows status bar: the item count, and the Android port's footer hint.
+    const status = document.createElement('div');
+    status.className = 'ecfm-statusbar';
+    itemsEl = document.createElement('span');
+    itemsEl.className = 'ecfm-items';
+    status.appendChild(itemsEl);
+    const hint = document.createElement('span');
+    hint.className = 'ecfm-hint';
+    hint.textContent = 'Double-click to open \u00b7 Drag file (or :: grip) onto editor';
+    status.appendChild(hint);
+    win.appendChild(status);
+
+    // The corner resize grip.
+    const gripEl = document.createElement('div');
+    gripEl.className = 'ecfm-resize';
+    gripEl.title = 'Resize the window';
+    gripEl.textContent = '\u25e2';
+    gripEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (maximized) return;
+      const r = win.getBoundingClientRect();
+      const sx = e.clientX, sy = e.clientY, sw = r.width, sh = r.height;
+      try { gripEl.setPointerCapture(e.pointerId); } catch (_) {}
+      const onMove = (mv) => {
+        win.style.transform = 'none';
+        win.style.width = Math.max(320, sw + mv.clientX - sx) + 'px';
+        win.style.height = Math.max(260, sh + mv.clientY - sy) + 'px';
+      };
+      const onUp = () => {
+        gripEl.removeEventListener('pointermove', onMove);
+        gripEl.removeEventListener('pointerup', onUp);
+        gripEl.removeEventListener('pointercancel', onUp);
+        savePlace();
+      };
+      gripEl.addEventListener('pointermove', onMove);
+      gripEl.addEventListener('pointerup', onUp);
+      gripEl.addEventListener('pointercancel', onUp);
+    });
+    win.appendChild(gripEl);
 
     ['dragenter', 'dragover'].forEach((ev) => win.addEventListener(ev, (e) => { e.preventDefault(); win.classList.add('ecfm-drag'); }));
     ['dragleave', 'drop'].forEach((ev) => win.addEventListener(ev, () => win.classList.remove('ecfm-drag')));
@@ -3801,6 +3994,7 @@ Task: [Describe the tool you want here]
 
     document.body.appendChild(win);
     chips.querySelector('.ecfm-chip').classList.add('active');
+    renderHeads();
   }
 
   window.openFileManager = function (nextMode, saveAsName) {
