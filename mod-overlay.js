@@ -3160,108 +3160,167 @@ Task: [Describe the tool you want here]
   }
 
   let win = null;
-  let list = null;
+  let titleEl = null;
+  let listEl = null;
+  let saveRow = null;
+  let saveName = null;
+  let searchEl = null;
+  let filesCache = [];
 
-  function iconFor(name) {
+  let mode = 'open';   // open | save | scripts | output
+  let filter = 'all';  // all | media | projects | presets | scripts | plugins
+  let query = '';
+  let minimized = false;
+  let maximized = false;
+
+  // The window titles of the Android port's Files window, one per mode.
+  const MODES = {
+    open: 'Rebound Files — Import / Open',
+    openProject: 'Rebound Files — Open Project',
+    save: 'Rebound Files — Save',
+    scripts: 'Rebound Files — Scripts & Panels',
+    output: 'Rebound Files — Save Script Output',
+  };
+
+  // Its filter chips.
+  const FILTERS = [
+    ['all', 'All'], ['media', 'Media'], ['projects', 'Projects'],
+    ['presets', 'Presets'], ['scripts', 'Scripts'], ['plugins', 'Plugins'],
+  ];
+
+  function typeOf(name) {
     const ext = (name.split('.').pop() || '').toLowerCase();
-    if (ext === 'ecproj') return '🎬';
-    if (['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'].includes(ext)) return '🎞️';
-    if (['wav', 'mp3', 'aac', 'flac', 'ogg', 'm4a', 'opus'].includes(ext)) return '🎵';
-    if (ext === 'ffx') return '✨';
-    if (ext === 'jsx' || ext === 'js') return '🧩';
-    if (ext === 'wasm' || ext === 'wat') return '🔌';
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'exr', 'psd', 'ai', 'tga'].includes(ext)) return '🖼️';
-    return '📄';
+    if (['aep', 'aepx', 'aegraphic'].includes(ext)) return { badge: 'AE', group: 'projects' };
+    if (['ecproj', 'ecpreset', 'prj'].includes(ext)) return { badge: 'PRJ', group: 'projects' };
+    if (ext === 'ffx') return { badge: 'FFX', group: 'presets' };
+    if (ext === 'jsx' || ext === 'js') return { badge: 'JS', group: 'scripts' };
+    if (ext === 'wasm' || ext === 'wat') return { badge: 'PLG', group: 'plugins' };
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'exr', 'psd', 'ai', 'tga'].includes(ext)) return { badge: 'IMG', group: 'media' };
+    if (['wav', 'mp3', 'aac', 'flac', 'ogg', 'm4a', 'opus'].includes(ext)) return { badge: 'AUD', group: 'media' };
+    if (['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'].includes(ext)) return { badge: 'VID', group: 'media' };
+    return { badge: '·', group: 'all' };
   }
 
   function fmtSize(n) {
     if (!Number.isFinite(n)) return '';
-    if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
-    if (n > 1024) return (n / 1024).toFixed(1) + ' KB';
-    return n + ' B';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' · GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' · MB';
+    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + ' · KB';
+    return n + ' · B';
+  }
+
+  function pinned() {
+    try { return JSON.parse(localStorage.getItem('ecfm_pinned') || '[]'); } catch (_) { return []; }
+  }
+
+  function setPinned(paths) {
+    try { localStorage.setItem('ecfm_pinned', JSON.stringify(paths)); } catch (_) {}
   }
 
   async function refresh() {
-    if (!list) return;
+    if (!listEl) return;
     window.__ecmodFilesRefresh = refresh;
     const ec = window.effectcraft;
-    const files = ec && ec.files ? await ec.files().catch(() => []) : [];
-    list.textContent = '';
+    filesCache = ec && ec.files ? await ec.files().catch(() => []) : [];
+    render();
+  }
+
+  function render() {
+    if (!listEl) return;
+    const pins = pinned();
+    let files = filesCache.map((f) => ({ ...f, name: String(f.path).split('/').pop(), type: typeOf(String(f.path).split('/').pop()) }));
+    if (filter !== 'all') files = files.filter((f) => f.type.group === filter);
+    if (query) files = files.filter((f) => f.name.toLowerCase().includes(query));
+    files.sort((a, b) => {
+      const pa = pins.includes(a.path) ? 0 : 1;
+      const pb = pins.includes(b.path) ? 0 : 1;
+      return pa - pb || a.name.localeCompare(b.name);
+    });
+    listEl.textContent = '';
     if (!files.length) {
       const d = document.createElement('div');
       d.className = 'ecfm-empty';
-      d.textContent = 'This folder is empty — import files with ⬆, or drop them here.';
-      list.appendChild(d);
+      d.textContent = query ? 'Nothing matches the search.' : 'This folder is empty — import files with ⬆, or drop them here.';
+      listEl.appendChild(d);
       return;
     }
     for (const f of files) {
-      const name = f.path.split('/').pop();
+      const isPinned = pins.includes(f.path);
       const row = document.createElement('div');
       row.className = 'ecfm-row';
-      row.innerHTML = '<span class="ecfm-ico">' + iconFor(name) + '</span>'
-        + '<span class="ecfm-name" title="' + String(f.path).replace(/"/g, '&quot;') + '">' + name + '</span>'
+      row.innerHTML = '<span class="ecfm-badge ecfm-badge-' + f.type.badge + '">' + f.type.badge + '</span>'
+        + '<span class="ecfm-name" title="' + String(f.path).replace(/"/g, '&quot;') + '">' + (isPinned ? '★ ' : '') + f.name + '</span>'
         + '<span class="ecfm-size">' + fmtSize(f.size) + '</span>';
       const actions = document.createElement('span');
       actions.className = 'ecfm-actions';
+      const mk = (label, titleText, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.title = titleText;
+        b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        return b;
+      };
 
-      const open = document.createElement('button');
-      open.type = 'button';
-      open.textContent = '⤴';
-      open.title = 'Open / import into the project';
-      open.addEventListener('click', async () => {
+      actions.appendChild(mk(isPinned ? '☆' : '★', isPinned ? 'Unpin' : 'Pin', () => {
+        setPinned(isPinned ? pins.filter((p) => p !== f.path) : pins.concat([f.path]));
+        render();
+      }));
+
+      const openIt = async () => {
+        const ec = window.effectcraft;
+        if (!ec) { toast('The app is still loading.', true); return; }
         try {
-          const data = await ec.readFile(f.path);
-          await ec.addFile(new Blob([data]), name);
-          toast('Imported ' + name + '.');
-          refresh();
-        } catch (err) { toast('Open: ' + (err.message || err), true); }
+          if (f.type.group === 'projects' && f.name.endsWith('.ecproj')) {
+            await ec.execute('file.open', { path: f.path });
+            toast('Opened project ' + f.name + '.');
+          } else if (f.type.badge === 'JS') {
+            await ec.execute('window.scriptPanel', { name: f.name });
+            toast('Opened panel ' + f.name + '.');
+          } else if (f.type.badge === 'FFX') {
+            await ec.execute('layer.apply_preset', { path: f.path });
+            toast('Preset applied to the selected layer.');
+          } else if (f.type.badge === 'PLG') {
+            await ec.execute('effect.plugins.install', { path: f.path });
+            toast('Plug-in ' + f.name + ' registered.');
+          } else {
+            const data = await ec.readFile(f.path);
+            await ec.addFile(new Blob([data]), f.name);
+            toast('Imported ' + f.name + ' into the project.');
+          }
+        } catch (err) { toast((f.name || 'file') + ': ' + (err.message || err), true); }
+      };
+      row.addEventListener('dblclick', openIt);
+      let lastTap = 0;
+      row.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        const now = Date.now();
+        if (now - lastTap < 350) { e.preventDefault(); openIt(); lastTap = 0; } else lastTap = now;
       });
 
-      const apply = document.createElement('button');
-      apply.type = 'button';
-      apply.textContent = '✨';
-      apply.title = 'Apply as an animation preset (.ffx) to the selected layer';
-      apply.addEventListener('click', async () => {
+      if (mode !== 'save') actions.appendChild(mk('⤴', 'Open / import into the project', openIt));
+      actions.appendChild(mk('⬇', 'Download to your device', async () => {
         try {
-          await ec.execute('layer.apply_preset', { path: f.path });
-          toast('Preset applied to the selected layer.');
-        } catch (err) { toast('Apply preset: ' + (err.message || err), true); }
-      });
-
-      const dl = document.createElement('button');
-      dl.type = 'button';
-      dl.textContent = '⬇';
-      dl.title = 'Download to your device';
-      dl.addEventListener('click', async () => {
-        try {
-          const data = await ec.readFile(f.path);
+          const data = await window.effectcraft.readFile(f.path);
           const blob = new Blob([data]);
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = name;
+          a.download = f.name;
           a.dataset.ecSkip = '1';
           document.body.appendChild(a);
           a.click();
           a.remove();
         } catch (err) { toast('Download: ' + (err.message || err), true); }
-      });
-
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.textContent = '🗑';
-      del.title = 'Remove from browser storage';
-      del.addEventListener('click', async () => {
+      }));
+      actions.appendChild(mk('🗑', 'Remove from browser storage', async () => {
         try {
-          await ec.removeStored(f.path);
-          toast('Removed ' + name + '.');
+          await window.effectcraft.removeStored(f.path);
+          toast('Removed ' + f.name + '.');
           refresh();
         } catch (err) { toast('Remove: ' + (err.message || err), true); }
-      });
-
-      actions.append(open, dl, del);
-      if (/\.ffx$/i.test(name)) actions.prepend(apply);
+      }));
       row.appendChild(actions);
-      list.appendChild(row);
+      listEl.appendChild(row);
     }
   }
 
@@ -3279,16 +3338,56 @@ Task: [Describe the tool you want here]
     });
   }
 
+  function saveHere() {
+    const ec = window.effectcraft;
+    if (!ec) { toast('The app is still loading.', true); return; }
+    const name = (saveName.value || '').trim() || 'untitled.ecproj';
+    ec.execute('file.saveAs', { path: '/' + name })
+      .then(() => { toast('Saved ' + name + ' here.'); refresh(); })
+      .catch((err) => toast('Save: ' + (err.message || err), true));
+  }
+
   function build() {
     win = document.createElement('div');
     win.id = 'ec-fm-window';
+
+    // Desktop-style title bar with the vector chrome of the Android port.
+    const tb = document.createElement('div');
+    tb.className = 'ecfm-titlebar';
+    titleEl = document.createElement('span');
+    titleEl.className = 'ecfm-title';
+    titleEl.textContent = MODES[mode];
+    tb.appendChild(titleEl);
+    const vec = (label, titleText, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ecfm-vec';
+      b.textContent = label;
+      b.title = titleText;
+      b.addEventListener('click', fn);
+      tb.appendChild(b);
+      return b;
+    };
+    vec('–', 'Minimize (roll up to the title bar)', () => {
+      minimized = !minimized;
+      win.classList.toggle('ecfm-min', minimized);
+    });
+    vec('❐', 'Maximize / restore', () => {
+      maximized = !maximized;
+      win.classList.toggle('ecfm-max', maximized);
+    });
+    vec('✕', 'Close', () => { win.classList.remove('open', 'ecfm-min'); minimized = false; });
+    win.appendChild(tb);
+
+    // Toolbar: import, the system picker, up, refresh.
     const toolbar = document.createElement('div');
     toolbar.className = 'ecfm-toolbar';
-    const title = document.createElement('span');
-    title.className = 'ecfm-title';
-    title.textContent = '📁 Files';
-    toolbar.appendChild(title);
-    const mk = (label, titleText, fn) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.style.display = 'none';
+    win.appendChild(input);
+    const tbBtn = (label, titleText, fn) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
@@ -3297,23 +3396,71 @@ Task: [Describe the tool you want here]
       toolbar.appendChild(b);
       return b;
     };
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.style.display = 'none';
-    win.appendChild(input);
-    mk('⬆ Import', 'Import files into the project', () => input.click());
-    input.addEventListener('change', () => {
-      importFiles(input.files);
-      input.value = '';
-    });
-    mk('↻', 'Refresh', refresh);
-    mk('✕', 'Close', () => win.classList.remove('open'));
+    tbBtn('⬆ Import / Open', 'Import files into the project', () => input.click());
+    input.addEventListener('change', () => { importFiles(input.files); input.value = ''; });
+    tbBtn('System Picker', 'Pick with the system file picker', () => input.click());
+    tbBtn('⬆ Up', 'Back to all files', () => { filter = 'all'; query = ''; searchEl.value = ''; render(); });
+    tbBtn('↻ Refresh', 'Refresh', refresh);
     win.appendChild(toolbar);
 
-    list = document.createElement('div');
-    list.className = 'ecfm-list';
-    win.appendChild(list);
+    // Filter chips: All · Media · Projects · Presets · Scripts · Plugins.
+    const chips = document.createElement('div');
+    chips.className = 'ecfm-chips';
+    for (const [id, label] of FILTERS) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'ecfm-chip';
+      c.textContent = label;
+      c.dataset.filter = id;
+      c.addEventListener('click', () => {
+        filter = id;
+        chips.querySelectorAll('.ecfm-chip').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
+        render();
+      });
+      chips.appendChild(c);
+    }
+    win.appendChild(chips);
+
+    // Search.
+    const searchRow = document.createElement('div');
+    searchRow.className = 'ecfm-search-row';
+    searchEl = document.createElement('input');
+    searchEl.type = 'search';
+    searchEl.className = 'ecfm-search';
+    searchEl.placeholder = 'Search...';
+    searchEl.addEventListener('input', () => { query = searchEl.value.trim().toLowerCase(); render(); });
+    searchRow.appendChild(searchEl);
+    win.appendChild(searchRow);
+
+    // Save row (Save modes).
+    saveRow = document.createElement('div');
+    saveRow.className = 'ecfm-save-row';
+    const lbl = document.createElement('span');
+    lbl.textContent = 'File name:';
+    saveRow.appendChild(lbl);
+    saveName = document.createElement('input');
+    saveName.type = 'text';
+    saveName.className = 'ecfm-save-name';
+    saveName.placeholder = 'untitled.ecproj';
+    saveRow.appendChild(saveName);
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'ecfm-save-btn';
+    saveBtn.textContent = 'Save Here';
+    saveBtn.addEventListener('click', saveHere);
+    saveRow.appendChild(saveBtn);
+    win.appendChild(saveRow);
+
+    // The file list.
+    listEl = document.createElement('div');
+    listEl.className = 'ecfm-list';
+    win.appendChild(listEl);
+
+    // The footer hint of the Android port.
+    const footer = document.createElement('div');
+    footer.className = 'ecfm-footer';
+    footer.textContent = 'Double-click to open · Drag file onto editor';
+    win.appendChild(footer);
 
     ['dragenter', 'dragover'].forEach((ev) => win.addEventListener(ev, (e) => { e.preventDefault(); win.classList.add('ecfm-drag'); }));
     ['dragleave', 'drop'].forEach((ev) => win.addEventListener(ev, () => win.classList.remove('ecfm-drag')));
@@ -3323,10 +3470,17 @@ Task: [Describe the tool you want here]
     });
 
     document.body.appendChild(win);
+    chips.querySelector('.ecfm-chip').classList.add('active');
   }
 
-  window.openFileManager = function () {
+  window.openFileManager = function (nextMode, saveAsName) {
     if (!win) build();
+    if (nextMode && MODES[nextMode]) mode = nextMode;
+    titleEl.textContent = MODES[mode] || MODES.open;
+    saveRow.style.display = (mode === 'save' || mode === 'output') ? 'flex' : 'none';
+    if (saveAsName) saveName.value = saveAsName;
+    win.classList.remove('ecfm-min');
+    minimized = false;
     win.classList.add('open');
     refresh();
   };
