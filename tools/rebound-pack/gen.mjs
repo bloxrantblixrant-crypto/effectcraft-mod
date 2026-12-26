@@ -314,7 +314,7 @@ function build(p) {
       else if (/invert|solarize/i.test(name)) { effects.push(tint('ffffff', '000000')); }
       else if (/echo|split-screen|double exposure|strobe freeze|low-fps/i.test(name)) { effects.push(directional(0, k(30))); effects.push(exposure(k(6), 0.8)); }
       else if (/paint|brush/i.test(name)) effects.push(bilateral(k(12)));
-      else if (/film gate|weave/i.test(name)) { effects.push(shake(3, k(8))); layer = shake(3, k(8)); }
+      else if (/film gate|weave/i.test(name)) { layer = shake(3, k(8)); }
       else effects.push(huesat(k(40)));
       if (/glow|neon/i.test(name)) effects.push(glow(50, k(18), 2.0));
       break;
