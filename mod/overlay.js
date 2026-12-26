@@ -4459,7 +4459,7 @@ Task: [Describe the tool you want here]
       g($fy); g($cy); o('fsub'); st($fy);
       g($fx); g($fx); o('fmul'); g($fy); g($fy); o('fmul'); o('fadd'); o('fsqrt'); g($md); o('fdiv'); st($d);
       // f = max(0, 1 - amount*d*d)
-      g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
+      ff32(1); g($d); g($d); o('fmul'); g($amt); o('fmul'); o('fsub'); ff32(0); o('fmax'); st($f);
       for (const off of [0, 4, 8]) { // rgb only (alpha keeps itself)
         g($i); g($i); fload32(2, off); g($f); o('fmul'); fstore32(2, off);
       }
@@ -4572,14 +4572,16 @@ Task: [Describe the tool you want here]
     return ok > 0;
   }
 
-  // Install once per browser, as soon as the engine is up.
+  // Install once per session, as soon as the engine is up (registered plug-ins don't survive
+  // a reload, so every session re-registers them).
   let tries = 0;
   const timer = setInterval(async () => {
     tries++;
     try {
-      const done = localStorage.getItem('ec_wasm_plugins');
-      if (done) { clearInterval(timer); return; }
-      if (await installReboundPlugins(false)) clearInterval(timer);
+      if (await installReboundPlugins(false)) {
+        clearInterval(timer);
+        try { localStorage.setItem('ec_wasm_plugins', '1'); } catch (_) {}
+      }
     } catch (_) {}
     if (tries > 40) clearInterval(timer);
   }, 4000);
