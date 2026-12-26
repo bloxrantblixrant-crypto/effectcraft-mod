@@ -4321,7 +4321,7 @@ Task: [Describe the tool you want here]
       manifest: {
         api: 1, id: 'io.rebound.posterize', name: 'Rebound Posterize', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
         description: 'Posterizes the picture to a number of levels per channel, the Android port\u2019s first native-style WebAssembly plug-in.',
-        params: [{ id: 'levels', name: 'Levels', kind: { type: 'slider', default: 8, min: 2, max: 32, sliderMin: 2, sliderMax: 32, decimals: 0 } }],
+        params: [{ id: 'levels', name: 'Levels', type: 'slider', default: 8, min: 2, max: 32, sliderMin: 2, sliderMax: 32, decimals: 0 }],
       },
     },
     {
@@ -4330,9 +4330,9 @@ Task: [Describe the tool you want here]
         api: 1, id: 'io.rebound.duotone', name: 'Rebound Duotone', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
         description: 'Maps the luminance of every pixel onto two colours, blended with the original by Amount.',
         params: [
-          { id: 'amount', name: 'Amount', kind: { type: 'slider', default: 100, min: 0, max: 100 } },
-          { id: 'shadow', name: 'Shadow Colour', kind: { type: 'color', default: [0.04, 0.05, 0.15, 1] } },
-          { id: 'highlight', name: 'Highlight Colour', kind: { type: 'color', default: [1, 0.85, 0.45, 1] } },
+          { id: 'amount', name: 'Amount', type: 'slider', default: 100, min: 0, max: 100 },
+          { id: 'shadow', name: 'Shadow Colour', type: 'color', default: [0.04, 0.05, 0.15, 1] },
+          { id: 'highlight', name: 'Highlight Colour', type: 'color', default: [1, 0.85, 0.45, 1] },
         ],
       },
     },
@@ -4341,7 +4341,7 @@ Task: [Describe the tool you want here]
       manifest: {
         api: 1, id: 'io.rebound.vignette', name: 'Rebound Vignette', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
         description: 'Darkens the frame towards its corners, driven by the distance from the centre.',
-        params: [{ id: 'amount', name: 'Amount', kind: { type: 'slider', default: 60, min: 0, max: 100 } }],
+        params: [{ id: 'amount', name: 'Amount', type: 'slider', default: 60, min: 0, max: 100 }],
       },
     },
     {
@@ -4349,7 +4349,7 @@ Task: [Describe the tool you want here]
       manifest: {
         api: 1, id: 'io.rebound.strobe', name: 'Rebound Strobe', category: 'Rebound', version: '0.27.1', author: 'Rebound (web port)',
         description: 'Flickers the frame at a rate in steps per second \u2014 the club-strobe look that runs on the timeline.',
-        params: [{ id: 'rate', name: 'Rate', kind: { type: 'slider', default: 8, min: 1, max: 60, sliderMin: 1, sliderMax: 60, decimals: 0 } }],
+        params: [{ id: 'rate', name: 'Rate', type: 'slider', default: 8, min: 1, max: 60, sliderMin: 1, sliderMax: 60, decimals: 0 }],
       },
     },
   ];
