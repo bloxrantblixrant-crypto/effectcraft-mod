@@ -4394,63 +4394,67 @@ Task: [Describe the tool you want here]
     const o = (k) => { if (!OP[k]) throw new Error('missing opcode ' + k); p(OP[k]); };
 
     if (fx === 'posterize') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
       const $lv = L('lv', 1, 0x7d), $lv1 = L('lv1', 1, 0x7d), $v = L('v', 1, 0x7d);
       g(3); fload(3, 0); o('conv'); ff32(2); o('fmax'); st($lv);
       g($lv); ff32(1); o('fsub'); st($lv1);
       ii(0); st($i);
       g(1); g(2); o('imul'); st($n);
-      p(OP.block);
-      p(OP.loop);
-      g($i); g($n); o('igt'); p(OP.brIf(1)); // br $done when i >= n
-      ii(0); st($j);
-      p(OP.block);
-      p(OP.loop);
-      g($j); ii(4); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
-      g($a); fload32(2, 0); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); st($v);
-      g($a); g($v); fstore32(2, 0);
-      g($j); ii(1); o('iadd'); st($j);
-      p(OP.br(0));
-      p(OP.end);
+      p(OP.block); p(OP.loop);
+      g($i); g($n); o('igt'); p(OP.brIf(1));
+      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
+      for (let j = 0; j < 4; j++) {
+        g($b); ii(4 * j); o('iadd'); st($a);
+        g($a); fload32(2, 0); g($lv1); o('fmul'); ff32(0.5); o('fadd'); o('ffloor'); g($lv1); o('fdiv'); st($v);
+        g($a); g($v); fstore32(2, 0);
+      }
       g($i); ii(1); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'duotone') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
-      const $amt = L('amt', 1, 0x7d);
-      const $lum = L('lum', 1, 0x7d), $v = L('v', 1, 0x7d), $mix = L('mix', 1, 0x7d);
-      const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $b = L('b', 1, 0x7d);
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $amt = L('amt', 1, 0x7d), $lum = L('lum', 1, 0x7d), $v = L('v', 1, 0x7d), $mix = L('mix', 1, 0x7d);
+      const $r = L('r', 1, 0x7d), $gr = L('g', 1, 0x7d), $bl = L('bl', 1, 0x7d);
+      const $a0 = L('a0', 1, 0x7d), $a1 = L('a1', 1, 0x7d), $a2 = L('a2', 1, 0x7d);
+      const $b0 = L('b0', 1, 0x7d), $b1 = L('b1', 1, 0x7d), $b2 = L('b2', 1, 0x7d);
+      const $aj = L('aj', 1, 0x7d), $bj = L('bj', 1, 0x7d);
       // amount is an f64 in the params; demote to f32 and scale to 0..1
       g(3); fload(3, 0); o('conv'); ff32(100); o('fdiv'); st($amt);
+      g(3); fload(3, 8); o('conv'); st($a0);
+      g(3); fload(3, 16); o('conv'); st($a1);
+      g(3); fload(3, 24); o('conv'); st($a2);
+      g(3); fload(3, 40); o('conv'); st($b0);
+      g(3); fload(3, 48); o('conv'); st($b1);
+      g(3); fload(3, 56); o('conv'); st($b2);
       ii(0); st($i);
       g(1); g(2); o('imul'); st($n);
       p(OP.block); p(OP.loop);
       g($i); g($n); o('igt'); p(OP.brIf(1));
-      // lum
-      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 0); st($r);
-      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 4); st($gr);
-      g(0); g($i); ii(16); o('imul'); o('iadd'); fload32(2, 8); st($b);
-      g($r); ff32(0.2126); o('fmul'); g($gr); ff32(0.7152); o('fmul'); o('fadd'); g($b); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
-      ii(0); st($j);
-      p(OP.block); p(OP.loop);
-      g($j); ii(4); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
-      g($a); fload32(2, 0); st($v);
-      // The channel's colours come straight from the params: A at pp+8+8j, B at pp+40+8j.
-      // mix = lum*(B - A) + A; v = v + (mix - v)*amount (alpha blends with the colours' alpha).
-      g(3); g($j); ii(8); o('imul'); ii(8); o('iadd'); o('iadd'); fload(3, 0); o('conv'); st($mix);
-      g(3); g($j); ii(8); o('imul'); ii(40); o('iadd'); o('iadd'); fload(3, 0); o('conv'); g($mix); o('fsub'); g($lum); o('fmul'); g($mix); o('fadd'); st($mix);
-      g($v); g($mix); g($v); o('fsub'); g($amt); o('fmul'); o('fadd'); st($v);
-      g($a); g($v); fstore32(2, 0);
-      g($j); ii(1); o('iadd'); st($j);
-      p(OP.br(0));
-      p(OP.end);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
+      g($b); fload32(2, 0); st($r);
+      g($b); fload32(2, 4); st($gr);
+      g($b); fload32(2, 8); st($bl);
+      g($r); ff32(0.2126); o('fmul'); g($gr); ff32(0.7152); o('fmul'); o('fadd'); g($bl); ff32(0.0722); o('fmul'); o('fadd'); st($lum);
+      // per channel: A[j] at pp+8+8j, B[j] at pp+40+8j; mix = lum*(B-A)+A; v += (mix-v)*amount
+      const A = [$a0, $a1, $a2, null], B = [$b0, $b1, $b2, null];
+      for (let j = 0; j < 4; j++) {
+        g($b); ii(4 * j); o('iadd'); st($a);
+        g($a); fload32(2, 0); st($v);
+        if (j < 3) {
+          g(3); ii(8 + 8 * j); o('iadd'); fload(3, 0); o('conv'); st(A[j]);
+          g(3); ii(40 + 8 * j); o('iadd'); fload(3, 0); o('conv'); st(B[j]);
+          g($lum); g(B[j]); g(A[j]); o('fsub'); o('fmul'); g(A[j]); o('fadd'); st($mix);
+        } else {
+          g($lum); ii(0); o('fmul'); ii(0); o('fadd'); st($mix);
+        }
+        g($v); g($mix); g($v); o('fsub'); g($amt); o('fmul'); o('fadd'); st($v);
+        g($a); g($v); fstore32(2, 0);
+      }
       g($i); ii(1); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'vignette') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f), $v = L('v', 1, 0x7d);
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f), $v = L('v', 1, 0x7d);
       const $x = L('x', 1, 0x7f), $y = L('y', 1, 0x7f);
       const $amt = L('amt', 1, 0x7d), $cx = L('cx', 1, 0x7d), $cy = L('cy', 1, 0x7d), $md = L('md', 1, 0x7d);
       const $fx = L('fx', 1, 0x7d), $fy = L('fy', 1, 0x7d), $d = L('d', 1, 0x7d), $f = L('f', 1, 0x7d);
@@ -4472,39 +4476,32 @@ Task: [Describe the tool you want here]
       g($fx); g($fx); o('fmul'); g($fy); g($fy); o('fmul'); o('fadd'); o('fsqrt'); g($md); o('fdiv'); st($d);
       // f = max(0, 1 - amount*d*d)
       g($d); g($d); o('fmul'); g($amt); o('fmul'); ff32(1); o('fadd'); o('fsub'); ff32(0); o('fmax'); st($f);
-      ii(0); st($j);
-      p(OP.block); p(OP.loop);
-      g($j); ii(3); o('ige'); p(OP.brIf(1)); // rgb only (skip alpha)
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
-      g($a); fload32(2, 0); g($f); o('fmul'); st($v);
-      g($a); g($v); fstore32(2, 0);
-      g($j); ii(1); o('iadd'); st($j);
-      p(OP.br(0));
-      p(OP.end);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
+      for (let j = 0; j < 3; j++) { // rgb only (alpha keeps itself)
+        g($b); ii(4 * j); o('iadd'); st($a);
+        g($a); fload32(2, 0); g($f); o('fmul'); st($v);
+        g($a); g($v); fstore32(2, 0);
+      }
       g($i); ii(1); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
     } else if (fx === 'strobe') {
-      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $j = L('j', 1, 0x7f), $a = L('a', 1, 0x7f);
+      const $n = L('n', 1, 0x7f), $i = L('i', 1, 0x7f), $b = L('b', 1, 0x7f), $a = L('a', 1, 0x7f);
       const $rate = L('rate', 1, 0x7d), $f = L('f', 1, 0x7d), $ti = L('ti', 1, 0x7f), $v = L('v', 1, 0x7d);
       g(3); fload(3, 0); o('conv'); st($rate);
-      // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3
+      // ti = trunc(floor(time*rate)); f = (ti & 1) ? 1.0 : 0.3 — select, no branches
       g(5); g(3); o('fromf32'); o('dfmul'); o('dfloor'); o('trunc'); st($ti);
-      // f = (ti & 1) ? 1.0 : 0.3 — select, no branches
       ff32(1); ff32(0.3); g($ti); ii(1); o('iand'); o('sel'); st($f);
       ii(0); st($i);
       g(1); g(2); o('imul'); st($n);
       p(OP.block); p(OP.loop);
       g($i); g($n); o('igt'); p(OP.brIf(1));
-      ii(0); st($j);
-      p(OP.block); p(OP.loop);
-      g($j); ii(3); o('ige'); p(OP.brIf(1));
-      g(0); g($i); ii(16); o('imul'); o('iadd'); g($j); ii(4); o('imul'); o('iadd'); st($a);
-      g($a); fload32(2, 0); g($f); o('fmul'); st($v);
-      g($a); g($v); fstore32(2, 0);
-      g($j); ii(1); o('iadd'); st($j);
-      p(OP.br(0));
-      p(OP.end);
+      g(0); g($i); ii(16); o('imul'); o('iadd'); st($b);
+      for (let j = 0; j < 3; j++) { // rgb only (alpha keeps itself)
+        g($b); ii(4 * j); o('iadd'); st($a);
+        g($a); fload32(2, 0); g($f); o('fmul'); st($v);
+        g($a); g($v); fstore32(2, 0);
+      }
       g($i); ii(1); o('iadd'); st($i);
       p(OP.br(0));
       p(OP.end);
