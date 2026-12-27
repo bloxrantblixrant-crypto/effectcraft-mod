@@ -11,10 +11,14 @@ GitHub Actions — ready for sideloading with AltStore, SideStore or Sideloadly.
   `effectcraft_web_bg.wasm`, snippets, the Mod overlay).
 - The site is copied into `ios/Web/`, which XcodeGen packs into the app bundle as a
   folder reference.
-- The SwiftUI app loads `app://local/index.html` through a `WKURLSchemeHandler`
-  (`Sources/BundleHandler.swift`) that serves the bundle files with real MIME types —
-  `application/wasm` for the engine, which is what makes `WebAssembly.instantiateStreaming`
-  work offline. `file://` would block both.
+- The SwiftUI app starts a tiny loopback HTTP server (`Sources/LocalServer.swift`) and loads
+  `http://127.0.0.1:<port>/index.html`. Serving over loopback — instead of a custom URL
+  scheme — is what makes everything work inside WKWebView: ES-module scripts, web workers,
+  `fetch()`, `WebAssembly.instantiateStreaming` (the handler answers with
+  `application/wasm`) and IndexedDB all behave exactly as on the site. The server also sets
+  the cross-origin-isolation headers (COOP/COEP), so the engine's worker threads get
+  SharedArrayBuffer and render multithreaded. An `app://` scheme handler stays registered
+  as a fallback.
 - Exports and saved projects (the engine's `<a download>` clicks) are caught by
   `WKDownloadDelegate` and handed to the iOS share sheet, so renders land in the Files app.
 

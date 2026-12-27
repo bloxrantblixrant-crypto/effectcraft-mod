@@ -2,10 +2,19 @@ import SwiftUI
 import WebKit
 
 struct WebView: UIViewRepresentable {
+    /// The loopback server behind the app: started once, before the first load.
+    private static let server: LocalServer? = {
+        guard let root = Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) else { return nil }
+        let server = try? LocalServer(root: root)
+        server?.start()
+        return server
+    }()
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        // Fallback origin in case the loopback server could not start.
         config.setURLSchemeHandler(BundleHandler(), forURLScheme: "app")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -18,7 +27,12 @@ struct WebView: UIViewRepresentable {
         view.backgroundColor = .black
         view.scrollView.isScrollEnabled = false
         view.scrollView.bouncesZoom = false
-        view.load(URLRequest(url: URL(string: "app://local/index.html")!))
+
+        let port = Self.server?.port ?? 0
+        let url = port > 0
+            ? URL(string: "http://127.0.0.1:\(port)/index.html")
+            : URL(string: "app://local/index.html")
+        if let url { view.load(URLRequest(url: url)) }
         return view
     }
 
