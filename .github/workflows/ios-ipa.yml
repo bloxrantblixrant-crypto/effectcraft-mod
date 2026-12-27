@@ -94,6 +94,9 @@ jobs:
       - name: Package the unsigned .ipa
         run: |
           cd ios
+          # The bundle MUST carry the engine: fail loudly if the resources were dropped.
+          test -f build/Build/Products/Release-iphoneos/EffectCraftMod.app/Web/index.html
+          test -f build/Build/Products/Release-iphoneos/EffectCraftMod.app/Web/effectcraft_web_bg.wasm
           rm -rf Payload EffectCraftMod.ipa
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/EffectCraftMod.app Payload/
