@@ -872,6 +872,12 @@
         if (Math.abs(dx) + Math.abs(dy) < 8) return;
         setFloat(true);
       }
+      const titleEl = kb.querySelector('.ec-kb-title');
+      if (titleEl && !kbDrag.grabbing) {
+        kbDrag.grabbing = true;
+        kbDrag.titleText = titleEl.textContent;
+        titleEl.textContent = 'GRABBING (Drag to move)';
+      }
       const r = kb.getBoundingClientRect();
       const left = Math.max(4, Math.min(window.innerWidth - r.width - 4, r.left + dx));
       const top = Math.max(4, Math.min(window.innerHeight - 60, r.top + dy));
@@ -885,9 +891,19 @@
       if (kbDrag && kbDrag.moved && kb.classList.contains('ec-kb-float')) {
         try { localStorage.setItem('ec_kb_pos', Math.round(parseFloat(kb.style.left)) + ' ' + Math.round(parseFloat(kb.style.top))); } catch (_) {}
       }
+      if (kbDrag && kbDrag.grabbing) {
+        const titleEl = kb.querySelector('.ec-kb-title');
+        if (titleEl) titleEl.textContent = kbDrag.titleText;
+      }
       kbDrag = null;
     });
-    kbHeader.addEventListener('pointercancel', () => { kbDrag = null; });
+    kbHeader.addEventListener('pointercancel', () => {
+      if (kbDrag && kbDrag.grabbing) {
+        const titleEl = kb.querySelector('.ec-kb-title');
+        if (titleEl) titleEl.textContent = kbDrag.titleText;
+      }
+      kbDrag = null;
+    });
 
     // The ◢ corner resizes the keyboard; the height is remembered between sessions.
     const resizeBtn = document.getElementById('ec-kb-resize');
@@ -1083,6 +1099,7 @@
           <div style="display: flex; gap: 8px;">
             <button class="ec-dpi-preset-btn" id="ec-dpi-diag-btn" style="flex: none;">🧪 Self-Diagnostics</button>
             <button class="ec-dpi-preset-btn" id="ec-dpi-log-btn" style="flex: none;">⬇ Download Log</button>
+            <button class="ec-dpi-preset-btn" id="ec-dpi-clean-btn" style="flex: none;">🧹 Clean Now</button>
           </div>
           <div id="ec-dpi-diag" style="display: none;"></div>
           <div class="ec-hardware-info" id="ec-hw-info">
@@ -1120,6 +1137,32 @@
         ['ecmod.pos', 'ec_kb_h', 'ec_mouse_w', 'ec_panel_opacity', 'ec_kb_layout', 'ec_kb_float', 'ec_kb_pos'].forEach((k) => localStorage.removeItem(k));
       } catch (_) {}
       location.reload();
+    });
+
+    // Rebound's Auto Cache Storage "Clean Now": clear what the caches hold (the saved projects,
+    // settings and imports live in browser storage and are untouched).
+    document.getElementById('ec-dpi-clean-btn').addEventListener('click', async () => {
+      const el = document.getElementById('ec-dpi-diag');
+      el.style.display = 'block';
+      el.innerHTML = '<div style="color:#55a6f8; font-size:11px;">🧹 Cleaning the caches…</div>';
+      let cleared = 0;
+      try {
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+          cleared += keys.length;
+        }
+      } catch (_) {}
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          el.innerHTML = '<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px; line-height: 1.5;">🧹 Cleared ' + cleared + ' cache(s). Storage now holding about ' + Math.round((est.usage || 0) / 1048576) + ' MB (quota ' + Math.round((est.quota || 0) / 1048576) + ' MB). Saved projects and imports are untouched.</div>';
+        } else {
+          el.innerHTML = '<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px;">🧹 Cleared ' + cleared + ' cache(s).</div>';
+        }
+      } catch (_) {
+        el.innerHTML = '<div style="background: #193822; border: 1px solid #238636; border-radius: 6px; padding: 10px; color: #7ee787; font-size: 11.5px;">🧹 Cleared ' + cleared + ' cache(s).</div>';
+      }
     });
 
     // The 1-tap self-diagnostics and the crash/log download of the Android port.
@@ -2580,7 +2623,7 @@ Task: [Describe the tool you want here]
     els.status.textContent = text;
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () {
-      els.status.textContent = state.grab ? 'GRAB' : 'READY';
+      els.status.textContent = state.grab ? 'GRABBING (Drag to move)' : 'READY';
     }, 240);
   }
 
@@ -2810,7 +2853,7 @@ Task: [Describe the tool you want here]
     els.grab.classList.toggle('active', on);
     if (on) {
       pressButton(1);
-      els.status.textContent = 'GRAB';
+      els.status.textContent = 'GRABBING (Drag to move)';
     } else {
       releaseButton(1);
       els.status.textContent = 'READY';
@@ -2827,7 +2870,7 @@ Task: [Describe the tool you want here]
     try {
       localStorage.setItem('ec_mouse_fullpad', on ? '1' : '0');
     } catch (_) {}
-    els.status.textContent = on ? 'FULLPAD' : 'READY';
+    els.status.textContent = on ? 'FullPad ON (Touch anywhere)' : 'READY';
     renderCursor();
   }
 
@@ -3037,7 +3080,7 @@ Task: [Describe the tool you want here]
       '</div>',
       '<div id="ec-mouse-surface">',
       '<div class="ec-mouse-hint">Touchpad<br>',
-      'Tap=LMB &middot; 2xTap&amp;Drag=Grab<br>2F Tap=RMB &middot; 2F Drag=Scroll</div>',
+      '1F Move/Tap &middot; 2xTap Drag &middot; 2F RMB/Scroll</div>',
       '</div>',
       '<div id="ec-mouse-readout"><span id="ec-mouse-pos">0, 0</span>',
       '<span id="ec-mouse-status">READY</span></div>',
