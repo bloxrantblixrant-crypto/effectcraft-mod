@@ -8,7 +8,7 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Sources
-      - path: Assets.xcassets
+      - path: EffectCraftiOS/Assets.xcassets
       - path: Web
         type: folder
         buildPhase: resources
