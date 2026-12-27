@@ -1,173 +1,117 @@
+# Builds EffectCraft Mod as an unsigned .ipa for sideloading (AltStore / SideStore / Sideloadly):
+# 1. builds the web app (the Rust engine compiled to WebAssembly) fresh from this repository,
+# 2. wraps it in the SwiftUI shell under ios/ (WKWebView + app:// scheme handler),
+# 3. compiles the app unsigned with xcodebuild and publishes the .ipa as an artifact AND a release.
+# The "web" workflow does the same Linux build for the site; this one does it on macOS for the app.
+
 name: Build IPA
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+
 jobs:
   ipa:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: macos-latest
+    timeout-minutes: 150
+    env:
+      RUSTUP_TOOLCHAIN: "1.95"
+      # Size over speed: the smaller the engine, the faster the app starts.
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "z"
     steps:
       - uses: actions/checkout@v4
-      - name: Write the SwiftUI wrapper
+
+      - name: Install the Rust toolchain and the wasm + iOS targets
         run: |
-          mkdir -p ios/Sources
-          cat > ios/project.yml <<'FILE_END'
-          name: EffectCraftMod
-          options:
-            bundleIdPrefix: com.example
-          targets:
-            EffectCraftMod:
-              type: application
-              platform: iOS
-              deploymentTarget: "16.0"
-              sources:
-                - Sources
-                - path: Web
-                  type: folder
-              info:
-                path: Info.plist
-                properties:
-                  CFBundleDisplayName: EffectCraft Mod
-                  CFBundleShortVersionString: "1.0"
-                  CFBundleVersion: "1"
-                  UILaunchScreen: {}
-                  UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-                  UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.example.effectcraftmod
-                  TARGETED_DEVICE_FAMILY: "1,2"
-          FILE_END
-          cat > ios/Sources/App.swift <<'FILE_END'
-          import SwiftUI
+          rustup target add wasm32-unknown-unknown aarch64-apple-ios
+          rustc --version && cargo --version
 
-          @main
-          struct EffectCraftModApp: App {
-              var body: some Scene {
-                  WindowGroup {
-                      WebView()
-                          .ignoresSafeArea(.keyboard)
-                          .background(Color.black.ignoresSafeArea())
-                          .statusBarHidden()
-                  }
-              }
-          }
-          FILE_END
-          cat > ios/Sources/WebView.swift <<'FILE_END'
-          import SwiftUI
-          import WebKit
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: true
+          cache-on-failure: true
 
-          struct WebView: UIViewRepresentable {
-              func makeCoordinator() -> Coordinator { Coordinator() }
-
-              func makeUIView(context: Context) -> WKWebView {
-                  let config = WKWebViewConfiguration()
-                  config.setURLSchemeHandler(BundleHandler(), forURLScheme: "app")
-                  config.allowsInlineMediaPlayback = true
-                  config.mediaTypesRequiringUserActionForPlayback = []
-
-                  let view = WKWebView(frame: .zero, configuration: config)
-                  view.navigationDelegate = context.coordinator
-                  view.isOpaque = false
-                  view.backgroundColor = .black
-                  view.scrollView.isScrollEnabled = false
-                  view.load(URLRequest(url: URL(string: "app://local/index.html")!))
-                  return view
-              }
-
-              func updateUIView(_ view: WKWebView, context: Context) {}
-
-              /// Handles file exports: saves the download, then opens the share sheet.
-              final class Coordinator: NSObject, WKNavigationDelegate, WKDownloadDelegate {
-                  private var file: URL?
-
-                  func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                               decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-                      decisionHandler(action.shouldPerformDownload ? .download : .allow)
-                  }
-
-                  func webView(_ webView: WKWebView, navigationAction: WKNavigationAction,
-                               didBecome download: WKDownload) {
-                      download.delegate = self
-                  }
-
-                  func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
-                                suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
-                      let url = FileManager.default.temporaryDirectory.appendingPathComponent(suggestedFilename)
-                      try? FileManager.default.removeItem(at: url)
-                      file = url
-                      completionHandler(url)
-                  }
-
-                  func downloadDidFinish(_ download: WKDownload) {
-                      guard let file,
-                            let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                            let root = scene.windows.first?.rootViewController else { return }
-                      let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
-                      sheet.popoverPresentationController?.sourceView = root.view
-                      sheet.popoverPresentationController?.sourceRect =
-                          CGRect(x: root.view.bounds.midX, y: root.view.bounds.midY, width: 1, height: 1)
-                      root.present(sheet, animated: true)
-                  }
-              }
-          }
-          FILE_END
-          cat > ios/Sources/BundleHandler.swift <<'FILE_END'
-          import Foundation
-          import WebKit
-
-          /// Serves the bundled web build. file:// URLs cannot load WebAssembly properly.
-          final class BundleHandler: NSObject, WKURLSchemeHandler {
-              private let types = [
-                  "html": "text/html", "js": "text/javascript", "css": "text/css",
-                  "wasm": "application/wasm", "json": "application/json",
-                  "svg": "image/svg+xml", "png": "image/png"
-              ]
-
-              func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
-                  guard let url = task.request.url,
-                        let root = Bundle.main.resourceURL?.appendingPathComponent("Web") else { return }
-                  var path = String(url.path.drop(while: { $0 == "/" }))
-                  if path.hasPrefix("effectcraft-mod/") { path.removeFirst("effectcraft-mod/".count) }
-                  if path.isEmpty { path = "index.html" }
-
-                  let file = root.appendingPathComponent(path)
-                  let data = try? Data(contentsOf: file, options: .mappedIfSafe)
-                  let response = HTTPURLResponse(
-                      url: url, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
-                      headerFields: [
-                          "Content-Type": types[file.pathExtension] ?? "application/octet-stream",
-                          "Content-Length": String(data?.count ?? 0)
-                      ])!
-                  task.didReceive(response)
-                  task.didReceive(data ?? Data())
-                  task.didFinish()
-              }
-
-              func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
-          }
-          FILE_END
-      - name: Copy the web app
+      - name: Install the wasm-bindgen CLI (the version pinned in apps/effectcraft-web)
         run: |
-          mkdir ios/Web
-          rsync -a --exclude .git --exclude .github --exclude /ios ./ ios/Web/
+          curl -fL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/wasm-bindgen-0.2.129-aarch64-apple-darwin.tar.gz -o /tmp/wasm-bindgen.tar.gz
+          mkdir -p /tmp/wasm-bindgen
+          tar -xzf /tmp/wasm-bindgen.tar.gz -C /tmp/wasm-bindgen
+          sudo install /tmp/wasm-bindgen/wasm-bindgen-0.2.129-aarch64-apple-darwin/wasm-bindgen /usr/local/bin/wasm-bindgen
+          wasm-bindgen --version
+
+      - name: Install binaryen (wasm-opt shrinks the engine)
+        run: brew install binaryen
+
+      - name: Build the web app fresh from Rust
+        run: cargo xtask web
+
+      - name: Shrink the wasm with binaryen's size pass
+        run: |
+          wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals \
+            -o /tmp/effectcraft_web_bg.wasm target/web/dist/effectcraft_web_bg.wasm \
+            && mv /tmp/effectcraft_web_bg.wasm target/web/dist/effectcraft_web_bg.wasm
+          ls -la target/web/dist/effectcraft_web_bg.wasm
+
+      - name: Add the Mod overlay to the built site
+        run: |
+          cp mod/overlay.js target/web/dist/mod-overlay.js
+          cp mod/style.css target/web/dist/mod-overlay.css
+          sed -i '' 's#navigator.serviceWorker.register("sw.js")#Promise.resolve(null)#' target/web/dist/index.html
+          sed -i '' 's#<head>#<head><script>try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});}}catch(e){}</script>#' target/web/dist/index.html
+          sed -i '' "s#</body>#  <script src=\"mod-overlay.js?v=$(date +%s)\"></script>\n</body>#" target/web/dist/index.html
+
+      - name: Put the web app into the app's resources
+        run: |
+          rm -rf ios/Web
+          mkdir -p ios/Web
+          cp -R target/web/dist/. ios/Web/
           test -f ios/Web/index.html
           test -f ios/Web/effectcraft_web_bg.wasm
-      - name: Build and package
+
+      - name: Generate the Xcode project (XcodeGen)
         run: |
           cd ios
           brew install xcodegen
           xcodegen generate
+
+      - name: Build the SwiftUI app unsigned
+        run: |
+          cd ios
           xcodebuild -project EffectCraftMod.xcodeproj -scheme EffectCraftMod \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build \
+            | tail -n 40
+
+      - name: Package the unsigned .ipa
+        run: |
+          cd ios
+          rm -rf Payload EffectCraftMod.ipa
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/EffectCraftMod.app Payload/
-          zip -qry ../EffectCraftMod.ipa Payload
-      - name: Publish release
+          zip -qry EffectCraftMod.ipa Payload
+          ls -la EffectCraftMod.ipa
+
+      - name: Upload the .ipa as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EffectCraftMod-unsigned-ipa
+          path: ios/EffectCraftMod.ipa
+          if-no-files-found: error
+
+      - name: Publish the .ipa as a release
         run: |
-          gh release create "ipa-$GITHUB_RUN_NUMBER" EffectCraftMod.ipa --title "EffectCraft Mod IPA $GITHUB_RUN_NUMBER" --notes "Unsigned IPA. Sign with ESign before installing." --target "$GITHUB_SHA"
+          gh release create "ipa-$GITHUB_RUN_NUMBER" ios/EffectCraftMod.ipa \
+            --title "EffectCraft Mod IPA $GITHUB_RUN_NUMBER" \
+            --notes "Unsigned IPA of EffectCraft Mod (Rebound-style mod overlay included). Sideload with AltStore, SideStore or Sideloadly." \
+            --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
